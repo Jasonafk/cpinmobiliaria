@@ -1,0 +1,76 @@
+{# Cepi: la mascota-asistente de CP MÁS. Se incluye desde _footer.html y desde el inicio. #}
+{% macro cepi(clase='', vista='0 0 120 140') %}
+<svg class="cepi-svg {{ clase }}" viewBox="{{ vista }}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <ellipse class="cepi-sombra" cx="60" cy="134" rx="30" ry="4.5" fill="#02315b" opacity=".16"/>
+    <g class="cepi-cuerpo">
+        <!-- pies -->
+        <rect x="32" y="116" width="20" height="14" rx="7" fill="#02315b"/>
+        <rect x="68" y="116" width="20" height="14" rx="7" fill="#02315b"/>
+        <!-- chimenea -->
+        <rect x="80" y="14" width="14" height="30" rx="3" fill="#045b52"/>
+        <rect x="77" y="10" width="20" height="8" rx="4" fill="#5fc9b3"/>
+        <!-- cuerpo en forma de casita -->
+        <path d="M14 58 Q14 53 18 49.5 L55 17 Q60 13 65 17 L102 49.5 Q106 53 106 58 V96 Q106 122 80 122 H40 Q14 122 14 96 Z" fill="#02315b"/>
+        <!-- techo verde (la cuña del logotipo) -->
+        <path d="M6 60 L55 16 Q60 12 65 16 L114 60 Q116 62 113 64 L106 62 L60 24 L14 62 L7 64 Q4 62 6 60 Z" fill="#045b52"/>
+        <!-- ventana redonda (guiño al círculo del logotipo) -->
+        <circle cx="60" cy="42" r="9" fill="#f4fbf8" stroke="#5fc9b3" stroke-width="2.6"/>
+        <path d="M60 33.5 V50.5 M51.5 42 H68.5" stroke="#02315b" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- cara -->
+        <rect x="26" y="58" width="68" height="46" rx="20" fill="#f4fbf8"/>
+        <g class="cepi-ojos">
+            <g class="cepi-ojo" style="transform-origin:48px 77px"><ellipse class="cepi-pupila" cx="48" cy="77" rx="5.6" ry="6.6" fill="#02315b"/><circle cx="50" cy="74.5" r="1.9" fill="#fff"/></g>
+            <g class="cepi-ojo" style="transform-origin:72px 77px"><ellipse class="cepi-pupila" cx="72" cy="77" rx="5.6" ry="6.6" fill="#02315b"/><circle cx="74" cy="74.5" r="1.9" fill="#fff"/></g>
+        </g>
+        <circle cx="38" cy="91" r="4.6" fill="#5fc9b3" opacity=".55"/>
+        <circle cx="82" cy="91" r="4.6" fill="#5fc9b3" opacity=".55"/>
+        <path class="cepi-sonrisa" d="M52 89.5 Q60 98.5 68 89.5" fill="none" stroke="#02315b" stroke-width="3.2" stroke-linecap="round"/>
+        <ellipse class="cepi-boca" cx="60" cy="92.5" rx="6" ry="5.5" fill="#02315b"/>
+        <!-- puerta -->
+        <rect x="53" y="108" width="14" height="14" rx="5" fill="#045b52"/>
+        <circle cx="64" cy="116" r="1.2" fill="#5fc9b3"/>
+        <!-- brazos -->
+        <g class="cepi-brazo-izq"><rect x="3" y="82" width="14" height="22" rx="7" fill="#02315b"/><circle cx="10" cy="104" r="5.2" fill="#5fc9b3"/></g>
+        <g class="cepi-brazo-der" style="transform-origin:103px 88px"><rect x="103" y="82" width="14" height="22" rx="7" fill="#02315b"/><circle cx="110" cy="104" r="5.2" fill="#5fc9b3"/></g>
+    </g>
+</svg>
+{% endmacro %}
+
+{% set cepi_wa = 'https://wa.me/50372731833' %}
+<div class="cepi" id="cepi" data-url="{{ url_for('asistente_chat') }}" data-wa="{{ cepi_wa }}">
+
+    <div class="cepi-globo" id="cepi-globo" role="status" hidden>
+        <button type="button" class="cepi-globo-x" id="cepi-globo-x" aria-label="Cerrar saludo"><ion-icon name="close-outline"></ion-icon></button>
+        <strong>¡Hola! Soy Cepi 👋</strong>
+        <span>¿Buscas casa, terreno o una inversión? Te ayudo a encontrarlo.</span>
+    </div>
+
+    <button type="button" class="cepi-lanzador" id="cepi-lanzador" aria-label="Abrir el asistente Cepi" aria-expanded="false" aria-controls="cepi-panel">
+        {{ cepi() }}
+        <span class="cepi-punto" aria-hidden="true"></span>
+    </button>
+
+    <section class="cepi-panel" id="cepi-panel" role="dialog" aria-label="Chat con Cepi, asistente de CP MÁS" hidden>
+        <header class="cepi-cab">
+            <span class="cepi-avatar">{{ cepi(vista='8 4 104 100') }}</span>
+            <div class="cepi-cab-t">
+                <strong>Cepi</strong>
+                <small><i></i> Asistente de CP MÁS</small>
+            </div>
+            <button type="button" class="cepi-limpiar" id="cepi-limpiar" title="Empezar de nuevo" aria-label="Empezar de nuevo"><ion-icon name="refresh-outline"></ion-icon></button>
+            <button type="button" class="cepi-cerrar" id="cepi-cerrar" aria-label="Cerrar el chat"><ion-icon name="close-outline"></ion-icon></button>
+        </header>
+
+        <div class="cepi-log" id="cepi-log" role="log" aria-live="polite"></div>
+        <div class="cepi-chips" id="cepi-chips"></div>
+
+        <form class="cepi-form" id="cepi-form" autocomplete="off">
+            <label class="sr-only" for="cepi-texto">Escribe tu mensaje</label>
+            <input type="text" id="cepi-texto" maxlength="400" placeholder="Escribe tu pregunta…" enterkeyhint="send">
+            <button type="submit" aria-label="Enviar"><ion-icon name="send"></ion-icon></button>
+        </form>
+        <p class="cepi-nota">Cepi es una IA y puede equivocarse. Para datos exactos, <a href="{{ cepi_wa }}" target="_blank" rel="noopener">habla con un asesor</a>.</p>
+    </section>
+</div>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/asistente.css') }}?v={{ asset_v }}">
+<script src="{{ url_for('static', filename='js/asistente.js') }}?v={{ asset_v }}" defer></script>

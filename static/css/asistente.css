@@ -1,0 +1,120 @@
+/* ============================================================
+   CEPI — mascota-asistente de CP MÁS
+   Paleta de la marca: azul #02315b · verde #045b52 · menta #5fc9b3
+   ============================================================ */
+.cepi { --c-azul:#02315b; --c-verde:#045b52; --c-menta:#5fc9b3; --c-fondo:#f4fbf8; --c-linea:#d6e5e0; --c-texto:#1f3340;
+        position: fixed; left: 22px; bottom: 22px; z-index: 9998; font-family: "Montserrat","Segoe UI",Arial,sans-serif; }
+.cepi *, .cepi *::before, .cepi *::after { box-sizing: border-box; }
+.cepi [hidden] { display: none !important; }
+.cepi .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Lanzador (la mascota) ---------- */
+.cepi-lanzador { position: relative; display: block; width: 84px; height: 98px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cepi-lanzador .cepi-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 12px rgba(2,49,91,.28)); transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.cepi-lanzador:hover .cepi-svg { transform: translateY(-4px) scale(1.06); }
+.cepi-lanzador:focus-visible { outline: 3px solid var(--c-menta); outline-offset: 4px; border-radius: 24px; }
+.cepi-punto { position: absolute; top: 46px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: #2fbf71; border: 3px solid #fff; }
+
+/* ---------- Animaciones de la mascota ---------- */
+.cepi-cuerpo { animation: cepi-flota 3.6s ease-in-out infinite; transform-origin: 60px 130px; }
+@keyframes cepi-flota { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.cepi-ojo { animation: cepi-parpadeo 5.2s infinite; transform-box: view-box; }
+@keyframes cepi-parpadeo { 0%,93%,100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+.cepi-pupila { transition: transform .12s ease-out; }
+.cepi-brazo-der { transform-box: view-box; }
+.cepi.saluda .cepi-brazo-der { animation: cepi-saluda .7s ease-in-out 3; }
+@keyframes cepi-saluda { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-38deg); } 65% { transform: rotate(-12deg); } }
+.cepi.saluda .cepi-lanzador .cepi-svg { animation: cepi-salto .6s ease-out 1; }
+@keyframes cepi-salto { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+/* mientras piensa: abre y cierra la boca */
+.cepi-boca { transform-box: fill-box; transform-origin: center; transform: scaleY(0); }
+.cepi.piensa .cepi-sonrisa { opacity: 0; }
+.cepi.piensa .cepi-boca { animation: cepi-habla .42s ease-in-out infinite alternate; }
+@keyframes cepi-habla { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+
+/* ---------- Globo de saludo ---------- */
+.cepi-globo { position: absolute; left: 70px; bottom: 62px; width: 230px; padding: 14px 32px 14px 16px; background: #fff; color: var(--c-texto);
+              border: 1px solid var(--c-linea); border-radius: 18px 18px 18px 4px; box-shadow: 0 14px 34px rgba(2,49,91,.2); font-size: .84rem; line-height: 1.45;
+              animation: cepi-globo-in .45s cubic-bezier(.3,1.4,.5,1) both; }
+.cepi-globo strong { display: block; color: var(--c-azul); font-size: .92rem; margin-bottom: 3px; }
+.cepi-globo-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; background: none; color: #70828c; border-radius: 50%; cursor: pointer; display: grid; place-items: center; font-size: 1.1rem; }
+.cepi-globo-x:hover { background: var(--c-fondo); }
+@keyframes cepi-globo-in { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+
+/* ---------- Panel del chat ---------- */
+.cepi-panel { position: absolute; left: 0; bottom: 0; width: 372px; max-width: calc(100vw - 28px); height: min(560px, calc(100vh - 110px)); display: flex; flex-direction: column;
+              background: #fff; color: var(--c-texto); border: 1px solid var(--c-linea); border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px rgba(2,49,91,.32);
+              transform-origin: bottom left; animation: cepi-abre .32s cubic-bezier(.3,1.25,.5,1) both; z-index: 10002; }
+@keyframes cepi-abre { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
+.cepi.abierto .cepi-lanzador, .cepi.abierto .cepi-globo { display: none; }
+
+.cepi-cab { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; background: var(--c-azul); color: #fff; position: relative; }
+.cepi-cab::after { content: ""; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; background: var(--c-menta); border-radius: 0 4px 0 0; }
+.cepi-avatar { width: 48px; height: 46px; flex: none; border-radius: 16px; background: var(--c-fondo); display: grid; place-items: center; overflow: hidden; }
+.cepi-avatar .cepi-svg { width: 100%; height: 100%; }
+.cepi-avatar .cepi-sombra { display: none; }
+.cepi-cab-t { flex: 1; min-width: 0; line-height: 1.25; }
+.cepi-cab-t strong { display: block; font-size: 1rem; }
+.cepi-cab-t small { display: flex; align-items: center; gap: 6px; font-size: .74rem; color: #cfe7e1; }
+.cepi-cab-t small i { width: 8px; height: 8px; border-radius: 50%; background: #2fbf71; }
+.cepi-cab button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font-size: 1.2rem; display: grid; place-items: center; cursor: pointer; }
+.cepi-cab button:hover { background: rgba(255,255,255,.22); }
+.cepi-cab button:focus-visible { outline: 2px solid var(--c-menta); outline-offset: 2px; }
+
+.cepi-log { flex: 1; overflow-y: auto; padding: 16px 14px 6px; background: var(--c-fondo); display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; overscroll-behavior: contain; }
+.cepi-msg { max-width: 86%; padding: 10px 13px; font-size: .86rem; line-height: 1.5; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; animation: cepi-msg-in .25s ease-out both; }
+@keyframes cepi-msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.cepi-msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--c-linea); border-bottom-left-radius: 4px; }
+.cepi-msg.yo { align-self: flex-end; background: var(--c-verde); color: #fff; border-bottom-right-radius: 4px; }
+.cepi-acciones { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 8px; max-width: 94%; }
+.cepi a.cepi-acc, .cepi a.cepi-acc:visited { color: #fff; }
+.cepi-acc { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--c-azul); color: #fff; font-size: .8rem; font-weight: 700; text-decoration: none; transition: background .2s; }
+.cepi-acc:hover { background: var(--c-verde); }
+.cepi-acc.wa { background: #1f9d55; }
+.cepi-acc.wa:hover { background: #17803f; }
+.cepi-acc:focus-visible { outline: 3px solid var(--c-menta); outline-offset: 2px; }
+.cepi-escribe { align-self: flex-start; display: flex; gap: 5px; padding: 13px 15px; background: #fff; border: 1px solid var(--c-linea); border-radius: 16px; border-bottom-left-radius: 4px; }
+.cepi-escribe span { width: 7px; height: 7px; border-radius: 50%; background: var(--c-verde); opacity: .35; animation: cepi-punto 1s infinite; }
+.cepi-escribe span:nth-child(2) { animation-delay: .15s; } .cepi-escribe span:nth-child(3) { animation-delay: .3s; }
+@keyframes cepi-punto { 0%,70%,100% { opacity: .3; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-4px); } }
+
+.cepi-chips { display: flex; gap: 8px; padding: 8px 14px 10px; overflow-x: auto; background: var(--c-fondo); scrollbar-width: none; }
+.cepi-chips::-webkit-scrollbar { display: none; }
+.cepi-chips:empty { display: none; }
+.cepi-chip { flex: none; padding: 8px 14px; border: 1.5px solid var(--c-verde); border-radius: 999px; background: #fff; color: var(--c-verde); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+.cepi-chip:hover { background: var(--c-verde); color: #fff; }
+.cepi-chip:focus-visible { outline: 3px solid var(--c-menta); outline-offset: 2px; }
+
+.cepi-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--c-linea); background: #fff; }
+.cepi-form input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 1.5px solid var(--c-linea); border-radius: 999px; background: var(--c-fondo); color: var(--c-texto); font: inherit; font-size: .88rem; outline: none; }
+.cepi-form input:focus { border-color: var(--c-verde); box-shadow: 0 0 0 4px rgba(4,91,82,.15); }
+.cepi-form button { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--c-verde); color: #fff; font-size: 1.1rem; display: grid; place-items: center; cursor: pointer; transition: background .2s; }
+.cepi-form button:hover { background: var(--c-azul); }
+.cepi-form button:disabled { opacity: .5; cursor: default; }
+.cepi-form button:focus-visible { outline: 3px solid var(--c-menta); outline-offset: 2px; }
+.cepi-nota { margin: 0; padding: 0 14px 10px; background: #fff; font-size: .68rem; color: #6a7c86; text-align: center; line-height: 1.4; }
+.cepi-nota a { color: var(--c-verde); font-weight: 700; }
+
+/* ---------- Tema oscuro ---------- */
+html[data-theme="dark"] .cepi { --c-fondo:#0f2233; --c-linea:#27415a; --c-texto:#dbe8ee; }
+html[data-theme="dark"] .cepi-panel, html[data-theme="dark"] .cepi-form, html[data-theme="dark"] .cepi-nota,
+html[data-theme="dark"] .cepi-globo, html[data-theme="dark"] .cepi-msg.bot, html[data-theme="dark"] .cepi-escribe, html[data-theme="dark"] .cepi-chip { background: #152c42; }
+html[data-theme="dark"] .cepi-globo strong, html[data-theme="dark"] .cepi-nota a, html[data-theme="dark"] .cepi-chip { color: #5fc9b3; }
+html[data-theme="dark"] .cepi-chip { border-color: #5fc9b3; }
+html[data-theme="dark"] .cepi-chip:hover { background: #5fc9b3; color: #02315b; }
+html[data-theme="dark"] .cepi-cab { background: #0a2540; }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 600px) {
+    .cepi { left: 12px; bottom: 14px; }
+    .cepi-lanzador { width: 68px; height: 80px; }
+    .cepi-globo { left: 58px; bottom: 50px; width: min(214px, calc(100vw - 92px)); }
+    .cepi-panel { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: none; height: min(86vh, 640px); border-radius: 22px 22px 0 0; border-width: 1px 0 0; }
+    body.cepi-abierto .btn-whatsapp { display: none; } /* el chat ya ofrece el botón de WhatsApp */
+    .cepi-form input { font-size: 16px; } /* evita el zoom automático en iPhone */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cepi *, .cepi *::before, .cepi *::after { animation: none !important; transition: none !important; }
+    .cepi-log { scroll-behavior: auto; }
+}
