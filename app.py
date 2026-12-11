@@ -1120,7 +1120,7 @@ def respuesta_preparada(texto, previas=()):
 
     # 3) Conversación casual
     for clave, palabras, variantes, botones, sugerencias in CONVERSACION_ASISTENTE[1:]:
-        if clave == "estado" and len(t) > 25:  # «¿qué tal el fútbol?» no es un saludo
+        if clave == "estado" and len(t) > 16:  # «¿qué tal el fútbol?» no es un saludo
             continue
         if _coincide(texto, palabras):
             return {"respuesta": _elegir(variantes, previas), "botones": [BOTONES_ASISTENTE[b] for b in botones], "sugerencias": sugerencias}
