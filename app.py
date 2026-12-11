@@ -48,7 +48,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "13"
+ASSET_VERSION = "14"
 
 
 @app.context_processor
@@ -165,6 +165,11 @@ def valores():
 def equipo():
     miembros = Miembro.query.order_by(Miembro.orden.asc(), Miembro.fecha_creacion.asc()).all()
     return render_template("nosotros/equipo.html", miembros=miembros)
+
+
+@app.route("/ubicaciones")
+def ubicaciones():
+    return render_template("ubicaciones.html")
 
 
 @app.route("/servicios/vender")

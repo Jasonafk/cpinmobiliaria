@@ -1,0 +1,109 @@
+{# ============================================================
+   UBICACIONES — mapa de El Salvador (Leaflet + OpenStreetMap, sin clave de API)
+   Para agregar un lugar, copia una línea de la lista de abajo y cambia sus datos.
+   lat/lng se sacan de Google Maps: clic derecho sobre el punto → se copian las coordenadas.
+   ============================================================ #}
+{% set lugares = [
+  {'nombre': 'Marcador de ejemplo', 'tipo': 'Ubicación de prueba', 'descripcion': 'Este punto es solo un ejemplo. Aquí aparecerán nuestras oficinas y proyectos.', 'lat': 13.6769, 'lng': -89.2797}
+] %}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set correo = 'cpmasinmobiliaria@gmail.com' %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ubicaciones | CP MÁS Inmobiliaria</title>
+    <meta name="description" content="Encuentra en el mapa dónde estamos y dónde están nuestros proyectos en El Salvador.">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ubicaciones.css') }}?v={{ asset_v }}">
+</head>
+<body class="marca servicio ubicaciones">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+<main id="contenido">
+
+    <section class="svc-hero compact">
+        <img class="svc-hero-img" src="{{ url_for('static', filename='css/background_nueva2.jpeg') }}" alt="" width="1500" height="1000" fetchpriority="high">
+        <div class="container svc-hero-inner">
+            <nav class="crumbs" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
+                <span aria-current="page">Ubicaciones</span>
+            </nav>
+            <span class="eyebrow">Ubicaciones</span>
+            <h1>Dónde encontrarnos</h1>
+            <p class="svc-sub">Explora en el mapa nuestras oficinas y proyectos en El Salvador.</p>
+        </div>
+    </section>
+
+    <section class="section ub-section">
+        <div class="container ub-wrap">
+
+            <aside class="ub-lista" aria-label="Lugares">
+                <h2>Lugares</h2>
+                <ul>
+                    {% for l in lugares %}
+                    <li>
+                        <button type="button" class="ub-item" data-i="{{ loop.index0 }}">
+                            <span class="ub-pin" aria-hidden="true"><ion-icon name="location"></ion-icon></span>
+                            <span>
+                                <strong>{{ l.nombre }}</strong>
+                                <small>{{ l.tipo }}</small>
+                            </span>
+                        </button>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <button type="button" class="btn outline ub-reset" id="ub-reset"><ion-icon name="expand-outline"></ion-icon> Ver todo El Salvador</button>
+            </aside>
+
+            <div class="ub-mapa-wrap">
+                <div id="mapa" class="ub-mapa" role="region" aria-label="Mapa de ubicaciones en El Salvador"
+                     data-lugares='{{ lugares | tojson }}'></div>
+                <p class="ub-sin-mapa" id="ub-sin-mapa" hidden>
+                    No se pudo cargar el mapa. Revisa tu conexión o ábrelo en
+                    <a href="https://www.openstreetmap.org/#map=9/13.79/-88.90" target="_blank" rel="noopener">OpenStreetMap</a>.
+                </p>
+                <p class="ub-nota"><ion-icon name="information-circle-outline"></ion-icon> Haz clic en el mapa para activar el zoom con la rueda del mouse.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section soft">
+        <div class="container">
+            <div class="svc-cta">
+                <div>
+                    <h2>¿Quieres visitarnos?</h2>
+                    <p>Agenda una cita y te atendemos con gusto.</p>
+                </div>
+                <div class="svc-actions">
+                    <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                    <a class="btn ghost" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+{% include '_footer.html' %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/ubicaciones.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

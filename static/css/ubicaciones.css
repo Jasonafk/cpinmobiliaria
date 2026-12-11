@@ -1,0 +1,73 @@
+/* ============================================================
+   UBICACIONES — mapa de El Salvador (Leaflet), paleta CP MÁS
+   ============================================================ */
+.ubicaciones .svc-hero.compact { min-height: 300px; padding: 48px 0 56px; }
+.ubicaciones .svc-hero.compact h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); margin: 10px 0 12px; }
+.ubicaciones .svc-hero.compact .crumbs { margin-bottom: 22px; }
+
+.ubicaciones .ub-section { padding: 48px 0 88px; background: var(--paper); }
+.ubicaciones .ub-wrap { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
+
+/* Lista lateral */
+.ubicaciones .ub-lista { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 14px; }
+.ubicaciones .ub-lista h2 { margin: 0; font-size: 1rem; color: var(--heading); }
+.ubicaciones .ub-lista ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ubicaciones .ub-item {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    font: inherit; color: var(--ink); transition: border-color .2s, background .2s, transform .2s;
+}
+.ubicaciones .ub-item:hover, .ubicaciones .ub-item.active { border-color: var(--green); background: var(--green-soft); transform: translateY(-1px); }
+.ubicaciones .ub-item strong { display: block; font-size: .86rem; color: var(--heading); }
+.ubicaciones .ub-item small { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+.ubicaciones .ub-pin {
+    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; background: var(--green-soft); color: var(--green-text);
+    display: grid; place-items: center; font-size: 1.2rem;
+}
+.ubicaciones .ub-reset { width: 100%; padding: 12px 16px; font-size: .78rem; }
+
+/* Mapa */
+.ubicaciones .ub-mapa-wrap { min-width: 0; }
+.ubicaciones .ub-mapa {
+    height: 600px; width: 100%; border-radius: 24px; overflow: hidden; border: 1px solid var(--line);
+    box-shadow: var(--shadow); background: #dfe8e6; z-index: 0; position: relative;
+}
+.ubicaciones .ub-sin-mapa { padding: 40px 20px; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 20px; color: var(--muted); }
+.ubicaciones .ub-sin-mapa[hidden] { display: none; }
+.ubicaciones .ub-sin-mapa a { color: var(--green-text); font-weight: 700; text-decoration: underline; }
+.ubicaciones .ub-nota { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; font-size: .74rem; color: var(--muted); }
+
+/* Marcador en forma de pin (azul de marca con punto verde) */
+.ub-marker { background: none; border: 0; }
+.ub-marker span {
+    display: block; width: 34px; height: 34px; margin: 0 auto;
+    background: #02315b; border: 3px solid #fff; border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg); box-shadow: 0 6px 14px rgba(2, 31, 58, .45);
+    position: relative;
+}
+.ub-marker span::after {
+    content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #5fc9b3;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+
+/* Ficha emergente */
+.ubicaciones .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 14px 34px rgba(2, 49, 91, .28); }
+.ubicaciones .leaflet-popup-content { margin: 16px 18px; font-family: "Montserrat", "Segoe UI", Arial, sans-serif; }
+.ub-popup strong { display: block; font-size: .95rem; color: #02315b; }
+.ub-popup span { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #045b52; margin: 4px 0 8px; }
+.ub-popup p { margin: 0 0 12px; font-size: .8rem; line-height: 1.6; color: #33434d; }
+.ub-popup a { display: inline-block; background: #045b52; color: #fff !important; padding: 8px 14px; border-radius: 999px; font-size: .74rem; font-weight: 700; text-decoration: none; }
+.ub-popup a:hover { background: #02315b; }
+
+/* Tema oscuro: el mapa se oscurece sin perder el azul y verde de marca */
+html[data-theme="dark"] .ubicaciones .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.8); }
+html[data-theme="dark"] .ubicaciones .ub-mapa { background: #0d1923; }
+
+@media (max-width: 1000px) {
+    .ubicaciones .ub-wrap { grid-template-columns: 1fr; }
+    .ubicaciones .ub-lista ul { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}
+@media (max-width: 680px) {
+    .ubicaciones .ub-mapa { height: 460px; border-radius: 18px; }
+    .ubicaciones .ub-section { padding: 28px 0 64px; }
+}
