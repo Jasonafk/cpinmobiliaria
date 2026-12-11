@@ -940,8 +940,9 @@ def admin_mensaje_eliminar(mensaje_id):
 
 # ---------------------------------------------------------------------------
 # ASISTENTE «Cepi» (chat de la mascota)
-# - Si existe ANTHROPIC_API_KEY en el archivo .env, responde con IA (Claude).
-# - Si no existe, o si la IA falla, responde con respuestas preparadas.
+# - Si existe GROQ_API_KEY en el archivo .env, responde con IA GRATIS (Groq, sin tarjeta).
+# - Si no, y existe ANTHROPIC_API_KEY, responde con Claude (de pago).
+# - Si no hay clave, o la IA falla o llega a su límite, responde con respuestas preparadas.
 # - Límites por visitante y por día para controlar el costo.
 # ---------------------------------------------------------------------------
 import json
@@ -1217,29 +1218,54 @@ def _asistente_cupo_diario():
     return True
 
 
-def preguntar_a_claude(mensajes):
-    """Llama a la API de Anthropic. Devuelve el texto o None si no hay clave o algo falla."""
-    clave = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    if not clave:
-        return None
-    cuerpo = json.dumps({
-        "model": ASISTENTE_MODELO,
-        "max_tokens": 400,
+def _post_json(url, cabeceras, cuerpo, tiempo=20):
+    pedido = urllib.request.Request(url, data=json.dumps(cuerpo).encode("utf-8"), method="POST", headers=cabeceras)
+    with urllib.request.urlopen(pedido, timeout=tiempo) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _preguntar_a_groq(mensajes, clave):
+    """Groq tiene plan GRATIS (sin tarjeta): si se pasa el límite responde 429 y no cobra."""
+    modelo = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+    cuerpo = {
+        "model": modelo,
+        "messages": [{"role": "system", "content": instrucciones_del_asistente()}] + mensajes,
+        "max_tokens": 700,
         "temperature": 0.9,
-        "system": instrucciones_del_asistente(),
-        "messages": mensajes,
-    }).encode("utf-8")
-    pedido = urllib.request.Request(
-        "https://api.anthropic.com/v1/messages", data=cuerpo, method="POST",
-        headers={"x-api-key": clave, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+    }
+    if modelo.startswith("openai/gpt-oss"):
+        cuerpo["reasoning_effort"] = "low"  # respuestas rápidas y sin gastar tokens pensando de más
+    datos = _post_json(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {"Authorization": "Bearer " + clave, "Content-Type": "application/json", "User-Agent": "cpmas-asistente/1.0"},
+        cuerpo,
     )
+    return (datos["choices"][0]["message"].get("content") or "").strip()
+
+
+def _preguntar_a_claude(mensajes, clave):
+    datos = _post_json(
+        "https://api.anthropic.com/v1/messages",
+        {"x-api-key": clave, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+        {"model": ASISTENTE_MODELO, "max_tokens": 400, "temperature": 0.9,
+         "system": instrucciones_del_asistente(), "messages": mensajes},
+    )
+    return "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text").strip()
+
+
+def preguntar_a_ia(mensajes):
+    """Devuelve la respuesta de la IA o None (sin clave, límite alcanzado o falla) para usar las respuestas preparadas.
+    Prioridad: Groq (gratis) si hay GROQ_API_KEY; si no, Claude si hay ANTHROPIC_API_KEY."""
+    groq = os.environ.get("GROQ_API_KEY", "").strip()
+    claude = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not groq and not claude:
+        return None
     try:
-        with urllib.request.urlopen(pedido, timeout=20) as r:
-            datos = json.loads(r.read().decode("utf-8"))
-        texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text").strip()
+        texto = _preguntar_a_groq(mensajes, groq) if groq else _preguntar_a_claude(mensajes, claude)
+        texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.S).strip()  # por si el modelo muestra su razonamiento
         return texto or None
     except urllib.error.HTTPError as e:
-        app.logger.warning("Asistente: la API respondió %s", e.code)  # nunca se registra la clave
+        app.logger.warning("Asistente: la IA respondió %s", e.code)  # nunca se registra la clave
     except Exception as e:
         app.logger.warning("Asistente: no se pudo consultar la IA (%s)", type(e).__name__)
     return None
@@ -1274,7 +1300,7 @@ def asistente_chat():
     if not _asistente_dentro_del_limite():
         return jsonify(respuesta="Has enviado muchos mensajes seguidos. Espera unos minutos o habla con un asesor por WhatsApp.", botones=[BOTON_WA]), 429
 
-    respuesta_ia = preguntar_a_claude(mensajes) if _asistente_cupo_diario() else None
+    respuesta_ia = preguntar_a_ia(mensajes) if _asistente_cupo_diario() else None
     if respuesta_ia is None:
         previas = [_recortar(str(m.get("texto", "")), 400) for m in crudos[-10:] if isinstance(m, dict) and m.get("rol") == "assistant"]
         return jsonify(respuesta_preparada(ultimo, previas))
