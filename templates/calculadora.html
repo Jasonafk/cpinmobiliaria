@@ -1,46 +1,149 @@
+{# Calculadora de superficie con la identidad de CP MÁS: convierte unidades y calcula el área de un terreno. #}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set correo = 'cpmasinmobiliaria@gmail.com' %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Medidas Inmobiliarias</title>
+    <title>Calculadora de superficie | CP MÁS Inmobiliaria</title>
+    <meta name="description" content="Convierte metros cuadrados, varas cuadradas, pies cuadrados y manzanas, y calcula el área de tu terreno.">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calculadora.css') }}?v={{ asset_v }}">
 </head>
-<body>
-    <div class="calc-container">
-        <h2>Calculadora de Superficie</h2>
-        
-        <div class="form-group">
-            <label for="valor">Valor a convertir:</label>
-            <input type="number" id="valor" placeholder="Ej: 100" step="any">
-        </div>
+<body class="marca servicio calc">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-        <div class="form-group">
-            <label for="unidad-origen">De:</label>
-            <select id="unidad-origen">
-                <option value="m2">Metros Cuadrados (m²)</option>
-                <option value="ft2">Pies Cuadrados (ft²)</option>
-                <option value="v2">Varas Cuadradas (v²)</option>
-                <option value="manzana">Manzanas</option>
-            </select>
-        </div>
+<header>
+    {% include '_navbar.html' %}
+</header>
 
-        <div class="form-group">
-            <label for="unidad-destino">A:</label>
-            <select id="unidad-destino">
-                <option value="m2">Metros Cuadrados (m²)</option>
-                <option value="ft2">Pies Cuadrados (ft²)</option>
-                <option value="v2">Varas Cuadradas (v²)</option>
-                <option value="manzana">Manzanas</option>
-            </select>
-        </div>
+<main id="contenido">
 
-        <button onclick="convertir()">Convertir</button>
-
-        <div class="resultado" id="resultado">
-            Resultado: --
+    <section class="svc-hero compact">
+        <img class="svc-hero-img" src="{{ url_for('static', filename='css/background2.jpg') }}" alt="" width="1600" height="1066" fetchpriority="high">
+        <div class="container svc-hero-inner">
+            <nav class="crumbs" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
+                <span aria-current="page">Calculadora</span>
+            </nav>
+            <span class="eyebrow">Herramienta</span>
+            <h1>Calculadora de superficie</h1>
+            <p class="svc-sub">Convierte entre metros, varas, pies y manzanas, o calcula el área de tu terreno al instante.</p>
         </div>
-    </div>
-    <script src="{{ url_for('static', filename='js/calculadora.js') }}?v={{ asset_v }}"></script>
+    </section>
+
+    <section class="section cal-section">
+        <div class="container cal-wrap">
+
+            <div class="cal-card">
+                <div class="cal-tabs" role="tablist" aria-label="Tipo de cálculo">
+                    <button type="button" role="tab" id="tab-convertir" aria-controls="panel-convertir" aria-selected="true"><ion-icon name="swap-horizontal-outline"></ion-icon> Convertir unidades</button>
+                    <button type="button" role="tab" id="tab-area" aria-controls="panel-area" aria-selected="false" tabindex="-1"><ion-icon name="resize-outline"></ion-icon> Área de un terreno</button>
+                </div>
+
+                <!-- ===== Convertir ===== -->
+                <div class="cal-panel" id="panel-convertir" role="tabpanel" aria-labelledby="tab-convertir">
+                    <div class="cal-campo">
+                        <label for="valor">Valor a convertir</label>
+                        <div class="cal-combo">
+                            <input type="number" id="valor" inputmode="decimal" min="0" step="any" placeholder="Ej. 100">
+                            <select id="unidad-origen" aria-label="Unidad de origen">
+                                <option value="m2">m² · metros cuadrados</option>
+                                <option value="v2" selected>v² · varas cuadradas</option>
+                                <option value="ft2">ft² · pies cuadrados</option>
+                                <option value="mz">manzanas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cal-medio">
+                        <button type="button" class="cal-swap" id="cal-swap" aria-label="Intercambiar unidades"><ion-icon name="swap-vertical-outline"></ion-icon></button>
+                    </div>
+
+                    <div class="cal-campo">
+                        <label for="unidad-destino">Convertir a</label>
+                        <select id="unidad-destino" class="cal-solo">
+                            <option value="m2" selected>m² · metros cuadrados</option>
+                            <option value="v2">v² · varas cuadradas</option>
+                            <option value="ft2">ft² · pies cuadrados</option>
+                            <option value="mz">manzanas</option>
+                        </select>
+                    </div>
+
+                    <div class="cal-resultado" aria-live="polite">
+                        <span class="cal-res-etq">Resultado</span>
+                        <strong class="cal-res-num" id="res-principal">—</strong>
+                        <span class="cal-res-uni" id="res-unidad">Escribe un valor para ver el resultado</span>
+                        <button type="button" class="cal-copiar" id="cal-copiar" hidden><ion-icon name="copy-outline"></ion-icon> <span>Copiar</span></button>
+                    </div>
+                    <p class="cal-error" id="error-convertir" role="alert" hidden></p>
+
+                    <h2 class="cal-sub">Equivalencias</h2>
+                    <div class="cal-tiles" id="tiles-convertir"></div>
+                </div>
+
+                <!-- ===== Área ===== -->
+                <div class="cal-panel" id="panel-area" role="tabpanel" aria-labelledby="tab-area" hidden>
+                    <p class="cal-ayuda">Para terrenos rectangulares. Escribe las medidas en metros.</p>
+                    <div class="cal-dos">
+                        <div class="cal-campo">
+                            <label for="frente">Frente (metros)</label>
+                            <input class="cal-solo" type="number" id="frente" inputmode="decimal" min="0" step="any" placeholder="Ej. 10">
+                        </div>
+                        <div class="cal-campo">
+                            <label for="fondo">Fondo (metros)</label>
+                            <input class="cal-solo" type="number" id="fondo" inputmode="decimal" min="0" step="any" placeholder="Ej. 25">
+                        </div>
+                    </div>
+
+                    <div class="cal-resultado" aria-live="polite">
+                        <span class="cal-res-etq">Área del terreno</span>
+                        <strong class="cal-res-num" id="area-principal">—</strong>
+                        <span class="cal-res-uni" id="area-unidad">Escribe el frente y el fondo</span>
+                    </div>
+                    <p class="cal-error" id="error-area" role="alert" hidden></p>
+
+                    <h2 class="cal-sub">En otras unidades</h2>
+                    <div class="cal-tiles" id="tiles-area"></div>
+                </div>
+
+                <p class="cal-nota">Los resultados son estimaciones referenciales. Para medidas oficiales, consulta los documentos de la propiedad.</p>
+            </div>
+
+            <aside class="cal-aside" aria-label="Información útil">
+                <div class="cal-info">
+                    <h2>Equivalencias para recordar</h2>
+                    <dl>
+                        <div><dt>1 manzana</dt><dd>6,988.96 m² · 10,000 v²</dd></div>
+                        <div><dt>1 vara cuadrada</dt><dd>0.6989 m²</dd></div>
+                        <div><dt>1 metro cuadrado</dt><dd>1.4308 v² · 10.764 ft²</dd></div>
+                        <div><dt>1 pie cuadrado</dt><dd>0.0929 m²</dd></div>
+                    </dl>
+                </div>
+                <div class="cal-promo">
+                    <strong>¿Tienes un terreno y quieres saber qué hacer con él?</strong>
+                    <p>Un asesor te orienta para venderlo, alquilarlo o prepararlo para construir.</p>
+                    <a class="btn white" href="{{ whatsapp_url }}?text={{ 'Hola, tengo un terreno y quisiera asesoría.'|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escríbenos</a>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+
+{% include '_footer.html' %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/calculadora.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
 </body>
 </html>
