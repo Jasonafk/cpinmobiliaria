@@ -1,0 +1,24 @@
+{# Componentes reutilizables de los formularios del panel #}
+{% macro drop(id, nombre, multi=False, tipos="image/*", requerido=False, max_mb=0, titulo="Arrastra tus archivos aquí", ayuda="o haz clic para elegirlos") %}
+<div class="ad-drop" data-drop data-max-mb="{{ max_mb }}" {% if multi %}data-multi{% endif %}>
+    <input type="file" class="ad-drop-input" id="{{ id }}" name="{{ nombre }}" accept="{{ tipos }}" {{ 'multiple' if multi }} {{ 'required' if requerido }}>
+    <label for="{{ id }}" class="ad-drop-zone">
+        <ion-icon name="cloud-upload-outline"></ion-icon>
+        <strong>{{ titulo }}</strong>
+        <span>{{ ayuda }}</span>
+    </label>
+    <div class="ad-previews" aria-live="polite"></div>
+    {% if max_mb %}
+    <div class="ad-meter" hidden><span></span></div>
+    <p class="ad-meter-txt" hidden></p>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro campo(id, etiqueta, opcional=False, ayuda="") %}
+<div class="ad-field">
+    <label for="{{ id }}">{{ etiqueta }}{% if opcional %} <em>(opcional)</em>{% else %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ caller() }}
+    {% if ayuda %}<p class="ad-help">{{ ayuda }}</p>{% endif %}
+</div>
+{% endmacro %}

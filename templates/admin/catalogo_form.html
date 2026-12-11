@@ -1,59 +1,67 @@
 {% extends "admin/admin_base.html" %}
+{% from "admin/_form_macros.html" import drop, campo %}
+{% set seccion = 'catalogo' %}
 {% block title %}{{ 'Editar propiedad' if propiedad else 'Nueva propiedad' }}{% endblock %}
 {% block content %}
-    <div class="admin-box">
-        <h1>{{ 'Editar propiedad' if propiedad else 'Nueva propiedad del catálogo' }}</h1>
-        <form method="POST" enctype="multipart/form-data">
-            <label for="titulo">Título</label>
-            <input type="text" id="titulo" name="titulo" value="{{ propiedad.titulo if propiedad else '' }}" required>
+{% macro vista(archivo) %}
+    {% if es_video(archivo) %}
+        <video src="{{ url_for('static', filename='uploads/' ~ archivo) }}" muted preload="metadata"></video>
+    {% else %}
+        <img src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="" loading="lazy">
+    {% endif %}
+{% endmacro %}
 
-            <label for="descripcion">Descripción (opcional)</label>
-            <textarea id="descripcion" name="descripcion" rows="4">{{ propiedad.descripcion if propiedad else '' }}</textarea>
+<nav class="ad-crumbs" aria-label="Ruta"><a href="{{ url_for('admin_dashboard') }}">Panel</a><span>/</span><a href="{{ url_for('admin_dashboard') }}#catalogo">Catálogo</a><span>/</span><span aria-current="page">{{ 'Editar' if propiedad else 'Nueva' }}</span></nav>
 
-            <label for="precio">Precio (opcional)</label>
-            <input type="text" id="precio" name="precio" value="{{ propiedad.precio if propiedad else '' }}" placeholder="Ej: $185,000">
+<div class="ad-page-h">
+    <h1>{{ 'Editar propiedad' if propiedad else 'Nueva propiedad del catálogo' }}</h1>
+    <p>Las propiedades aparecen en el Catálogo del sitio.</p>
+</div>
 
+<form method="POST" enctype="multipart/form-data" class="ad-form" data-guardar="Guardando… no cierres esta página" novalidate>
+    <div class="ad-form-main">
+        <section class="ad-panel">
+            <h2><span class="ad-n">1</span> Información</h2>
+            {% call campo('titulo', 'Título') %}
+                <input type="text" id="titulo" name="titulo" maxlength="150" required value="{{ propiedad.titulo if propiedad else '' }}" data-contar="150">
+            {% endcall %}
+            {% call campo('precio', 'Precio', opcional=True, ayuda='Texto libre: «$185,000», «Consultar»…') %}
+                <input type="text" id="precio" name="precio" value="{{ propiedad.precio if propiedad else '' }}" placeholder="Ej. $185,000">
+            {% endcall %}
+            {% call campo('descripcion', 'Descripción', opcional=True) %}
+                <textarea id="descripcion" name="descripcion" rows="5">{{ propiedad.descripcion if propiedad else '' }}</textarea>
+            {% endcall %}
+        </section>
+
+        <section class="ad-panel">
+            <h2><span class="ad-n">2</span> Fotos y videos</h2>
             {% if not propiedad %}
-                <label for="medios">Fotos o videos (puedes seleccionar varios)</label>
-                <input type="file" id="medios" name="medios" accept="image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v" multiple required>
-                <p style="font-size:0.85rem; color:#718096; margin-top:6px;">
-                    Mantén presionado Ctrl (o Shift) para elegir varios a la vez. El primero que
-                    selecciones será la portada. Videos admitidos: MP4, MOV, WEBM, OGG.
-                </p>
+                {{ drop('medios', 'medios', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v', requerido=True, max_mb=90, titulo='Arrastra fotos y videos aquí', ayuda='o haz clic para elegirlos · el primero será la portada') }}
             {% else %}
-                <label>Archivos actuales</label>
-                <div style="display:flex; flex-wrap:wrap; gap:14px; margin:8px 0 14px;">
-                    <div style="width:150px;">
-                        {% if es_video(propiedad.imagen) %}
-                            <video src="{{ url_for('static', filename='uploads/' ~ propiedad.imagen) }}" style="width:150px; border-radius:10px;" muted preload="metadata"></video>
-                        {% else %}
-                            <img src="{{ url_for('static', filename='uploads/' ~ propiedad.imagen) }}" alt="" style="width:150px; border-radius:10px;">
-                        {% endif %}
-                        <p style="font-size:0.8rem; margin-top:4px;"><strong>Portada</strong></p>
-                    </div>
+                <p class="ad-sub">Archivos actuales</p>
+                <div class="ad-media-grid">
+                    <figure class="ad-media">{{ vista(propiedad.imagen) }}<figcaption><span class="ad-tag">Portada</span></figcaption></figure>
                     {% for m in propiedad.medios %}
-                        <div style="width:150px;">
-                            {% if es_video(m.archivo) %}
-                                <video src="{{ url_for('static', filename='uploads/' ~ m.archivo) }}" style="width:150px; border-radius:10px;" muted preload="metadata"></video>
-                            {% else %}
-                                <img src="{{ url_for('static', filename='uploads/' ~ m.archivo) }}" alt="" style="width:150px; border-radius:10px;">
-                            {% endif %}
-                            <label style="font-size:0.8rem; display:flex; gap:6px; align-items:center; margin-top:4px;">
-                                <input type="checkbox" name="quitar" value="{{ m.id }}" style="width:auto;"> Quitar
-                            </label>
-                        </div>
+                    <figure class="ad-media">{{ vista(m.archivo) }}
+                        <figcaption><label class="ad-quitar"><input type="checkbox" name="quitar" value="{{ m.id }}"> Quitar</label></figcaption>
+                    </figure>
                     {% endfor %}
                 </div>
-
-                <label for="portada">Cambiar portada (opcional)</label>
-                <input type="file" id="portada" name="portada" accept="image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v">
-
-                <label for="medios">Agregar más fotos o videos (opcional, puedes seleccionar varios)</label>
-                <input type="file" id="medios" name="medios" accept="image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v" multiple>
+                <p class="ad-sub">Cambiar portada <em>(opcional)</em></p>
+                {{ drop('portada', 'portada', tipos='image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v', titulo='Elige la nueva portada', ayuda='un solo archivo') }}
+                <p class="ad-sub">Agregar más archivos <em>(opcional)</em></p>
+                {{ drop('medios', 'medios', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v', max_mb=90, titulo='Arrastra más fotos o videos', ayuda='o haz clic para elegirlos') }}
             {% endif %}
-
-            <button type="submit">{{ 'Guardar cambios' if propiedad else 'Publicar' }}</button>
-            <a href="{{ url_for('catalogo') }}" class="btn btn-cancelar">Cancelar</a>
-        </form>
+            <ul class="ad-tips"><li>Máximo <strong>90 MB</strong> por envío (suma de todos los archivos).</li></ul>
+        </section>
     </div>
+
+    <aside class="ad-form-side">
+        <div class="ad-panel ad-sticky">
+            <h2>{{ 'Guardar' if propiedad else 'Publicar' }}</h2>
+            <button type="submit" class="ad-btn primary block"><ion-icon name="checkmark-outline"></ion-icon> <span>{{ 'Guardar cambios' if propiedad else 'Publicar propiedad' }}</span></button>
+            <a href="{{ url_for('admin_dashboard') }}#catalogo" class="ad-btn outline block">Cancelar</a>
+        </div>
+    </aside>
+</form>
 {% endblock %}

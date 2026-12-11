@@ -1,79 +1,45 @@
 {% extends "admin/admin_base.html" %}
+{% from "admin/_form_macros.html" import drop, campo %}
+{% set seccion = 'proyectos' %}
 {% block title %}Nuevo proyecto{% endblock %}
 {% block content %}
-    <div class="admin-box">
-        <h1>Nuevo proyecto</h1>
-        <form method="POST" enctype="multipart/form-data" id="form-proyecto">
-            <label for="titulo">Título</label>
-            <input type="text" id="titulo" name="titulo" required>
+<nav class="ad-crumbs" aria-label="Ruta"><a href="{{ url_for('admin_dashboard') }}">Panel</a><span>/</span><a href="{{ url_for('admin_dashboard') }}#proyectos">Proyectos</a><span>/</span><span aria-current="page">Nuevo</span></nav>
 
-            <label for="descripcion">Descripción (opcional)</label>
-            <textarea id="descripcion" name="descripcion" rows="4"></textarea>
+<div class="ad-page-h">
+    <h1>Nuevo proyecto</h1>
+    <p>Publica fotos y videos de un proyecto. Aparecerá en la sección Proyectos del sitio.</p>
+</div>
 
-            <label for="imagenes">Fotos o videos (selecciona varios para que se muestren como carrusel)</label>
-            <input type="file" id="imagenes" name="imagenes" accept="image/*,video/*" multiple required>
-            <p style="font-size:0.85rem; color:#718096; margin-top:6px;">
-                Puedes mezclar fotos y videos en el mismo proyecto. El primer archivo que
-                selecciones será la portada. Formatos de video admitidos: MP4, WEBM, MOV, OGG.
-            </p>
-            <p style="font-size:0.85rem; color:#718096; margin-top:6px;">
-                <strong>Peso máximo por envío: 90 MB en total</strong> (suma de todas las fotos y videos).
-                Si tu video pesa más, expórtalo en MP4 (H.264) a 720p o 1080p antes de subirlo.
-            </p>
-            <p id="aviso-peso" style="font-size:0.9rem; font-weight:600; margin-top:8px;"></p>
+<form method="POST" enctype="multipart/form-data" id="form-proyecto" class="ad-form" data-guardar="Publicando… no cierres esta página" novalidate>
+    <div class="ad-form-main">
+        <section class="ad-panel">
+            <h2><span class="ad-n">1</span> Información</h2>
+            {% call campo('titulo', 'Título') %}
+                <input type="text" id="titulo" name="titulo" maxlength="150" required placeholder="Ej. Residencial Los Almendros" data-contar="150">
+            {% endcall %}
+            {% call campo('descripcion', 'Descripción', opcional=True, ayuda='Cuenta qué incluye el proyecto, su ubicación y lo que lo hace especial.') %}
+                <textarea id="descripcion" name="descripcion" rows="5" placeholder="Escribe una descripción breve…"></textarea>
+            {% endcall %}
+        </section>
 
-            <button type="submit" id="btn-publicar">Publicar</button>
-            <a href="{{ url_for('proyectos') }}" class="btn btn-cancelar">Cancelar</a>
-        </form>
+        <section class="ad-panel">
+            <h2><span class="ad-n">2</span> Fotos y videos</h2>
+            {{ drop('imagenes', 'imagenes', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg', requerido=True, max_mb=90, titulo='Arrastra fotos y videos aquí', ayuda='o haz clic para elegirlos · puedes mezclar fotos y videos') }}
+            <ul class="ad-tips">
+                <li>El <strong>primer archivo</strong> es la portada; el resto forma el carrusel.</li>
+                <li>Videos admitidos: MP4, WEBM, MOV y OGG. Máximo <strong>90 MB</strong> en total.</li>
+                <li>Si tu video pesa más, expórtalo en MP4 (H.264) a 720p o 1080p.</li>
+            </ul>
+        </section>
     </div>
 
-    <script>
-    (function () {
-        // PythonAnywhere rechaza cualquier envío de más de 100 MB (límite de la plataforma).
-        // Se deja un margen y se avisa ANTES de subir, para que la página no se caiga.
-        var LIMITE_MB = 90;
-        var entrada = document.getElementById("imagenes");
-        var aviso = document.getElementById("aviso-peso");
-        var formulario = document.getElementById("form-proyecto");
-        var boton = document.getElementById("btn-publicar");
-
-        function pesoTotalMB() {
-            var total = 0;
-            for (var i = 0; i < entrada.files.length; i++) { total += entrada.files[i].size; }
-            return total / (1024 * 1024);
-        }
-
-        function revisar() {
-            if (!entrada.files.length) { aviso.textContent = ""; return true; }
-            var mb = pesoTotalMB();
-            if (mb > LIMITE_MB) {
-                aviso.style.color = "#c53030";
-                aviso.textContent = "Peso seleccionado: " + mb.toFixed(1) + " MB. Supera el máximo de " +
-                    LIMITE_MB + " MB: comprime el video o quita archivos.";
-                return false;
-            }
-            aviso.style.color = "#2f855a";
-            aviso.textContent = "Peso seleccionado: " + mb.toFixed(1) + " MB (máximo " + LIMITE_MB + " MB).";
-            return true;
-        }
-
-        entrada.addEventListener("change", revisar);
-
-        formulario.addEventListener("submit", function (evento) {
-            if (!revisar()) {
-                evento.preventDefault();
-                alert("Los archivos pesan más de " + LIMITE_MB + " MB en total. Comprime el video o sube menos archivos.");
-                return;
-            }
-            boton.disabled = true;
-            boton.textContent = "Subiendo… no cierres esta página";
-        });
-
-        // Si el usuario vuelve atrás desde el navegador, se reactiva el botón
-        window.addEventListener("pageshow", function () {
-            boton.disabled = false;
-            boton.textContent = "Publicar";
-        });
-    })();
-    </script>
+    <aside class="ad-form-side">
+        <div class="ad-panel ad-sticky">
+            <h2>Publicar</h2>
+            <p class="ad-help">Revisa el título y los archivos antes de publicar.</p>
+            <button type="submit" class="ad-btn primary block" id="btn-publicar"><ion-icon name="cloud-upload-outline"></ion-icon> <span>Publicar proyecto</span></button>
+            <a href="{{ url_for('admin_dashboard') }}#proyectos" class="ad-btn outline block">Cancelar</a>
+        </div>
+    </aside>
+</form>
 {% endblock %}

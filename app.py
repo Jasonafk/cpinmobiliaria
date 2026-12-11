@@ -48,7 +48,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "17"
+ASSET_VERSION = "19"
 
 
 @app.context_processor
@@ -64,6 +64,14 @@ def archivo_demasiado_pesado(error):
         "error",
     )
     return redirect(request.referrer or url_for("proyectos"))
+
+
+def volver_a(destino):
+    """Tras eliminar desde el panel (/admin) se regresa al panel; si no, a la página pública."""
+    ruta = request.form.get("volver", "")
+    if ruta.startswith("/admin"):
+        return redirect(ruta)
+    return redirect(destino)
 
 
 def allowed_file(filename, extensiones=ALLOWED_IMAGE_EXTENSIONS):
@@ -232,7 +240,17 @@ def logout():
 @app.route("/admin")
 @login_required
 def admin_dashboard():
-    return render_template("admin/dashboard.html")
+    return render_template(
+        "admin/dashboard.html",
+        n_proyectos=Proyecto.query.count(),
+        n_catalogo=PropiedadCatalogo.query.count(),
+        n_blog=BlogPost.query.count(),
+        n_equipo=Miembro.query.count(),
+        proyectos=Proyecto.query.order_by(Proyecto.fecha_publicacion.desc()).limit(6).all(),
+        propiedades=PropiedadCatalogo.query.order_by(PropiedadCatalogo.fecha_publicacion.desc()).limit(6).all(),
+        posts=BlogPost.query.order_by(BlogPost.fecha_publicacion.desc()).limit(6).all(),
+        miembros=Miembro.query.order_by(Miembro.orden, Miembro.id).limit(8).all(),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -294,7 +312,7 @@ def admin_proyecto_eliminar(proyecto_id):
     db.session.commit()
 
     flash("Proyecto eliminado.", "success")
-    return redirect(url_for("proyectos"))
+    return volver_a(url_for("proyectos"))
 
 
 # ---------------------------------------------------------------------------
@@ -372,7 +390,7 @@ def admin_blog_eliminar(post_id):
     db.session.commit()
 
     flash("Artículo eliminado.", "success")
-    return redirect(url_for("blog"))
+    return volver_a(url_for("blog"))
 
 
 # ---------------------------------------------------------------------------
@@ -458,7 +476,7 @@ def admin_equipo_eliminar(miembro_id):
     db.session.commit()
 
     flash("Miembro eliminado.", "success")
-    return redirect(url_for("equipo"))
+    return volver_a(url_for("equipo"))
 
 
 # ---------------------------------------------------------------------------
@@ -567,7 +585,7 @@ def admin_catalogo_eliminar(propiedad_id):
     db.session.commit()
 
     flash("Propiedad eliminada del catálogo.", "success")
-    return redirect(url_for("catalogo"))
+    return volver_a(url_for("catalogo"))
 
 
 if __name__ == "__main__":

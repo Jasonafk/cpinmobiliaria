@@ -1,39 +1,21 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión - CP Inmobiliaria</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v={{ asset_v }}">
-</head>
-<body>
-    <header class="admin-header">
-        <a href="{{ url_for('index') }}" class="admin-logo">CP Inmobiliaria</a>
-    </header>
-
-    <main class="admin-container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-messages">
-                    {% for category, message in messages %}
-                        <div class="flash flash-{{ category }}">{{ message }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
-        <div class="admin-box">
-            <h1>Iniciar sesión</h1>
-            <form method="POST">
-                <label for="username">Usuario</label>
-                <input type="text" id="username" name="username" required autofocus>
-
-                <label for="password">Contraseña</label>
-                <input type="password" id="password" name="password" required>
-
-                <button type="submit">Entrar</button>
-            </form>
+{% extends "admin/admin_base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block bodyclass %}ad-login{% endblock %}
+{% block content %}
+<div class="ad-login-box">
+    <div class="ad-login-ico"><ion-icon name="lock-closed-outline"></ion-icon></div>
+    <h1>Iniciar sesión</h1>
+    <p>Acceso al panel de administración de CP MÁS.</p>
+    <form method="POST" class="ad-form-simple">
+        <div class="ad-field">
+            <label for="username">Usuario</label>
+            <div class="ad-inp"><ion-icon name="person-outline"></ion-icon><input type="text" id="username" name="username" autocomplete="username" required autofocus></div>
         </div>
-    </main>
-</body>
-</html>
+        <div class="ad-field">
+            <label for="password">Contraseña</label>
+            <div class="ad-inp"><ion-icon name="key-outline"></ion-icon><input type="password" id="password" name="password" autocomplete="current-password" required></div>
+        </div>
+        <button type="submit" class="ad-btn primary block">Entrar</button>
+    </form>
+</div>
+{% endblock %}

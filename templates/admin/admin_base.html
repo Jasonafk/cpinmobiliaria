@@ -1,33 +1,62 @@
+{# Base del panel de administración: usa el mismo menú y la misma marca que el sitio. #}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Administración{% endblock %} - CP Inmobiliaria</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Administración{% endblock %} | CP MÁS Inmobiliaria</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v={{ asset_v }}">
 </head>
-<body>
-    <header class="admin-header">
-        <a href="{{ url_for('index') }}" class="admin-logo">CP Inmobiliaria — Administración</a>
-        <nav class="admin-nav">
-            <a href="{{ url_for('proyectos') }}">Proyectos</a>
-            <a href="{{ url_for('blog') }}">Blog</a>
-            <a href="{{ url_for('logout') }}">Cerrar sesión</a>
-        </nav>
-    </header>
+<body class="marca admin {% block bodyclass %}{% endblock %}">
+<a class="skip-link" href="#principal">Saltar al contenido</a>
 
-    <main class="admin-container">
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+{% if current_user.is_authenticated %}
+<div class="ad-bar">
+    <div class="ad-wrap ad-bar-in">
+        <span class="ad-badge"><ion-icon name="shield-checkmark-outline"></ion-icon> Administración</span>
+        <nav class="ad-tabs" aria-label="Secciones del panel">
+            <a href="{{ url_for('admin_dashboard') }}" class="{{ 'on' if seccion == 'panel' }}"><ion-icon name="grid-outline"></ion-icon><span>Panel</span></a>
+            <a href="{{ url_for('admin_dashboard') }}#proyectos" class="{{ 'on' if seccion == 'proyectos' }}"><ion-icon name="business-outline"></ion-icon><span>Proyectos</span></a>
+            <a href="{{ url_for('admin_dashboard') }}#catalogo" class="{{ 'on' if seccion == 'catalogo' }}"><ion-icon name="home-outline"></ion-icon><span>Catálogo</span></a>
+            <a href="{{ url_for('admin_dashboard') }}#blog" class="{{ 'on' if seccion == 'blog' }}"><ion-icon name="newspaper-outline"></ion-icon><span>Blog</span></a>
+            <a href="{{ url_for('admin_dashboard') }}#equipo" class="{{ 'on' if seccion == 'equipo' }}"><ion-icon name="people-outline"></ion-icon><span>Equipo</span></a>
+        </nav>
+        <a class="ad-ver" href="{{ url_for('index') }}" target="_blank" rel="noopener"><ion-icon name="open-outline"></ion-icon> Ver sitio</a>
+    </div>
+</div>
+{% endif %}
+
+<main id="principal" class="ad-main">
+    <div class="ad-wrap">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                <div class="flash-messages">
+                <div class="ad-flashes" role="status">
                     {% for category, message in messages %}
-                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                        <div class="ad-flash {{ category }}">
+                            <ion-icon name="{{ 'checkmark-circle-outline' if category == 'success' else 'alert-circle-outline' }}"></ion-icon>
+                            <span>{{ message }}</span>
+                            <button type="button" class="ad-flash-x" aria-label="Cerrar aviso">&times;</button>
+                        </div>
                     {% endfor %}
                 </div>
             {% endif %}
         {% endwith %}
 
         {% block content %}{% endblock %}
-    </main>
+    </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
 </body>
 </html>

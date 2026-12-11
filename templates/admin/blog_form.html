@@ -1,25 +1,47 @@
 {% extends "admin/admin_base.html" %}
+{% from "admin/_form_macros.html" import drop, campo %}
+{% set seccion = 'blog' %}
 {% block title %}{{ 'Editar artículo' if post else 'Nuevo artículo' }}{% endblock %}
 {% block content %}
-    <div class="admin-box">
-        <h1>{{ 'Editar artículo' if post else 'Nuevo artículo' }}</h1>
-        <form method="POST" enctype="multipart/form-data">
-            <label for="titulo">Título</label>
-            <input type="text" id="titulo" name="titulo" value="{{ post.titulo if post else '' }}" required>
+<nav class="ad-crumbs" aria-label="Ruta"><a href="{{ url_for('admin_dashboard') }}">Panel</a><span>/</span><a href="{{ url_for('admin_dashboard') }}#blog">Blog</a><span>/</span><span aria-current="page">{{ 'Editar' if post else 'Nuevo' }}</span></nav>
 
-            <label for="contenido">Contenido</label>
-            <textarea id="contenido" name="contenido" rows="10" required>{{ post.contenido if post else '' }}</textarea>
+<div class="ad-page-h">
+    <h1>{{ 'Editar artículo' if post else 'Nuevo artículo' }}</h1>
+    <p>Escribe una publicación para el Blog de CP MÁS.</p>
+</div>
 
-            <label for="imagen">Imagen {{ '(deja en blanco para conservar la actual)' if post else '(opcional)' }}</label>
-            <input type="file" id="imagen" name="imagen" accept="image/*">
+<form method="POST" enctype="multipart/form-data" class="ad-form" data-guardar="Guardando…" novalidate>
+    <div class="ad-form-main">
+        <section class="ad-panel">
+            <h2><span class="ad-n">1</span> Contenido</h2>
+            {% call campo('titulo', 'Título') %}
+                <input type="text" id="titulo" name="titulo" maxlength="200" required value="{{ post.titulo if post else '' }}" placeholder="Un título claro y atractivo" data-contar="200">
+            {% endcall %}
+            {% call campo('contenido', 'Contenido') %}
+                <textarea id="contenido" name="contenido" rows="14" required placeholder="Escribe aquí tu artículo…" data-palabras>{{ post.contenido if post else '' }}</textarea>
+                <p class="ad-count" id="info-palabras">0 palabras</p>
+            {% endcall %}
+        </section>
 
+        <section class="ad-panel">
+            <h2><span class="ad-n">2</span> Imagen de portada</h2>
             {% if post and post.imagen %}
-                <p>Imagen actual:</p>
-                <img src="{{ url_for('static', filename='uploads/' ~ post.imagen) }}" alt="{{ post.titulo }}" style="max-width:200px; border-radius:8px;">
+            <div class="ad-actual">
+                <img src="{{ url_for('static', filename='uploads/' ~ post.imagen) }}" alt="Imagen actual de {{ post.titulo }}">
+                <p>Imagen actual. Sube otra solo si quieres reemplazarla.</p>
+            </div>
             {% endif %}
-
-            <button type="submit">{{ 'Guardar cambios' if post else 'Publicar' }}</button>
-            <a href="{{ url_for('blog') }}" class="btn btn-cancelar">Cancelar</a>
-        </form>
+            {{ drop('imagen', 'imagen', tipos='image/*', titulo='Arrastra una imagen aquí', ayuda='o haz clic para elegirla' ~ (' · opcional' if not post else '')) }}
+        </section>
     </div>
+
+    <aside class="ad-form-side">
+        <div class="ad-panel ad-sticky">
+            <h2>{{ 'Guardar' if post else 'Publicar' }}</h2>
+            <p class="ad-help">{{ 'Los cambios se verán de inmediato en el Blog.' if post else 'Se publicará con tu usuario como autor.' }}</p>
+            <button type="submit" class="ad-btn primary block"><ion-icon name="checkmark-outline"></ion-icon> <span>{{ 'Guardar cambios' if post else 'Publicar artículo' }}</span></button>
+            <a href="{{ url_for('admin_dashboard') }}#blog" class="ad-btn outline block">Cancelar</a>
+        </div>
+    </aside>
+</form>
 {% endblock %}
