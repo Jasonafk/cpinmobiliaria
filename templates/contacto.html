@@ -1,47 +1,180 @@
+{# ============================================================
+   CONTACTO — CP MÁS Inmobiliaria
+   El formulario se envía a Formspree (sin cambiar de página). Si JavaScript falla,
+   se envía de forma normal y Formspree muestra su página de confirmación.
+   ============================================================ #}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set correo = 'cpmasinmobiliaria@gmail.com' %}
+{% set instagram_url = 'https://www.instagram.com/cpmas_inmobiliaria/' %}
+{% set facebook_url = 'https://www.facebook.com/profile.php?id=61574751096781&locale=es_LA' %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contacto - CP Inmobiliaria Mas</title>
+    <title>Contacto | CP MÁS Inmobiliaria</title>
+    <meta name="description" content="Escríbenos o llámanos. Te ayudamos a comprar, vender, alquilar o asesorarte con tu propiedad en El Salvador.">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/contacto.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/contacto.css') }}?v={{ asset_v }}">
 </head>
-<body>
+<body class="marca servicio contacto">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <header>
     {% include '_navbar.html' %}
 </header>
 
-<section class="contacto-seccion">
-    <h2>Contáctanos</h2>
-    <form id="formulario-contacto" action="https://formspree.io/f/xyeyweaz" method="POST">
-        <div class="form-group">
-            <label for="nombre">Nombre y Apellidos:</label>
-            <input type="text" id="nombre" name="nombre" placeholder="Juan Pérez" required>
-        </div>
+<main id="contenido">
 
-        <div class="form-group">
-            <label for="email">Correo Electrónico:</label>
-            <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" required>
+    <section class="svc-hero compact">
+        <img class="svc-hero-img" src="{{ url_for('static', filename='css/background_nueva1.jpeg') }}" alt="" width="1600" height="1066" fetchpriority="high">
+        <div class="container svc-hero-inner">
+            <nav class="crumbs" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
+                <span aria-current="page">Contacto</span>
+            </nav>
+            <span class="eyebrow">Contacto</span>
+            <h1>Hablemos de tu propiedad</h1>
+            <p class="svc-sub">Cuéntanos qué necesitas y te respondemos lo antes posible.</p>
         </div>
+    </section>
 
-        <div class="form-group">
-            <label for="numero">Número Telefónico</label>
-            <input type="tel" id="numero" name="numero" placeholder="****-****" required>
+    <section class="section ct-section">
+        <div class="container ct-wrap">
+
+            <!-- ===== Datos de contacto ===== -->
+            <aside class="ct-info" aria-label="Otras formas de contacto">
+                <h2>Otras formas de contacto</h2>
+                <p>Elige el canal que prefieras.</p>
+
+                <a class="ct-canal" href="{{ whatsapp_url }}" target="_blank" rel="noopener">
+                    <span class="ct-ico"><ion-icon name="logo-whatsapp"></ion-icon></span>
+                    <span><small>WhatsApp</small><strong>{{ tel_visible }}</strong></span>
+                </a>
+                <a class="ct-canal" href="{{ tel_href }}">
+                    <span class="ct-ico"><ion-icon name="call-outline"></ion-icon></span>
+                    <span><small>Teléfono</small><strong>{{ tel_visible }}</strong></span>
+                </a>
+                <a class="ct-canal" href="mailto:{{ correo }}">
+                    <span class="ct-ico"><ion-icon name="mail-outline"></ion-icon></span>
+                    <span><small>Correo</small><strong>{{ correo }}</strong></span>
+                </a>
+                <a class="ct-canal" href="{{ url_for('ubicaciones') }}">
+                    <span class="ct-ico"><ion-icon name="location-outline"></ion-icon></span>
+                    <span><small>Ubicaciones</small><strong>Ver el mapa</strong></span>
+                </a>
+
+                <div class="ct-redes">
+                    <span>Síguenos</span>
+                    <a href="{{ instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><ion-icon name="logo-instagram"></ion-icon></a>
+                    <a href="{{ facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><ion-icon name="logo-facebook"></ion-icon></a>
+                </div>
+            </aside>
+
+            <!-- ===== Formulario ===== -->
+            <div class="ct-card">
+                <div id="ct-form-zona">
+                    <h2>Envíanos un mensaje</h2>
+                    <p class="ct-intro">Los campos con <span class="req" aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
+
+                    <form id="formulario-contacto" action="https://formspree.io/f/xyeyweaz" method="POST" novalidate>
+                        <input type="hidden" name="_subject" value="Nuevo mensaje desde la web de CP MÁS">
+                        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="ct-gotcha" aria-hidden="true">
+
+                        <div class="ct-grid">
+                            <div class="ct-field">
+                                <label for="nombre">Nombre y apellidos <span class="req" aria-hidden="true">*</span></label>
+                                <div class="ct-input">
+                                    <ion-icon name="person-outline"></ion-icon>
+                                    <input type="text" id="nombre" name="nombre" placeholder="Juan Pérez" autocomplete="name" required aria-describedby="err-nombre">
+                                </div>
+                                <p class="ct-error" id="err-nombre" role="alert"></p>
+                            </div>
+
+                            <div class="ct-field">
+                                <label for="numero">Teléfono <span class="req" aria-hidden="true">*</span></label>
+                                <div class="ct-input">
+                                    <ion-icon name="call-outline"></ion-icon>
+                                    <input type="tel" id="numero" name="numero" placeholder="7123 4567" inputmode="tel" autocomplete="tel" maxlength="18" required aria-describedby="err-numero ayuda-numero">
+                                </div>
+                                <p class="ct-ayuda" id="ayuda-numero">8 dígitos, con o sin +503.</p>
+                                <p class="ct-error" id="err-numero" role="alert"></p>
+                            </div>
+
+                            <div class="ct-field ct-full">
+                                <label for="email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+                                <div class="ct-input">
+                                    <ion-icon name="mail-outline"></ion-icon>
+                                    <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" autocomplete="email" required aria-describedby="err-email">
+                                </div>
+                                <p class="ct-error" id="err-email" role="alert"></p>
+                            </div>
+
+                            <div class="ct-field ct-full">
+                                <label for="interes">¿En qué podemos ayudarte?</label>
+                                <div class="ct-input">
+                                    <ion-icon name="briefcase-outline"></ion-icon>
+                                    <select id="interes" name="interes">
+                                        <option value="">Selecciona una opción</option>
+                                        <option>Quiero comprar una propiedad</option>
+                                        <option>Quiero vender mi propiedad</option>
+                                        <option>Quiero alquilar</option>
+                                        <option>Asesoría inmobiliaria</option>
+                                        <option>Limpieza de terrenos</option>
+                                        <option>Información sobre un proyecto</option>
+                                        <option>Otro</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="ct-field ct-full">
+                                <label for="mensaje">Mensaje <span class="req" aria-hidden="true">*</span></label>
+                                <div class="ct-input ct-area">
+                                    <textarea id="mensaje" name="mensaje" rows="5" maxlength="1000" placeholder="Cuéntanos con detalle qué necesitas…" required aria-describedby="err-mensaje"></textarea>
+                                </div>
+                                <div class="ct-pie-campo">
+                                    <p class="ct-error" id="err-mensaje" role="alert"></p>
+                                    <span class="ct-contador"><span id="ct-n">0</span>/1000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="ct-aviso" id="ct-estado" role="status" aria-live="polite" hidden></p>
+
+                        <button type="submit" class="ct-enviar" id="ct-enviar">
+                            <span class="ct-enviar-txt">Enviar mensaje</span>
+                            <ion-icon name="paper-plane-outline"></ion-icon>
+                        </button>
+                        <p class="ct-legal"><ion-icon name="lock-closed-outline"></ion-icon> Usaremos tus datos solo para responderte.</p>
+                    </form>
+                </div>
+
+                <div class="ct-exito" id="ct-exito" hidden tabindex="-1">
+                    <div class="ct-exito-ico"><ion-icon name="checkmark-circle-outline"></ion-icon></div>
+                    <h2>¡Mensaje enviado!</h2>
+                    <p>Gracias por escribirnos. Te responderemos lo antes posible al correo o teléfono que nos dejaste.</p>
+                    <div class="ct-exito-acc">
+                        <a class="btn primary" href="{{ url_for('index') }}">Volver al inicio</a>
+                        <button type="button" class="btn outline" id="ct-otro">Enviar otro mensaje</button>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
+</main>
 
-        <div class="form-group">
-            <label for="mensaje">Mensaje:</label>
-            <textarea id="mensaje" name="mensaje" rows="5" placeholder="¿En qué podemos ayudarte?" required></textarea>
-        </div>
-
-        <button type="submit">Enviar Mensaje</button>
-    </form>
-</section>
+{% include '_footer.html' %}
 
 <script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/contacto.js') }}?v={{ asset_v }}" defer></script>
 <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
 <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
 </body>
