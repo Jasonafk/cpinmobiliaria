@@ -1,30 +1,326 @@
+{# ============================================================
+   INICIO — CP MÁS Inmobiliaria
+   Datos que se pueden editar sin tocar el diseño (todo en este bloque).
+   Si una red social o canal está vacío (''), su botón/sección se oculta solo.
+   ============================================================ #}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set correo = 'cpmasinmobiliaria@gmail.com' %}
+{% set instagram_url = 'https://www.instagram.com/cpmas_inmobiliaria/' %}
+{% set facebook_url = 'https://www.facebook.com/profile.php?id=61574751096781&locale=es_LA' %}
+{% set youtube_url = '' %}
+{% set navbar_logo = true %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CP-Inmobiliaria</title>
+    <title>CP MÁS Inmobiliaria | Vivir e invertir mejor</title>
+    <meta name="description" content="CP MÁS Inmobiliaria: proyectos residenciales, asesoría inmobiliaria, comercialización de propiedades y limpieza de terrenos en El Salvador.">
+    <meta name="theme-color" content="#02315b">
+    <meta property="og:title" content="CP MÁS Inmobiliaria | Vivir e invertir mejor">
+    <meta property="og:description" content="Proyectos, asesoría y soluciones inmobiliarias en El Salvador.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inicio.css') }}?v={{ asset_v }}">
 </head>
-<body>
+<body class="inicio">
 
-    <header>
-        {% include '_navbar.html' %}
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-        <div class="hero-container">
-            <div class="hero-text">
-                <h1>CP MÁS INMOBILIARIA</h1>
+<div class="topbar">
+    <div class="container">
+        <span>Soluciones inmobiliarias con visión y respaldo</span>
+        <span>El Salvador · <a href="{{ tel_href }}">{{ tel_visible }}</a></span>
+    </div>
+</div>
+
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+<main id="contenido">
+
+    <h1 class="sr-only">CP MÁS Inmobiliaria — Vivir e invertir mejor</h1>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero" aria-roledescription="carrusel" aria-label="Destacados">
+        <article class="hero-slide active" data-slide="0">
+            <img src="{{ url_for('static', filename='img/hero-valparaiso.webp') }}" width="1536" height="1024" alt="Render de las viviendas del Residencial Valparaíso" fetchpriority="high">
+            <div class="hero-content">
+                <span class="eyebrow">Residencial Valparaíso · Nejapa</span>
+                <h2 class="hero-title">Tu nuevo hogar<br>comienza aquí.</h2>
+                <p>Un espacio para vivir con tranquilidad, conectar con tu entorno y construir nuevas historias en Nejapa.</p>
+                <a class="btn white" href="{{ url_for('proyectos') }}">Conoce Valparaíso <span aria-hidden="true">↗</span></a>
+            </div>
+        </article>
+
+        <article class="hero-slide" data-slide="1" aria-hidden="true">
+            <img src="{{ url_for('static', filename='css/fondo-inicio.webp') }}" width="1920" height="1078" alt="Vista aérea de San Salvador con el volcán al fondo" loading="lazy">
+            <div class="hero-content">
+                <span class="eyebrow">CP MÁS Inmobiliaria</span>
+                <h2 class="hero-title">Espacios que<br>crean futuro.</h2>
+                <p>Te acompañamos a encontrar, desarrollar y hacer realidad nuevas oportunidades inmobiliarias.</p>
+                <a class="btn white" href="{{ url_for('historia') }}">Conócenos <span aria-hidden="true">↗</span></a>
+            </div>
+        </article>
+
+        <article class="hero-slide" data-slide="2" aria-hidden="true">
+            <img src="{{ url_for('static', filename='img/hero-firma.webp') }}" width="1125" height="750" alt="Persona firmando un documento de compraventa" loading="lazy">
+            <div class="hero-content">
+                <span class="eyebrow">Nuestra forma de trabajar</span>
+                <h2 class="hero-title">Confianza.<br>Profesionalismo.<br>Cercanía.</h2>
+                <p>Relaciones transparentes y acompañamiento experto en cada paso de tu decisión inmobiliaria.</p>
+                <a class="btn white" href="#servicios">Descubre nuestros servicios <span aria-hidden="true">↘</span></a>
+            </div>
+        </article>
+
+        <div class="hero-controls">
+            <button type="button" class="hero-dot active" aria-label="Ir a la diapositiva 1" data-go="0"></button>
+            <button type="button" class="hero-dot" aria-label="Ir a la diapositiva 2" data-go="1"></button>
+            <button type="button" class="hero-dot" aria-label="Ir a la diapositiva 3" data-go="2"></button>
+            <span class="hero-index" id="heroIndex" aria-live="off">01 / 03</span>
+            <button type="button" class="hero-toggle" id="heroToggle" aria-label="Pausar la presentación">
+                <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                <svg class="i-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
+            </button>
+        </div>
+
+        <div class="hero-brand">
+            <img src="{{ url_for('static', filename='img/logo-cpmas-blanco.webp') }}" width="258" height="260" alt="CP MÁS Inmobiliaria">
+        </div>
+    </section>
+
+    <!-- ============ VALORES (manual de marca) ============ -->
+    <section class="intro-strip" aria-label="Nuestros valores">
+        <div class="container intro-grid">
+            <div class="intro-item">
+                <div class="intro-icon"><ion-icon name="leaf-outline"></ion-icon></div>
+                <div><strong>Sostenibilidad</strong><span>Proyectos pensados para crecer con su entorno</span></div>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon"><ion-icon name="people-outline"></ion-icon></div>
+                <div><strong>Confianza</strong><span>Acompañamiento cercano, de la consulta a la entrega</span></div>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon"><ion-icon name="shield-checkmark-outline"></ion-icon></div>
+                <div><strong>Profesionalismo</strong><span>Experiencia técnica y comercial a tu servicio</span></div>
             </div>
         </div>
-    </header>
+    </section>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
-    <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
-<a href="https://wa.me/72731833" class="btn-whatsapp" target="_blank">
+    <!-- ============ SERVICIOS ============ -->
+    <section class="section" id="servicios">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Lo que hacemos</span>
+                    <h2>Soluciones para cada etapa de tu camino inmobiliario.</h2>
+                </div>
+                <p>Un equipo que conecta conocimiento, gestión y atención personalizada para ayudarte a tomar mejores decisiones.</p>
+            </div>
+            <div class="service-grid">
+                <article class="service-card">
+                    <div>
+                        <div class="service-icon"><ion-icon name="home-outline"></ion-icon></div>
+                        <h3>Comercialización de propiedades</h3>
+                        <p>Te acompañamos a vender, comprar o alquilar tu propiedad.</p>
+                    </div>
+                    <a class="text-link" href="{{ url_for('servicio_vender') }}">Conocer servicio <span aria-hidden="true">↗</span></a>
+                </article>
+                <article class="service-card">
+                    <div>
+                        <div class="service-icon"><ion-icon name="compass-outline"></ion-icon></div>
+                        <h3>Asesoría inmobiliaria</h3>
+                        <p>Orientación profesional para evaluar tus opciones y avanzar con seguridad.</p>
+                    </div>
+                    <a class="text-link" href="{{ url_for('servicio_comprar') }}">Conocer servicio <span aria-hidden="true">↗</span></a>
+                </article>
+                <article class="service-card">
+                    <div>
+                        <div class="service-icon"><ion-icon name="leaf-outline"></ion-icon></div>
+                        <h3>Limpieza de terrenos</h3>
+                        <p>Preparación y mantenimiento de espacios para nuevos proyectos.</p>
+                    </div>
+                    <a class="text-link" href="{{ url_for('servicio_limpieza') }}">Conocer servicio <span aria-hidden="true">↗</span></a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ PROYECTOS ============ -->
+    <section class="section soft" id="proyectos">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Proyectos</span>
+                    <h2>Conoce los espacios que estamos creando.</h2>
+                </div>
+                <a class="btn outline" href="{{ url_for('proyectos') }}">Ver todos los proyectos <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="project-grid">
+                <article class="project-card">
+                    <img src="{{ url_for('static', filename='img/hero-valparaiso.webp') }}" width="1536" height="1024" alt="Residencial Valparaíso" loading="lazy">
+                    <img class="project-mark" src="{{ url_for('static', filename='img/logo-valparaiso-blanco.webp') }}" width="271" height="240" alt="" loading="lazy">
+                    <div class="project-info">
+                        <span class="tag">En desarrollo · Nejapa</span>
+                        <h3>Residencial Valparaíso</h3>
+                        <p>Un nuevo concepto residencial que combina diseño, comodidad y conexión con una zona en crecimiento.</p>
+                        <a class="btn white" href="{{ url_for('proyectos') }}">Explorar proyecto <span aria-hidden="true">↗</span></a>
+                    </div>
+                </article>
+                <div class="project-stack">
+                    <article class="project-card small">
+                        <img src="{{ url_for('static', filename='css/background_nueva2.jpeg') }}" width="1500" height="1000" alt="Vista de San Salvador con el volcán" loading="lazy">
+                        <div class="project-info">
+                            <span class="tag">Catálogo</span>
+                            <h3>Propiedades disponibles</h3>
+                            <a class="btn white" href="{{ url_for('catalogo') }}">Ver catálogo <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
+                    <article class="project-card small">
+                        <img src="{{ url_for('static', filename='css/background_nueva1.jpeg') }}" width="1600" height="1066" alt="Zona residencial de San Salvador" loading="lazy">
+                        <div class="project-info">
+                            <span class="tag">Atención personalizada</span>
+                            <h3>Cuéntanos qué buscas</h3>
+                            <a class="btn white" href="{{ url_for('contacto') }}">Consultar <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if youtube_url %}
+    <!-- ============ YOUTUBE ============ -->
+    <section class="section">
+        <div class="container">
+            <div class="youtube-band">
+                <div>
+                    <span class="eyebrow">Conócenos también en video</span>
+                    <h2>Ideas, proyectos y espacios que inspiran.</h2>
+                    <p>Visita nuestro canal de YouTube y descubre más sobre nuestros desarrollos, avances y el trabajo detrás de cada proyecto.</p>
+                    <a class="btn white" href="{{ youtube_url }}" target="_blank" rel="noopener">Visitar canal de YouTube <span aria-hidden="true">↗</span></a>
+                </div>
+                <a class="video-placeholder" href="{{ youtube_url }}" target="_blank" rel="noopener" aria-label="Abrir canal de YouTube">
+                    <span class="play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></span>
+                </a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ============ CALCULADORA ============ -->
+    <section class="section {{ 'soft' if not youtube_url else '' }}" id="calculadora">
+        <div class="container calculator-band">
+            <div class="calc-copy">
+                <span class="eyebrow">Herramienta útil</span>
+                <h2>¿Cuánto mide tu terreno?</h2>
+                <p>Calcula el área aproximada de un terreno rectangular en metros cuadrados y conviértela a varas cuadradas. Una forma sencilla de empezar a dimensionar tu espacio.</p>
+                <a class="btn primary" href="{{ url_for('calculadora') }}">Abrir la calculadora completa <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="calc-card" id="landCalc">
+                <h3>Calculadora de medidas</h3>
+                <p>Ingresa el frente y el fondo de tu terreno. Los resultados son estimaciones referenciales.</p>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="front">Frente (metros)</label>
+                        <input id="front" type="number" inputmode="decimal" min="0" step="0.01" value="10">
+                    </div>
+                    <div class="field">
+                        <label for="depth">Fondo (metros)</label>
+                        <input id="depth" type="number" inputmode="decimal" min="0" step="0.01" value="25">
+                    </div>
+                </div>
+                <div class="calc-result" aria-live="polite">
+                    <div><span>Área aproximada</span><strong id="sqm">250.00 m²</strong></div>
+                    <div class="right"><span>Varas cuadradas</span><strong id="v2">357.71 v²</strong></div>
+                </div>
+                <p class="notice">Conversión referencial: 1 vara² ≈ 0.6989 m². Para medidas oficiales, consulta a un profesional.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ CONTACTO ============ -->
+    <section class="section {{ '' if not youtube_url else 'soft' }}" id="contacto-inicio">
+        <div class="container">
+            <div class="contact-panel">
+                <div>
+                    <span class="eyebrow">Conectemos</span>
+                    <h2>Tu próxima decisión puede comenzar con una conversación.</h2>
+                    <p>Estamos para escucharte y orientarte. Encuéntranos en nuestros canales digitales o escríbenos directamente.</p>
+                    <div class="socials">
+                        {% if facebook_url %}<a href="{{ facebook_url }}" target="_blank" rel="noopener">Facebook <span aria-hidden="true">↗</span></a>{% endif %}
+                        {% if instagram_url %}<a href="{{ instagram_url }}" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>{% endif %}
+                        {% if youtube_url %}<a href="{{ youtube_url }}" target="_blank" rel="noopener">YouTube <span aria-hidden="true">↗</span></a>{% endif %}
+                    </div>
+                </div>
+                <div class="contact-links">
+                    <a class="contact-link" href="{{ whatsapp_url }}" target="_blank" rel="noopener">
+                        <div><small>WhatsApp</small><strong>{{ tel_visible }}</strong></div><span aria-hidden="true">↗</span>
+                    </a>
+                    <a class="contact-link" href="mailto:{{ correo }}">
+                        <div><small>Correo</small><strong>{{ correo }}</strong></div><span aria-hidden="true">↗</span>
+                    </a>
+                    <a class="contact-link" href="{{ url_for('contacto') }}">
+                        <div><small>Formulario de contacto</small><strong>Solicita más información</strong></div><span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ============ PIE DE PÁGINA ============ -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <img class="footer-logo" src="{{ url_for('static', filename='img/logo-cpmas-blanco.webp') }}" width="258" height="260" alt="CP MÁS Inmobiliaria" loading="lazy">
+                <p>Soluciones inmobiliarias con visión y respaldo en El Salvador.</p>
+            </div>
+            <div>
+                <h4>Explora</h4>
+                <div class="footer-links">
+                    <a href="{{ url_for('servicio_vender') }}">Servicios</a>
+                    <a href="{{ url_for('proyectos') }}">Proyectos</a>
+                    <a href="{{ url_for('catalogo') }}">Catálogo de propiedades</a>
+                    <a href="{{ url_for('blog') }}">Blog</a>
+                    <a href="{{ url_for('equipo') }}">Equipo</a>
+                </div>
+            </div>
+            <div>
+                <h4>Contacto</h4>
+                <div class="footer-links">
+                    <a href="{{ tel_href }}">{{ tel_visible }}</a>
+                    <a href="mailto:{{ correo }}">{{ correo }}</a>
+                    {% if instagram_url %}<a href="{{ instagram_url }}" target="_blank" rel="noopener">@cpmas_inmobiliaria</a>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <span>© <span id="anio">2026</span> CP MÁS Inmobiliaria. Todos los derechos reservados.</span>
+            <span>Vivir e invertir mejor</span>
+        </div>
+    </div>
+</footer>
+
+<a href="{{ whatsapp_url }}" class="btn-whatsapp" target="_blank" rel="noopener" aria-label="Agenda tu cita por WhatsApp">
     <span>AGENDA TU CITA</span>
     <ion-icon name="logo-whatsapp"></ion-icon>
 </a>
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/inicio.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
 </body>
 </html>

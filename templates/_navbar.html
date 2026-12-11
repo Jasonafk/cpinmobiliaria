@@ -1,6 +1,12 @@
 <div class="contenedor">
             <div class="logo">
+                {% if navbar_logo %}
+                <a href="{{ url_for('index') }}" aria-label="CP MÁS Inmobiliaria, inicio">
+                    <img class="logo-img" src="{{ url_for('static', filename='img/logo-cpmas.webp') }}" alt="CP MÁS Inmobiliaria" width="62" height="62">
+                </a>
+                {% else %}
                 <a href="{{ url_for('index') }}"><ion-icon name="home"></ion-icon></a>
+                {% endif %}
 
             </div>
 
@@ -33,7 +39,7 @@
                     </li>
 
                     <li class="dropdown">
-                        <a href="#  " id="menusobreservicios">Conocenos</a>
+                        <a href="#  " id="menusobreservicios">Conócenos</a>
                         <div class="dropdown-content" id="servimenu">
 
                             <p class="titulo-menu" >Sobre Nosotros</p>
