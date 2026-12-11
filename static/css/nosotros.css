@@ -14,7 +14,7 @@
 .nosotros .nos-stat span { display: block; font-size: 1.1rem; font-weight: 700; margin: 6px 0 16px; color: var(--mint); }
 .nosotros .nos-stat small { display: block; font-size: .8rem; line-height: 1.7; color: #d6e8e4; }
 .nosotros .nos-texto p { color: var(--muted); font-size: 1rem; line-height: 1.95; margin: 0 0 22px; }
-.nosotros .nos-texto p.lead { color: var(--navy); font-size: 1.35rem; line-height: 1.65; font-weight: 600; letter-spacing: -.01em; }
+.nosotros .nos-texto p.lead { color: var(--heading); font-size: 1.35rem; line-height: 1.65; font-weight: 600; letter-spacing: -.01em; }
 
 /* Misión y visión */
 .nosotros .nos-statement {
@@ -26,9 +26,9 @@
     content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
     background: linear-gradient(180deg, var(--navy), var(--green));
 }
-.nosotros .nos-statement > ion-icon { font-size: 2.6rem; color: var(--green); display: block; margin-bottom: 18px; }
+.nosotros .nos-statement > ion-icon { font-size: 2.6rem; color: var(--green-text); display: block; margin-bottom: 18px; }
 .nosotros .nos-statement blockquote {
-    margin: 16px 0 0; max-width: 900px; color: var(--navy);
+    margin: 16px 0 0; max-width: 900px; color: var(--heading);
     font-size: clamp(1.35rem, 2.8vw, 2.1rem); line-height: 1.5; font-weight: 600; letter-spacing: -.02em;
 }
 

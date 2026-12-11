@@ -38,22 +38,22 @@
 
 /* ---------- Introducción ---------- */
 .servicio .svc-intro { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: start; }
-.servicio .svc-intro h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.12; letter-spacing: -.04em; margin: 12px 0 18px; color: var(--navy); font-weight: 700; }
+.servicio .svc-intro h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.12; letter-spacing: -.04em; margin: 12px 0 18px; color: var(--heading); font-weight: 700; }
 .servicio .svc-intro p { color: var(--muted); line-height: 1.9; font-size: .98rem; margin: 0; }
 
 .servicio .svc-contact {
-    background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px;
     box-shadow: var(--shadow); display: grid; gap: 12px;
 }
-.servicio .svc-contact h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+.servicio .svc-contact h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--heading); }
 .servicio .svc-contact a {
     display: flex; align-items: center; gap: 14px; padding: 14px 16px;
     border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
-    font-size: .86rem; font-weight: 700; color: var(--navy); overflow-wrap: anywhere;
+    font-size: .86rem; font-weight: 700; color: var(--heading); overflow-wrap: anywhere;
     transition: border-color .25s, transform .25s, background .25s;
 }
-.servicio .svc-contact a:hover { border-color: var(--green); background: #fff; transform: translateY(-2px); }
-.servicio .svc-contact a > ion-icon { flex: 0 0 auto; font-size: 1.4rem; color: var(--green); }
+.servicio .svc-contact a:hover { border-color: var(--green); background: var(--surface); transform: translateY(-2px); }
+.servicio .svc-contact a > ion-icon { flex: 0 0 auto; font-size: 1.4rem; color: var(--green-text); }
 .servicio .svc-contact small { display: block; font-size: .66rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
 
 /* ---------- Qué incluye ---------- */
@@ -65,27 +65,27 @@
 @media (max-width: 992px) { .servicio .svc-grid .svc-card, .servicio .svc-grid.n4 .svc-card { grid-column: span 6; } .servicio .svc-grid.n5 .svc-card:nth-child(n+4) { grid-column: span 6; } .servicio .svc-grid.n5 .svc-card:last-child { grid-column: span 12; } }
 @media (max-width: 680px) { .servicio .svc-grid .svc-card, .servicio .svc-grid.n4 .svc-card, .servicio .svc-grid.n5 .svc-card:nth-child(n+4) { grid-column: span 12; } }
 .servicio .svc-card {
-    background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
     transition: box-shadow .3s, transform .3s, border-color .3s;
 }
 .servicio .svc-card:hover { box-shadow: var(--shadow); transform: translateY(-5px); border-color: transparent; }
 .servicio .svc-icon {
     width: 54px; height: 54px; border-radius: 16px; flex: 0 0 54px;
-    background: var(--green-soft); color: var(--green);
+    background: var(--green-soft); color: var(--green-text);
     display: grid; place-items: center; font-size: 1.5rem;
 }
-.servicio .svc-card h3 { font-size: 1.08rem; letter-spacing: -.02em; line-height: 1.3; margin: 20px 0 8px; color: var(--navy); }
+.servicio .svc-card h3 { font-size: 1.08rem; letter-spacing: -.02em; line-height: 1.3; margin: 20px 0 8px; color: var(--heading); }
 .servicio .svc-card p { color: var(--muted); font-size: .84rem; line-height: 1.7; margin: 0; }
 
 /* ---------- Valores ---------- */
-.servicio .svc-values { border-bottom: 1px solid var(--line); padding: 34px 0; background: #fff; }
+.servicio .svc-values { border-bottom: 1px solid var(--line); padding: 34px 0; background: var(--surface); }
 .servicio .svc-values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
 .servicio .svc-values-grid > div { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; align-items: center; }
 .servicio .svc-values-grid ion-icon {
     grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; padding: 11px; box-sizing: border-box;
-    background: var(--green-soft); color: var(--green);
+    background: var(--green-soft); color: var(--green-text);
 }
-.servicio .svc-values-grid strong { font-size: .88rem; color: var(--navy); }
+.servicio .svc-values-grid strong { font-size: .88rem; color: var(--heading); }
 .servicio .svc-values-grid span { font-size: .74rem; color: var(--muted); }
 
 /* ---------- Llamada a la acción ---------- */
@@ -100,13 +100,13 @@
 /* ---------- Otros servicios ---------- */
 .servicio .svc-others { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
 .servicio .svc-other {
-    display: flex; align-items: center; gap: 20px; background: #fff; border: 1px solid var(--line);
+    display: flex; align-items: center; gap: 20px; background: var(--surface); border: 1px solid var(--line);
     border-radius: var(--radius); padding: 26px; transition: box-shadow .3s, transform .3s, border-color .3s;
 }
 .servicio .svc-other:hover { box-shadow: var(--shadow); transform: translateY(-4px); border-color: transparent; }
-.servicio .svc-other h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+.servicio .svc-other h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--heading); }
 .servicio .svc-other p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
-.servicio .svc-arrow { margin-left: auto; flex: 0 0 auto; font-size: 1.3rem; color: var(--green); transition: transform .25s; }
+.servicio .svc-arrow { margin-left: auto; flex: 0 0 auto; font-size: 1.3rem; color: var(--green-text); transition: transform .25s; }
 .servicio .svc-other:hover .svc-arrow { transform: translateX(4px); }
 
 /* ---------- Celular ---------- */

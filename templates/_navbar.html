@@ -1,12 +1,37 @@
+{# Tema claro/oscuro: se aplica ANTES de pintar la página para evitar el parpadeo. #}
+<script>
+(function () {
+    var d = document.documentElement;
+    try { if (localStorage.getItem('cpmas-tema') === 'dark') { d.setAttribute('data-theme', 'dark'); } } catch (e) {}
+    function etiqueta() {
+        var b = document.getElementById('btn-tema');
+        if (!b) { return; }
+        var oscuro = d.getAttribute('data-theme') === 'dark';
+        b.setAttribute('aria-pressed', oscuro ? 'true' : 'false');
+        b.setAttribute('aria-label', oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+        b.setAttribute('title', oscuro ? 'Tema claro' : 'Tema oscuro');
+    }
+    document.addEventListener('DOMContentLoaded', etiqueta);
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('#btn-tema')) { return; }
+        var oscuro = d.getAttribute('data-theme') === 'dark';
+        if (oscuro) { d.removeAttribute('data-theme'); } else { d.setAttribute('data-theme', 'dark'); }
+        try { localStorage.setItem('cpmas-tema', oscuro ? 'light' : 'dark'); } catch (err) {}
+        etiqueta();
+    });
+})();
+</script>
 {# Estilo de marca del menú: se carga aquí para que TODAS las páginas lo reciban sin tocar sus <head>. #}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/marca.css') }}?v={{ asset_v }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tema.css') }}?v={{ asset_v }}">
 <div class="contenedor">
             <div class="logo">
                 <a href="{{ url_for('index') }}" aria-label="CP MÁS Inmobiliaria, inicio">
                     <img class="logo-img" src="{{ url_for('static', filename='img/logo-cpmas.webp') }}" alt="CP MÁS Inmobiliaria" width="62" height="62">
+                    <img class="logo-img logo-img-dark" src="{{ url_for('static', filename='img/logo-cpmas-blanco.webp') }}" alt="" aria-hidden="true" width="62" height="62">
                 </a>
 
             </div>
@@ -100,6 +125,10 @@
                 <a href="https://www.instagram.com/cpmas_inmobiliaria/" > <ion-icon name="logo-instagram"></ion-icon> </a>
                 <a href="https://www.facebook.com/profile.php?id=61574751096781&locale=es_LA"> <ion-icon name="logo-facebook"></ion-icon> </a>
                 <a href="{{ url_for('calculadora') }}"> <ion-icon name="calculator-outline"></ion-icon></a>
+                <button type="button" id="btn-tema" aria-pressed="false" aria-label="Cambiar a tema oscuro" title="Tema oscuro">
+                    <ion-icon class="i-moon" name="moon-outline"></ion-icon>
+                    <ion-icon class="i-sun" name="sunny-outline"></ion-icon>
+                </button>
                 <button id="btn-contacto" onclick="window.location.href='{{ url_for('contacto') }}'">CONTACTO</button>
 
                 {% if current_user.is_authenticated %}

@@ -1,0 +1,92 @@
+/* ============================================================
+   TEMA OSCURO — CP MÁS
+   Se activa con <html data-theme="dark"> (botón luna/sol del menú).
+   Solo cambia los "tokens" de color; los componentes ya los usan.
+   Se carga desde _navbar.html, así que llega a todas las páginas.
+   ============================================================ */
+
+/* ---------- Botón del menú ---------- */
+body header #btn-tema {
+    background: none; border: 0; padding: 4px; margin: 0; cursor: pointer; line-height: 0;
+    color: var(--heading); display: inline-grid; place-items: center; border-radius: 50%;
+}
+/* style.css oculta los botones (menos CONTACTO) en celular; este debe verse siempre */
+body header .redes button#btn-tema { display: inline-grid; }
+body header #btn-tema ion-icon { font-size: 22px; color: inherit; }
+body header #btn-tema:hover { color: var(--green-text); }
+body header #btn-tema .i-sun { display: none; }
+html[data-theme="dark"] body header #btn-tema .i-sun { display: block; }
+html[data-theme="dark"] body header #btn-tema .i-moon { display: none; }
+
+/* Logo: a color en claro, blanco en oscuro */
+body header .logo-img-dark { display: none; }
+html[data-theme="dark"] body header .logo-img { display: none; }
+html[data-theme="dark"] body header .logo-img.logo-img-dark { display: block; }
+
+/* ---------- Paleta oscura ---------- */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b141c;
+    --surface: #13222e;
+    --heading: #e9f2f6;
+    --text2: #c3d1d9;
+    --green-text: #5fc9b3;
+    --field: #0d1923;
+    --ctrl-line: #2f4655;
+    --header-bg: rgba(11, 20, 28, .92);
+    --headerColor: #0e1923;
+    --textColor: #e7eef2;
+}
+/* Los tokens que cada página define en <body> también se reemplazan */
+html[data-theme="dark"] body.marca,
+html[data-theme="dark"] body.inicio {
+    --ink: #e7eef2;
+    --muted: #9db1bd;
+    --paper: #0f1c27;
+    --line: #223644;
+    --green-soft: #12332f;
+    --shadow: 0 18px 55px rgba(0, 0, 0, .45);
+}
+
+/* Menú desplegable y menú móvil */
+html[data-theme="dark"] #servimenu { background-color: var(--surface); border-color: var(--line, #223644); box-shadow: 0 18px 45px rgba(0,0,0,.5); }
+html[data-theme="dark"] .servicio-item { color: var(--text2); }
+html[data-theme="dark"] body header .opciones { border-color: #223644; }
+@media (max-width: 768px) {
+    html[data-theme="dark"] #servimenu { background-color: #0f1c27; }
+}
+html[data-theme="dark"] body header { border-bottom-color: #223644; }
+
+/* Botones y controles */
+html[data-theme="dark"] .marca .btn.outline:hover { background: rgba(95, 201, 179, .08); }
+html[data-theme="dark"] .marca .btn.primary:hover { background: #0a7a6c; }
+html[data-theme="dark"] .listado .li-act.primary:hover { background: #0a7a6c; border-color: #0a7a6c; }
+html[data-theme="dark"] .listado .li-orden button:hover { background: var(--green-soft); }
+html[data-theme="dark"] .svc-contact a:hover,
+html[data-theme="dark"] .marca .svc-contact a:hover { background: var(--surface); }
+
+/* Fotos un poco más suaves para no deslumbrar */
+html[data-theme="dark"] .marca img:not(.footer-logo):not(.logo-img):not(.hero-brand img) { filter: brightness(.92); }
+html[data-theme="dark"] .svc-hero-img, html[data-theme="dark"] .hero-slide > img { filter: brightness(.5) saturate(.9); }
+
+html[data-theme="dark"] .inicio .calc-result span { color: #b5c8c4; }
+
+/* Tarjetas del equipo (giro): versión oscura */
+html[data-theme="dark"] .fc-scene {
+    --fc-ink: #e7eef2; --fc-paper: #13222e; --fc-paper-2: #0f1c27; --fc-navy: #e9f2f6; --fc-green: #5fc9b3;
+}
+html[data-theme="dark"] .fc-photo { background: #021f3a; }
+html[data-theme="dark"] .fc-role, html[data-theme="dark"] .fc-hint, html[data-theme="dark"] .fc-back-head { color: #9db1bd; }
+html[data-theme="dark"] .fc-note p { color: var(--text2); }
+html[data-theme="dark"] .fc-stamp { background: #fff; }
+
+/* Galería de Proyectos (modal) */
+html[data-theme="dark"] .ig-modal-card, html[data-theme="dark"] .ig-modal-info { background: var(--surface); }
+html[data-theme="dark"] .ig-modal-body h2, html[data-theme="dark"] .ig-modal-autor { color: var(--heading); }
+html[data-theme="dark"] .ig-modal-body p { color: var(--text2); }
+html[data-theme="dark"] .ig-modal-header { border-bottom-color: #223644; }
+html[data-theme="dark"] .ig-modal-avatar { background: linear-gradient(135deg, #02315b, #045b52); color: #fff; }
+
+/* Transición suave al cambiar de tema */
+body.marca, body header, .marca .li-card, .marca .svc-card, .marca .li-filtros { transition: background-color .25s, color .25s, border-color .25s; }
+@media (prefers-reduced-motion: reduce) { body.marca, body header { transition: none; } }
