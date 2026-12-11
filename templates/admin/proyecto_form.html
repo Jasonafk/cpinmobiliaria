@@ -10,7 +10,7 @@
     <p>Publica fotos y videos de un proyecto. Aparecerá en la sección Proyectos del sitio.</p>
 </div>
 
-<form method="POST" enctype="multipart/form-data" id="form-proyecto" class="ad-form" data-guardar="Publicando… no cierres esta página" novalidate>
+<form method="POST" enctype="multipart/form-data" id="form-proyecto" class="ad-form" data-media-minimo data-guardar="Publicando… no cierres esta página" novalidate>
     <div class="ad-form-main">
         <section class="ad-panel">
             <h2><span class="ad-n">1</span> Información</h2>
@@ -24,10 +24,15 @@
 
         <section class="ad-panel">
             <h2><span class="ad-n">2</span> Fotos y videos</h2>
-            {{ drop('imagenes', 'imagenes', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg', requerido=True, max_mb=90, titulo='Arrastra fotos y videos aquí', ayuda='o haz clic para elegirlos · puedes mezclar fotos y videos') }}
+            {{ drop('imagenes', 'imagenes', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg', max_mb=90, titulo='Arrastra fotos y videos aquí', ayuda='o haz clic para elegirlos · puedes mezclar fotos y videos') }}
+            <div class="ad-yt">
+                <label for="youtube"><ion-icon name="logo-youtube"></ion-icon> Videos de YouTube <em>(opcional, uno por línea)</em></label>
+                <textarea id="youtube" name="youtube" rows="3" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
+                <p class="ad-help">Para videos grandes: súbelos a YouTube (como «no listado» si quieres) y pega aquí el enlace. Se reproducen dentro de la página sin ocupar espacio del sitio.</p>
+            </div>
             <ul class="ad-tips">
                 <li>El <strong>primer archivo</strong> es la portada; el resto forma el carrusel.</li>
-                <li>Videos admitidos: MP4, WEBM, MOV y OGG. Máximo <strong>90 MB</strong> en total.</li>
+                <li>Videos admitidos: MP4, WEBM, MOV y OGG. Máximo <strong>90 MB</strong> en total por envío.</li>
                 <li>Si tu video pesa más, expórtalo en MP4 (H.264) a 720p o 1080p.</li>
             </ul>
         </section>

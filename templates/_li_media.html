@@ -3,7 +3,13 @@
     <div class="li-track">
         {% for archivo in archivos %}
             <div class="li-slide">
-                {% if es_video(archivo) %}
+                {% if es_youtube(archivo) %}
+                    <div class="li-yt" data-yt="{{ youtube_id(archivo) }}" role="button" tabindex="0" aria-label="Reproducir video de YouTube">
+                        <img src="https://i.ytimg.com/vi/{{ youtube_id(archivo) }}/hqdefault.jpg" alt="{{ alt }}" loading="lazy">
+                        <span class="li-yt-play"><ion-icon name="play"></ion-icon></span>
+                        <span class="li-yt-tag">YouTube</span>
+                    </div>
+                {% elif es_video(archivo) %}
                     <video src="{{ url_for('static', filename='uploads/' ~ archivo) }}" controls playsinline preload="metadata"></video>
                 {% else %}
                     <img src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="{{ alt }}" {% if not loop.first %}loading="lazy"{% endif %}>

@@ -1,6 +1,25 @@
 // Listados (Proyectos y Catálogo): carrusel en cada tarjeta, búsqueda, filtro por contenido y orden.
 document.addEventListener("DOMContentLoaded", function () {
 
+    /* ---------- Videos de YouTube: se cargan solo al tocar (más rápido y más privado) ---------- */
+    function ytReproducir(caja) {
+        var id = caja.getAttribute("data-yt");
+        if (!id || caja.querySelector("iframe")) { return; }
+        caja.setAttribute("data-html", caja.innerHTML);
+        caja.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0" title="Video de YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    }
+    function ytDetener(contenedor) {
+        contenedor.querySelectorAll(".li-yt").forEach(function (caja) {
+            if (caja.querySelector("iframe") && caja.hasAttribute("data-html")) {
+                caja.innerHTML = caja.getAttribute("data-html");
+            }
+        });
+    }
+    document.querySelectorAll(".li-yt").forEach(function (caja) {
+        caja.addEventListener("click", function () { ytReproducir(caja); });
+        caja.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ytReproducir(caja); } });
+    });
+
     /* ---------- Carrusel de cada tarjeta ---------- */
     document.querySelectorAll(".li-media").forEach(function (media) {
         var pista = media.querySelector(".li-track");
@@ -15,6 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
             pista.style.transform = "translateX(-" + (actual * 100) + "%)";
             if (contador) { contador.textContent = actual + 1; }
             pista.querySelectorAll("video").forEach(function (v, i) { if (i !== actual) { v.pause(); } });
+            ytDetener(pista);
         }
 
         var prev = media.querySelector(".li-prev");

@@ -10,6 +10,17 @@ function esArchivoDeVideo(nombreArchivo) {
 }
 
 function crearElementoMedia(nombreArchivo) {
+    // Video de YouTube guardado como "yt:ID": se muestra con su reproductor
+    if (nombreArchivo.startsWith("yt:")) {
+        const marco = document.createElement("iframe");
+        marco.src = "https://www.youtube-nocookie.com/embed/" + nombreArchivo.slice(3) + "?rel=0";
+        marco.title = "Video de YouTube";
+        marco.allow = "encrypted-media; picture-in-picture; fullscreen";
+        marco.allowFullscreen = true;
+        marco.className = "ig-carousel-media ig-carousel-yt";
+        return marco;
+    }
+
     const src = (window.UPLOADS_URL || "") + nombreArchivo;
 
     if (esArchivoDeVideo(nombreArchivo)) {
@@ -67,6 +78,8 @@ function cerrarModalProyecto() {
 
     // Pausa cualquier video que haya quedado reproduciéndose
     modal.querySelectorAll("video").forEach((video) => video.pause());
+    // Detiene los videos de YouTube (se vuelven a crear al abrir otro proyecto)
+    modal.querySelectorAll("iframe").forEach((marco) => marco.remove());
 
     modal.classList.remove("abierto");
     document.body.style.overflow = "";

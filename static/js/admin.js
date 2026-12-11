@@ -156,6 +156,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 c.classList.toggle("invalido", vacio);
                 if (vacio && !primero) { primero = c; }
             });
+            // Formularios que exigen al menos una foto, un video o un enlace de YouTube
+            if (!primero && form.hasAttribute("data-media-minimo")) {
+                var hayArchivos = Array.prototype.some.call(form.querySelectorAll('input[type="file"]'), function (i) { return i.files.length; });
+                var yt = form.querySelector('textarea[name="youtube"]');
+                if (!hayArchivos && !(yt && yt.value.trim())) {
+                    e.preventDefault();
+                    var z = form.querySelector(".ad-drop-zone");
+                    if (z) { z.scrollIntoView({ behavior: "smooth", block: "center" }); }
+                    window.alert("Agrega al menos una foto, un video o un enlace de YouTube.");
+                    return;
+                }
+            }
             var pesoMal = false;
             form.querySelectorAll("[data-drop]").forEach(function (z) { if (z.pesoValido && !z.pesoValido()) { pesoMal = true; } });
 

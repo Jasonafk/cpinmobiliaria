@@ -4,7 +4,9 @@
 {% block title %}{{ 'Editar propiedad' if propiedad else 'Nueva propiedad' }}{% endblock %}
 {% block content %}
 {% macro vista(archivo) %}
-    {% if es_video(archivo) %}
+    {% if es_youtube(archivo) %}
+        <img src="https://i.ytimg.com/vi/{{ youtube_id(archivo) }}/hqdefault.jpg" alt="" loading="lazy">
+    {% elif es_video(archivo) %}
         <video src="{{ url_for('static', filename='uploads/' ~ archivo) }}" muted preload="metadata"></video>
     {% else %}
         <img src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="" loading="lazy">
@@ -18,7 +20,7 @@
     <p>Las propiedades aparecen en el Catálogo del sitio.</p>
 </div>
 
-<form method="POST" enctype="multipart/form-data" class="ad-form" data-guardar="Guardando… no cierres esta página" novalidate>
+<form method="POST" enctype="multipart/form-data" class="ad-form" {% if not propiedad %}data-media-minimo {% endif %}data-guardar="Guardando… no cierres esta página" novalidate>
     <div class="ad-form-main">
         <section class="ad-panel">
             <h2><span class="ad-n">1</span> Información</h2>
@@ -36,7 +38,7 @@
         <section class="ad-panel">
             <h2><span class="ad-n">2</span> Fotos y videos</h2>
             {% if not propiedad %}
-                {{ drop('medios', 'medios', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v', requerido=True, max_mb=90, titulo='Arrastra fotos y videos aquí', ayuda='o haz clic para elegirlos · el primero será la portada') }}
+                {{ drop('medios', 'medios', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v', max_mb=90, titulo='Arrastra fotos y videos aquí', ayuda='o haz clic para elegirlos · el primero será la portada') }}
             {% else %}
                 <p class="ad-sub">Archivos actuales</p>
                 <div class="ad-media-grid">
@@ -52,6 +54,11 @@
                 <p class="ad-sub">Agregar más archivos <em>(opcional)</em></p>
                 {{ drop('medios', 'medios', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v', max_mb=90, titulo='Arrastra más fotos o videos', ayuda='o haz clic para elegirlos') }}
             {% endif %}
+            <div class="ad-yt">
+                <label for="youtube"><ion-icon name="logo-youtube"></ion-icon> Videos de YouTube <em>(opcional, uno por línea)</em></label>
+                <textarea id="youtube" name="youtube" rows="3" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
+                <p class="ad-help">Para videos grandes: súbelos a YouTube (como «no listado» si quieres) y pega aquí el enlace. Se reproducen dentro de la página sin ocupar espacio del sitio.</p>
+            </div>
             <ul class="ad-tips"><li>Máximo <strong>90 MB</strong> por envío (suma de todos los archivos).</li></ul>
         </section>
     </div>

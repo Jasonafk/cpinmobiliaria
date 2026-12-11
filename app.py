@@ -1,4 +1,5 @@
 import os
+import re
 
 from flask import Flask, render_template, request, redirect, url_for, flash, abort, jsonify
 from flask_login import (
@@ -52,7 +53,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "23"
+ASSET_VERSION = "24"
 
 
 @app.context_processor
@@ -125,8 +126,45 @@ def allowed_file(filename, extensiones=ALLOWED_IMAGE_EXTENSIONS):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in extensiones
 
 
+def es_youtube(nombre):
+    """Los videos de YouTube se guardan como «yt:ID» en las mismas columnas que los archivos."""
+    return bool(nombre) and nombre.startswith("yt:")
+
+
+def youtube_id(nombre):
+    return nombre[3:] if es_youtube(nombre) else ""
+
+
 def es_video(filename):
+    if es_youtube(filename):
+        return True
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_VIDEO_EXTENSIONS
+
+
+_PATRON_YOUTUBE = re.compile(
+    r"^(?:https?://)?(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:[^#\s]*&)?v=|shorts/|embed/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$"
+)
+
+
+def extraer_youtube(texto):
+    """Devuelve el ID de 11 caracteres de un enlace de YouTube, o None si no es válido."""
+    m = _PATRON_YOUTUBE.match((texto or "").strip())
+    return m.group(1) if m else None
+
+
+def leer_youtube_del_formulario():
+    """Lee el campo «youtube» (uno por línea). Devuelve (lista de 'yt:ID', error)."""
+    nombres = []
+    for linea in request.form.get("youtube", "").splitlines():
+        linea = linea.strip()
+        if not linea:
+            continue
+        vid = extraer_youtube(linea)
+        if not vid:
+            return [], f"Enlace de YouTube no válido: {linea[:80]}"
+        if "yt:" + vid not in nombres:
+            nombres.append("yt:" + vid)
+    return nombres, None
 
 def guardar_imagen(archivo):
     """Guarda un archivo de imagen en static/uploads evitando sobrescribir nombres. Devuelve el nombre final."""
@@ -147,7 +185,7 @@ def guardar_imagen(archivo):
 
 def borrar_archivo_subido(nombre):
     """Borra un archivo de static/uploads si existe."""
-    if not nombre:
+    if not nombre or es_youtube(nombre):
         return
     ruta = os.path.join(app.config["UPLOAD_FOLDER"], nombre)
     if os.path.exists(ruta):
@@ -155,6 +193,8 @@ def borrar_archivo_subido(nombre):
 
 
 app.jinja_env.globals["es_video"] = es_video
+app.jinja_env.globals["es_youtube"] = es_youtube
+app.jinja_env.globals["youtube_id"] = youtube_id
 
 
 # ---------------------------------------------------------------------------
@@ -373,8 +413,13 @@ def admin_proyecto_nuevo():
         archivos = request.files.getlist("imagenes")
         archivos_validos = [a for a in archivos if a and a.filename != ""]
 
-        if not titulo or not archivos_validos:
-            flash("El título y al menos una foto o video son obligatorios.", "error")
+        enlaces_yt, error_yt = leer_youtube_del_formulario()
+        if error_yt:
+            flash(error_yt, "error")
+            return redirect(url_for("admin_proyecto_nuevo"))
+
+        if not titulo or not (archivos_validos or enlaces_yt):
+            flash("El título y al menos una foto, video o enlace de YouTube son obligatorios.", "error")
             return redirect(url_for("admin_proyecto_nuevo"))
 
         for archivo in archivos_validos:
@@ -386,10 +431,10 @@ def admin_proyecto_nuevo():
         db.session.add(nuevo_proyecto)
         db.session.flush()  # asigna el id antes del commit, para poder usarlo abajo
 
-        for orden, archivo in enumerate(archivos_validos):
-            filename = guardar_imagen(archivo)
+        nombres = [guardar_imagen(a) for a in archivos_validos] + enlaces_yt
+        for orden, nombre in enumerate(nombres):
             db.session.add(
-                ProyectoImagen(proyecto_id=nuevo_proyecto.id, imagen=filename, orden=orden)
+                ProyectoImagen(proyecto_id=nuevo_proyecto.id, imagen=nombre, orden=orden)
             )
 
         db.session.commit()
@@ -597,8 +642,13 @@ def admin_catalogo_nuevo():
         precio = request.form.get("precio", "").strip()
         archivos = [a for a in request.files.getlist("medios") if a and a.filename != ""]
 
-        if not titulo or not archivos:
-            flash("El título y al menos una foto o video son obligatorios.", "error")
+        enlaces_yt, error_yt = leer_youtube_del_formulario()
+        if error_yt:
+            flash(error_yt, "error")
+            return redirect(url_for("admin_catalogo_nuevo"))
+
+        if not titulo or not (archivos or enlaces_yt):
+            flash("El título y al menos una foto, video o enlace de YouTube son obligatorios.", "error")
             return redirect(url_for("admin_catalogo_nuevo"))
 
         for archivo in archivos:
@@ -606,7 +656,7 @@ def admin_catalogo_nuevo():
                 flash(f"Formato no permitido: {archivo.filename}", "error")
                 return redirect(url_for("admin_catalogo_nuevo"))
 
-        nombres = [guardar_imagen(a) for a in archivos]
+        nombres = [guardar_imagen(a) for a in archivos] + enlaces_yt
 
         nueva_propiedad = PropiedadCatalogo(
             titulo=titulo,
@@ -640,6 +690,11 @@ def admin_catalogo_editar(propiedad_id):
         portada_valida = portada if (portada and portada.filename != "") else None
         nuevos = [a for a in request.files.getlist("medios") if a and a.filename != ""]
 
+        enlaces_yt, error_yt = leer_youtube_del_formulario()
+        if error_yt:
+            flash(error_yt, "error")
+            return redirect(url_for("admin_catalogo_editar", propiedad_id=propiedad.id))
+
         # Primero se valida todo; si algo falla, no se cambia nada.
         for archivo in ([portada_valida] if portada_valida else []) + nuevos:
             if not allowed_file(archivo.filename, ALLOWED_MEDIA_EXTENSIONS):
@@ -662,9 +717,10 @@ def admin_catalogo_editar(propiedad_id):
                 db.session.delete(medio)
 
         siguiente = max([m.orden for m in propiedad.medios if str(m.id) not in quitar] + [0]) + 1
-        for i, archivo in enumerate(nuevos):
+        nombres_nuevos = [guardar_imagen(a) for a in nuevos] + enlaces_yt
+        for i, nombre in enumerate(nombres_nuevos):
             db.session.add(PropiedadMedio(
-                propiedad_id=propiedad.id, archivo=guardar_imagen(archivo), orden=siguiente + i
+                propiedad_id=propiedad.id, archivo=nombre, orden=siguiente + i
             ))
 
         db.session.commit()

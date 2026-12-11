@@ -26,7 +26,9 @@
 {# ---------- Macro: miniatura que acepta foto o video ---------- #}
 {% macro mini(archivo) %}
     {% if archivo %}
-        {% if es_video(archivo) %}
+        {% if es_youtube(archivo) %}
+            <img class="ad-thumb" src="https://i.ytimg.com/vi/{{ youtube_id(archivo) }}/default.jpg" alt="" loading="lazy">
+        {% elif es_video(archivo) %}
             <span class="ad-thumb ad-thumb-v"><ion-icon name="videocam-outline"></ion-icon></span>
         {% else %}
             <img class="ad-thumb" src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="" loading="lazy">
