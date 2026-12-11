@@ -25,6 +25,10 @@ app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+# PythonAnywhere cierra las conexiones a MySQL que llevan ~5 minutos sin usarse. Sin esto, la primera
+# visita después de un rato inactivo falla con «Internal Server Error» ("MySQL server has gone away").
+# pool_recycle renueva las conexiones antes de que expiren y pool_pre_ping comprueba cada una antes de usarla.
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_recycle": 280, "pool_pre_ping": True}
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 # PythonAnywhere rechaza cualquier envío de más de 100 MB (límite fijo de la plataforma).
 # Se deja Flask en 95 MB para poder mostrar un aviso claro en vez de una página de error.
@@ -48,7 +52,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "22"
+ASSET_VERSION = "23"
 
 
 @app.context_processor
@@ -65,6 +69,31 @@ def inyectar_mensajes_sin_leer():
         except Exception:
             db.session.rollback()
     return {"mensajes_sin_leer": 0}
+
+
+@app.errorhandler(500)
+def error_interno(error):
+    """Página amable ante un error del servidor. No consulta la base de datos (puede ser lo que falló)."""
+    try:
+        db.session.rollback()   # deja la sesión limpia para la siguiente visita
+    except Exception:
+        pass
+    html = (
+        '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+        '<title>Algo salió mal | CP MÁS Inmobiliaria</title>'
+        '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f8f7;'
+        'font-family:Montserrat,Segoe UI,Arial,sans-serif;color:#02315b;text-align:center;padding:24px}'
+        '.c{max-width:460px}h1{font-size:2rem;margin:0 0 12px}p{color:#4a5a64;line-height:1.7;margin:0 0 26px}'
+        'a{display:inline-block;background:#045b52;color:#fff;text-decoration:none;font-weight:700;'
+        'padding:14px 28px;border-radius:999px;margin:4px}a.o{background:transparent;color:#02315b;'
+        'box-shadow:inset 0 0 0 2px #02315b}</style></head><body><div class="c">'
+        '<h1>Algo salió mal</h1>'
+        '<p>Tuvimos un problema momentáneo. Inténtalo de nuevo en unos segundos; si sigue pasando, escríbenos por WhatsApp.</p>'
+        '<a href="javascript:location.reload()">Reintentar</a>'
+        '<a class="o" href="/">Ir al inicio</a></div></body></html>'
+    )
+    return html, 500
 
 
 @app.errorhandler(RequestEntityTooLarge)
