@@ -1,0 +1,34 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}{{ 'Editar miembro' if miembro else 'Nuevo miembro' }}{% endblock %}
+{% block content %}
+    <div class="admin-box">
+        <h1>{{ 'Editar miembro del equipo' if miembro else 'Nuevo miembro del equipo' }}</h1>
+        <form method="POST" enctype="multipart/form-data">
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" name="nombre" value="{{ miembro.nombre if miembro else '' }}" required>
+
+            <label for="rol">Rol / Cargo</label>
+            <input type="text" id="rol" name="rol" value="{{ miembro.rol if miembro else '' }}"
+                   placeholder="Ej. Agente Inmobiliario, Directora Comercial..." required>
+
+            <label for="descripcion">Descripción breve (opcional)</label>
+            <textarea id="descripcion" name="descripcion" rows="4">{{ miembro.descripcion if miembro else '' }}</textarea>
+
+            <label for="correo">Correo de contacto (opcional)</label>
+            <input type="email" id="correo" name="correo" value="{{ miembro.correo if miembro else '' }}"
+                   placeholder="nombre@cpinmobiliaria.com">
+
+            <label for="foto">Foto {{ '(deja en blanco para conservar la actual)' if miembro else '' }}</label>
+            <input type="file" id="foto" name="foto" accept="image/*" {{ 'required' if not miembro else '' }}>
+
+            {% if miembro and miembro.foto %}
+                <p style="margin-top:12px; margin-bottom:4px;">Foto actual:</p>
+                <img src="{{ url_for('static', filename='uploads/' ~ miembro.foto) }}" alt="{{ miembro.nombre }}"
+                     style="max-width:160px; border-radius:10px;">
+            {% endif %}
+
+            <button type="submit">{{ 'Guardar cambios' if miembro else 'Agregar al equipo' }}</button>
+            <a href="{{ url_for('equipo') }}" class="btn btn-cancelar">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

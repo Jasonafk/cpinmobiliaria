@@ -1,0 +1,63 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comercializamos tu Propiedad - CP Inmobiliaria</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+</head>
+
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+<section class="servicio-page">
+    <div class="servicio-hero">
+        <ion-icon name="key-outline"></ion-icon>
+        <h1>Comercializamos tu propiedad</h1>
+        <p class="servicio-subtitulo">
+            Te acompañamos desde el primer contacto hasta la firma final
+        </p>
+    </div>
+
+    <div class="servicio-contenido">
+        <p>
+            Vendemos, alquilamos o te ayudamos a comprar tu casa, terreno, apartamento o local comercial con acompañamiento en todo el proceso.
+        </p>
+
+        <h2>¿Qué incluye este servicio?</h2>
+        <div class="servicio-beneficios">
+            <div class="beneficio-item">
+                <ion-icon name="calculator-outline"></ion-icon>
+                <div>
+                    <h3>Te ayudamos a comprar tu casa, terreno, apartamento o local comercial.</h3>
+                    <p></p>
+                </div>
+            </div>
+
+            <div class="beneficio-item">
+                <ion-icon name="camera-outline"></ion-icon>
+                <div>
+                    <h3>Te incluimos asesoría y acompañamiento en todo momento.</h3>
+                    <p></p>
+                </div>
+            </div>
+
+            <div class="beneficio-item">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <div>
+                    <h3>Vendemos tu casa, terreno, apartamento o local comercial.</h3>
+                    <p></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="servicio-cta">
+            <button onclick="window.location.href='{{ url_for('contacto') }}'">Contáctanos</button>
+        </div>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>

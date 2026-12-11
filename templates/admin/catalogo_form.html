@@ -1,0 +1,59 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}{{ 'Editar propiedad' if propiedad else 'Nueva propiedad' }}{% endblock %}
+{% block content %}
+    <div class="admin-box">
+        <h1>{{ 'Editar propiedad' if propiedad else 'Nueva propiedad del catálogo' }}</h1>
+        <form method="POST" enctype="multipart/form-data">
+            <label for="titulo">Título</label>
+            <input type="text" id="titulo" name="titulo" value="{{ propiedad.titulo if propiedad else '' }}" required>
+
+            <label for="descripcion">Descripción (opcional)</label>
+            <textarea id="descripcion" name="descripcion" rows="4">{{ propiedad.descripcion if propiedad else '' }}</textarea>
+
+            <label for="precio">Precio (opcional)</label>
+            <input type="text" id="precio" name="precio" value="{{ propiedad.precio if propiedad else '' }}" placeholder="Ej: $185,000">
+
+            {% if not propiedad %}
+                <label for="medios">Fotos o videos (puedes seleccionar varios)</label>
+                <input type="file" id="medios" name="medios" accept="image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v" multiple required>
+                <p style="font-size:0.85rem; color:#718096; margin-top:6px;">
+                    Mantén presionado Ctrl (o Shift) para elegir varios a la vez. El primero que
+                    selecciones será la portada. Videos admitidos: MP4, MOV, WEBM, OGG.
+                </p>
+            {% else %}
+                <label>Archivos actuales</label>
+                <div style="display:flex; flex-wrap:wrap; gap:14px; margin:8px 0 14px;">
+                    <div style="width:150px;">
+                        {% if es_video(propiedad.imagen) %}
+                            <video src="{{ url_for('static', filename='uploads/' ~ propiedad.imagen) }}" style="width:150px; border-radius:10px;" muted preload="metadata"></video>
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/' ~ propiedad.imagen) }}" alt="" style="width:150px; border-radius:10px;">
+                        {% endif %}
+                        <p style="font-size:0.8rem; margin-top:4px;"><strong>Portada</strong></p>
+                    </div>
+                    {% for m in propiedad.medios %}
+                        <div style="width:150px;">
+                            {% if es_video(m.archivo) %}
+                                <video src="{{ url_for('static', filename='uploads/' ~ m.archivo) }}" style="width:150px; border-radius:10px;" muted preload="metadata"></video>
+                            {% else %}
+                                <img src="{{ url_for('static', filename='uploads/' ~ m.archivo) }}" alt="" style="width:150px; border-radius:10px;">
+                            {% endif %}
+                            <label style="font-size:0.8rem; display:flex; gap:6px; align-items:center; margin-top:4px;">
+                                <input type="checkbox" name="quitar" value="{{ m.id }}" style="width:auto;"> Quitar
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <label for="portada">Cambiar portada (opcional)</label>
+                <input type="file" id="portada" name="portada" accept="image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v">
+
+                <label for="medios">Agregar más fotos o videos (opcional, puedes seleccionar varios)</label>
+                <input type="file" id="medios" name="medios" accept="image/*,video/*,.mp4,.mov,.webm,.ogg,.m4v" multiple>
+            {% endif %}
+
+            <button type="submit">{{ 'Guardar cambios' if propiedad else 'Publicar' }}</button>
+            <a href="{{ url_for('catalogo') }}" class="btn btn-cancelar">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

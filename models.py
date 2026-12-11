@@ -1,0 +1,102 @@
+from datetime import datetime
+
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
+
+db = SQLAlchemy()
+
+
+class User(UserMixin, db.Model):
+    """Usuarios administradores que pueden iniciar sesión y editar el sitio."""
+    __tablename__ = "usuarios"
+
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    is_admin = db.Column(db.Boolean, default=True, nullable=False)
+
+
+class Proyecto(db.Model):
+    """Cada proyecto publicado en la sección Proyectos. Puede tener varias
+    fotos asociadas (ver ProyectoImagen) para mostrarse como un carrusel."""
+    __tablename__ = "proyectos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    titulo = db.Column(db.String(150), nullable=False)
+    descripcion = db.Column(db.Text, nullable=True)
+    fecha_publicacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    imagenes = db.relationship(
+        "ProyectoImagen",
+        backref="proyecto",
+        order_by="ProyectoImagen.orden",
+        cascade="all, delete-orphan",
+    )
+
+
+class ProyectoImagen(db.Model):
+    """Cada foto individual de un proyecto (una fila por foto del carrusel)."""
+    __tablename__ = "proyecto_imagenes"
+
+    id = db.Column(db.Integer, primary_key=True)
+    proyecto_id = db.Column(db.Integer, db.ForeignKey("proyectos.id"), nullable=False)
+    imagen = db.Column(db.String(255), nullable=False)  # nombre de archivo en static/uploads
+    orden = db.Column(db.Integer, default=0, nullable=False)  # posición dentro del carrusel
+
+
+class BlogPost(db.Model):
+    """Cada publicación en la sección Blog."""
+    __tablename__ = "blog_posts"
+
+    id = db.Column(db.Integer, primary_key=True)
+    titulo = db.Column(db.String(200), nullable=False)
+    contenido = db.Column(db.Text, nullable=False)
+    imagen = db.Column(db.String(255), nullable=True)  # opcional
+    autor = db.Column(db.String(80), nullable=True)
+    fecha_publicacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class Miembro(db.Model):
+    """Cada persona que forma parte del equipo, mostrada como una 'carta'
+    en la página de Equipo. Administrable por los administradores (CRUD)."""
+    __tablename__ = "miembros_equipo"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120), nullable=False)
+    rol = db.Column(db.String(120), nullable=False)          # ej. "Agente Inmobiliario"
+    descripcion = db.Column(db.Text, nullable=True)            # breve bio
+    correo = db.Column(db.String(150), nullable=True)          # opcional
+    foto = db.Column(db.String(255), nullable=False)           # nombre de archivo en static/uploads
+    orden = db.Column(db.Integer, default=0, nullable=False)   # para controlar el orden en la grilla
+    fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class PropiedadCatalogo(db.Model):
+    """Cada propiedad publicada en el Catálogo de Propiedades.
+    Administrable por los administradores (CRUD)."""
+    __tablename__ = "catalogo_propiedades"
+
+    id = db.Column(db.Integer, primary_key=True)
+    titulo = db.Column(db.String(150), nullable=False)
+    descripcion = db.Column(db.Text, nullable=True)
+    precio = db.Column(db.String(50), nullable=True)  # texto libre, ej. "$185,000" o "Consultar"
+    imagen = db.Column(db.String(255), nullable=False)
+    fecha_publicacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    medios = db.relationship(
+        "PropiedadMedio",
+        backref="propiedad",
+        order_by="PropiedadMedio.orden",
+        cascade="all, delete-orphan",
+    )
+
+
+class PropiedadMedio(db.Model):
+    """Fotos o videos EXTRA de una propiedad del catálogo (el primero va en
+    PropiedadCatalogo.imagen y es la portada)."""
+    __tablename__ = "catalogo_medios"
+
+    id = db.Column(db.Integer, primary_key=True)
+    propiedad_id = db.Column(db.Integer, db.ForeignKey("catalogo_propiedades.id"), nullable=False)
+    archivo = db.Column(db.String(255), nullable=False)
+    orden = db.Column(db.Integer, default=0, nullable=False)

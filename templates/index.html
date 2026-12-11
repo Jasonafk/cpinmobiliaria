@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CP-Inmobiliaria</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+</head>
+<body>
+
+    <header>
+        {% include '_navbar.html' %}
+
+        <div class="hero-container">
+            <div class="hero-text">
+                <h1>CP MÁS INMOBILIARIA</h1>
+            </div>
+        </div>
+    </header>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+    <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+<a href="https://wa.me/72731833" class="btn-whatsapp" target="_blank">
+    <span>AGENDA TU CITA</span>
+    <ion-icon name="logo-whatsapp"></ion-icon>
+</a>
+</body>
+</html>

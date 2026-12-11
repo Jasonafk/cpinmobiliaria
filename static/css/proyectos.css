@@ -1,0 +1,376 @@
+@import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+    --backgroundColor: #234781;
+    --principalColor: #0c260c;
+    --textColor: #0c260c;
+    --hoverColor: #0b0d52;
+    --headerColor: #FFFFFF;
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --light: #f7fafc;
+    --text: #2d3748;
+    --white: #ffffff;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Raleway", sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: block;
+    color: var(--text);
+    background-color: var(--light);
+    line-height: 1.6;
+    padding-top: 80px; /* Para que el contenido no quede debajo del header fijo */
+}
+
+/* ================= ESTILOS DEL HEADER Y MENÚ DE NAVEGACIÓN ================= */
+
+header {
+    background-color: var(--headerColor);
+    width: 100%;
+    height: 80px;
+    position: fixed;
+    top: 0;
+    z-index: 100;
+    color: var(--textColor);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+header .contenedor {
+    width: 100%;
+    max-width: 1280px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+}
+
+header .logo {
+    display: flex;
+    align-items: center;
+}
+
+header .logo ion-icon {
+    font-size: 35px;
+    color: var(--principalColor);
+    margin-right: 8px;
+}
+
+header .logo span {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--textColor);
+}
+
+header .opciones ul {
+    display: flex;
+}
+
+header .opciones li {
+    list-style: none;
+    margin: 15px;
+}
+
+header .opciones a {
+    color: var(--textColor);
+    text-decoration: none;
+    transition: 0.3s;
+    font-weight: 500;
+}
+
+header .opciones a:hover {
+    color: var(--principalColor);
+}
+
+header .redes {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+header .redes button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+header .redes ion-icon {
+    font-size: 25px;
+    color: var(--principalColor);
+    transition: 0.3s;
+}
+
+header .redes ion-icon:hover {
+    color: var(--hoverColor);
+    transform: scale(1.1);
+}
+
+header #btn-contacto {
+    border: none;
+    cursor: pointer;
+    width: 120px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: var(--principalColor);
+    color: white;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+header #btn-contacto:hover {
+    background-color: var(--hoverColor);
+}
+
+header #btn-menu {
+    display: none;
+}
+
+header .opciones li.dropdown {
+    position: relative;
+}
+
+#servimenu {
+    display: none !important; 
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 250px !important; 
+    height: auto !important; 
+    background-color: #ffffff;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    z-index: 1000;
+    padding: 15px 0 !important;
+    border-radius: 8px;
+    overflow: visible !important;
+}
+
+header .dropdown:hover #servimenu {
+    display: block !important;
+}
+
+.servicio-item {
+    display: block !important;
+    padding: 10px 20px !important;
+    color: #4A4A4A;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+.servicio-item:hover {
+    background-color: #F7F4EF; 
+    color: #CFA07A; 
+}
+
+/* ================= ESTILOS DE PROYECTOS ================= */
+
+.proyectos-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.proyectos-container h2 {
+    color: var(--primary);
+}
+
+/* Botón "Agregar proyecto" (solo visible para administradores) */
+a#btn-admin {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.3s;
+    margin-bottom: 10px;
+}
+
+a#btn-admin:hover {
+    background: var(--accent);
+}
+
+.proyectos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 25px;
+    margin-top: 30px;
+}
+
+/* Cada tarjeta ahora es un enlace <a> completo a la página de detalle */
+.proyecto-card {
+    display: block;
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+    color: inherit;
+    border-top: 4px solid var(--primary);
+    cursor: pointer; /* ahora es un <div> que abre el modal, no un enlace */
+}
+
+.proyecto-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 20px -6px rgba(26, 54, 93, 0.25);
+}
+
+.proyecto-card-img {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    background: #edf2f7;
+}
+
+.proyecto-card-img img,
+.proyecto-card-video-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Insignia de "reproducir" cuando la portada del proyecto es un video */
+.badge-video {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+/* Insignia "📷 3" cuando el proyecto tiene varias fotos (como en Instagram) */
+
+.badge-carrusel {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    font-size: 0.78rem;
+    padding: 4px 9px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.proyecto-card-info {
+    padding: 16px 18px 20px;
+}
+
+.proyecto-card-info h3 {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.proyecto-card-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #4a5568;
+}
+
+/* ================= MEDIA QUERIES RESPONSIVAS DEL MENÚ ================= */
+
+@media (max-width: 992px) {
+    header .opciones ul {
+        gap: 5px;
+    }
+
+    header .logo span {
+        font-size: 20px;
+    }
+
+    header .redes #btn-contacto {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    header {
+        height: 70px;
+    }
+
+    body {
+        padding-top: 70px;
+    }
+
+    header .opciones {
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        background: var(--headerColor);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        max-height: 0;
+        overflow: hidden;
+        transition: 0.4s ease;
+    }
+
+    header .opciones.active {
+        max-height: 350px;
+    }
+
+    header .opciones ul {
+        flex-direction: column;
+        padding: 10px 0;
+        text-align: center;
+    }
+
+    header .opciones li {
+        margin: 12px 0;
+    }
+
+    header #btn-menu {
+        display: block;
+        font-size: 32px;
+        cursor: pointer;
+        color: var(--principalColor);
+    }
+
+    header .redes button:not(#btn-contacto) {
+        display: none;
+    }
+
+    header .logo span {
+        font-size: 16px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    header .logo {
+        gap: 8px;
+    }
+
+    #servimenu {
+        position: static;
+        width: 100% !important;
+        box-shadow: none;
+        background-color: #f1ede6;
+    }
+}

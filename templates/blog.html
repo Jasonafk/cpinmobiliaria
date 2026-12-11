@@ -1,0 +1,38 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - CP Inmobiliaria Mas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/blog.css') }}?v={{ asset_v }}">
+</head>
+
+<section class="blog-container">
+    <h2>Blog de CP Inmobiliaria Mas</h2>
+
+    {# Antes esto abría un prompt() con usuario/contraseña fijos en el JS.
+       Ahora el botón solo aparece si hay una sesión de administrador real
+       iniciada (con Flask-Login), y lleva a un formulario de verdad. #}
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('admin_blog_nuevo') }}" id="btn-admin">+ Añadir artículo</a>
+    {% endif %}
+
+    <div id="lista-articulos" class="articulos-grid">
+        {% for post in posts %}
+            <article class="post">
+                <h3>{{ post.titulo }}</h3>
+                <p>{{ post.contenido[:220] }}{% if post.contenido|length > 220 %}...{% endif %}</p>
+
+                {% if current_user.is_authenticated %}
+                    <div class="post-admin-actions">
+                        <a href="{{ url_for('admin_blog_editar', post_id=post.id) }}" class="btn-post-editar">Editar</a>
+                        <form method="POST" action="{{ url_for('admin_blog_eliminar', post_id=post.id) }}"
+                              onsubmit="return confirm('¿Eliminar este artículo?');" class="form-inline">
+                            <button type="submit" class="btn-post-eliminar">Eliminar</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>Todavía no hay artículos publicados.</p>
+        {% endfor %}
+    </div>
+</section>

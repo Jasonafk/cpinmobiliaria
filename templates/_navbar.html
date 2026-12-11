@@ -1,0 +1,113 @@
+<div class="contenedor">
+            <div class="logo">
+                <a href="{{ url_for('index') }}"><ion-icon name="home"></ion-icon></a>
+
+            </div>
+
+            <div class="opciones">
+                <ul>
+
+                    <li>
+                        <a href="{{ url_for('index') }}">Inicio</a>
+                    </li>
+
+
+                    <li class="dropdown">
+                        <a href="#  " id="menusobreservicios">Servicios</a>
+                        <div class="dropdown-content" id="servimenu">
+
+                            <p class="titulo-menu" >Nuestros Servicios</p>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('servicio_vender') }}" class="serviciosofrecidos">Comercializamos tu propiedad</a>
+                                </div>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('servicio_comprar') }}" class="serviciosofrecidos">Asesoría Inmobiliaria</a>
+                                </div>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('servicio_limpieza') }}" class="serviciosofrecidos">Limpieza de terreno</a>
+                                </div>
+                        </div>
+                    </li>
+
+                    <li class="dropdown">
+                        <a href="#  " id="menusobreservicios">Conocenos</a>
+                        <div class="dropdown-content" id="servimenu">
+
+                            <p class="titulo-menu" >Sobre Nosotros</p>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('historia') }}" class="serviciosofrecidos">Historia</a>
+                                </div>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('vision') }}" class="serviciosofrecidos">Visión</a>
+                                </div>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('mision') }}" class="serviciosofrecidos">Misión</a>
+                                </div>
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('valores') }}" class="serviciosofrecidos">Valores</a>
+                                </div>
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('equipo') }}" class="serviciosofrecidos">Equipo</a>
+                                </div>
+                        </div>
+                    </li>
+
+
+                    <li class="dropdown">
+                        <a href="{{ url_for('proyectos') }}" id="menusobreservicios">Proyectos</a>
+                        <div class="dropdown-content" id="servimenu">
+
+                            <p class="titulo-menu" >Nuestros Proyectos</p>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('proyectos') }}" class="serviciosofrecidos">Proyectos</a>
+                                </div>
+
+                                <div class="servicio-item">
+                                    <a href="{{ url_for('catalogo') }}" class="serviciosofrecidos">Catálogo de Propiedades</a>
+                                </div>
+
+                        </div>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('blog') }}">Blog</a>
+                    </li>
+
+                    <li class="solo-movil">
+                        <a href="{{ url_for('contacto') }}">Contacto</a>
+                    </li>
+
+                </ul>
+            </div>
+
+            <div class="redes">
+
+                <a> <ion-icon name="logo-tiktok"></ion-icon> </a>
+                <a href="https://www.instagram.com/cpmas_inmobiliaria/" > <ion-icon name="logo-instagram"></ion-icon> </a>
+                <a href="https://www.facebook.com/profile.php?id=61574751096781&locale=es_LA"> <ion-icon name="logo-facebook"></ion-icon> </a>
+                <a href="{{ url_for('calculadora') }}"> <ion-icon name="calculator-outline"></ion-icon></a>
+                <button id="btn-contacto" onclick="window.location.href='{{ url_for('contacto') }}'">CONTACTO</button>
+
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('admin_dashboard') }}" id="btn-editar" title="Panel de administración">
+                        <ion-icon name="create-outline"></ion-icon>
+                    </a>
+                    <a href="{{ url_for('logout') }}" id="btn-logout" title="Cerrar sesión">
+                        <ion-icon name="log-out-outline"></ion-icon>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" id="btn-login" title="Iniciar sesión">
+                        <ion-icon name="log-in-outline"></ion-icon>
+                    </a>
+                {% endif %}
+
+                <ion-icon id="btn-menu" name="menu"></ion-icon>
+            </div>
+        </div>

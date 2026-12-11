@@ -1,0 +1,92 @@
+/* ============================================================
+   AJUSTES PARA CELULAR Y TABLETA
+   Se carga DESPUÉS de los demás CSS en cada página que tiene el
+   menú superior. Funciona junto con static/js/script.js.
+   ============================================================ */
+
+/* El enlace "Contacto" del menú solo existe en celular
+   (en pantallas grandes ya está el botón CONTACTO) */
+header .opciones li.solo-movil {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    header .opciones li.solo-movil {
+        display: list-item;
+    }
+
+    header .contenedor {
+        padding: 0 14px;
+    }
+
+    /* Menú desplegable: queda por encima del contenido y hace scroll si es largo
+       (antes se cortaba a 300-350 px y no se podía abrir) */
+    header .opciones {
+        z-index: 50;
+    }
+
+    header .opciones.active {
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
+    }
+
+    /* Íconos de la derecha más compactos para que quepan en pantallas de 320 px */
+    header .redes {
+        gap: 12px;
+    }
+
+    header .redes ion-icon {
+        font-size: 22px;
+    }
+
+    header #btn-menu {
+        font-size: 30px;
+    }
+
+    /* Submenús: en pantallas táctiles no existe "hover".
+       Se abren con un toque (script.js agrega la clase .open). */
+    header .dropdown:hover #servimenu {
+        display: none !important;
+    }
+
+    header .dropdown.open #servimenu {
+        display: block !important;
+    }
+
+    header .servicio-item {
+        padding: 12px 20px !important;
+    }
+
+    /* Inicio: título y botón de WhatsApp a medida del celular */
+    .hero-text {
+        max-width: 100%;
+    }
+
+    .hero-text h1 {
+        font-size: clamp(1.7rem, 8vw, 3rem);
+        padding: 14px 18px;
+    }
+
+    .btn-whatsapp {
+        bottom: 16px;
+        right: 16px;
+        padding: 12px 18px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 400px) {
+    header .redes {
+        gap: 9px;
+    }
+
+    header .redes ion-icon {
+        font-size: 20px;
+    }
+
+    header .logo ion-icon {
+        font-size: 28px;
+        margin-right: 0;
+    }
+}

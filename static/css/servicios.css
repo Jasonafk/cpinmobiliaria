@@ -1,0 +1,172 @@
+/* Anulamos la imagen de fondo general de style.css y aplicamos cpfondo.png solo para esta página */
+body {
+    background-image: url('cpfondo.jpg') !important; /* Ajusta la ruta si tu carpeta de imágenes se llama diferente */
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    margin: 0;
+    font-family: sans-serif;
+}
+
+:root {
+    --primary-bg: #02395b;
+    --text-white: #ffffff;
+    --text-muted: #d0dbe5;
+    --card-bg: rgba(2, 57, 91, 0.75); /* Fondo semitransparente oscuro para mejorar la lectura sobre la imagen */
+    --accent: #048a7c; /* El verde brillante de acento */
+}
+
+.servicio-page {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 120px 24px 70px; /* 80px del menú fijo + 40px de aire */
+    color: var(--text-white);
+}
+
+.servicio-hero {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.servicio-hero ion-icon {
+    font-size: 3rem;
+    color: var(--accent);
+    margin-bottom: 10px;
+}
+
+.servicio-hero h1 {
+    color: var(--text-white);
+    font-size: 2.2rem;
+    margin: 6px 0 10px;
+}
+
+.servicio-subtitulo {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.servicio-contenido {
+    background: transparent;
+    padding: 40px;
+    border-top: 2px solid var(--accent);
+}
+
+.servicio-contenido > p {
+    color: var(--text-white);
+    line-height: 1.8;
+    font-size: 1.02rem;
+    margin: 0 0 30px;
+}
+
+.servicio-contenido h2 {
+    color: var(--text-white);
+    font-size: 1.35rem;
+    margin-bottom: 20px;
+}
+
+.servicio-beneficios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 22px;
+    margin-bottom: 36px;
+}
+
+.beneficio-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--card-bg); /* Tarjetas con fondo semitransparente para destacar sobre la imagen */
+    backdrop-filter: blur(5px);
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.beneficio-item ion-icon {
+    font-size: 1.7rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.beneficio-item h3 {
+    margin: 0 0 4px;
+    color: var(--text-white);
+    font-size: 1rem;
+}
+
+.beneficio-item p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.servicio-cta {
+    text-align: center;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.servicio-cta p {
+    margin: 0 0 14px;
+    color: var(--text-white);
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.servicio-cta button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 13px 34px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.servicio-cta button:hover {
+    background: #06a593;
+}
+
+@media (max-width: 600px) {
+    .servicio-contenido {
+        padding: 26px 22px;
+    }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 768px) {
+    .servicio-page {
+        padding: 100px 18px 50px; /* 70px del menú fijo en celular + 30px de aire */
+    }
+
+    .servicio-hero h1 {
+        font-size: 1.8rem;
+    }
+
+    .servicio-subtitulo {
+        font-size: 1rem;
+    }
+
+    /* iPhone/Android: "background-attachment: fixed" deforma la foto; se usa una capa fija equivalente */
+    body {
+        background-image: none !important;
+        background-color: #0b2a44;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1;
+        background: url('cpfondo.jpg') center / cover no-repeat;
+    }
+}

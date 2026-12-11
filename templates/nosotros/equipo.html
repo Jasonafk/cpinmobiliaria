@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestro Equipo - CP Inmobiliaria</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/equipo.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+</head>
+<body class="equipo-body">
+
+    <header>
+        {% include '_navbar.html' %}
+    </header>
+
+    <div class="equipo-fondo">
+        <section class="equipo-page">
+            <div class="equipo-hero">
+                <h1>Nuestro Equipo</h1>
+                <p class="equipo-subtitulo">Las personas que hacen posible cada proyecto</p>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('admin_equipo_nuevo') }}" id="btn-admin">+ Agregar miembro</a>
+            {% endif %}
+
+            <div class="equipo-grid">
+                {% for miembro in miembros %}
+                    <article class="miembro-card">
+                        <div class="miembro-foto">
+                            <img src="{{ url_for('static', filename='uploads/' ~ miembro.foto) }}" alt="{{ miembro.nombre }}" loading="lazy">
+                        </div>
+
+                        <div class="miembro-info">
+                            <h3>{{ miembro.nombre }}</h3>
+                            <span class="miembro-rol">{{ miembro.rol }}</span>
+
+                            {% if miembro.descripcion %}
+                                <p>{{ miembro.descripcion }}</p>
+                            {% endif %}
+
+                            {% if miembro.correo %}
+                                <a href="mailto:{{ miembro.correo }}" class="miembro-correo">
+                                    <ion-icon name="mail-outline"></ion-icon> {{ miembro.correo }}
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        {% if current_user.is_authenticated %}
+                            <div class="miembro-admin-actions">
+                                <a href="{{ url_for('admin_equipo_editar', miembro_id=miembro.id) }}" class="btn-miembro-editar">Editar</a>
+                                <form method="POST" action="{{ url_for('admin_equipo_eliminar', miembro_id=miembro.id) }}"
+                                    onsubmit="return confirm('¿Eliminar a {{ miembro.nombre }} del equipo?');" class="form-inline">
+                                    <button type="submit" class="btn-miembro-eliminar">Eliminar</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <p class="equipo-vacio">Todavía no se ha agregado ningún miembro del equipo.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+    <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

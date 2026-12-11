@@ -1,0 +1,79 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesoría Inmobiliaria Profesional - CP Inmobiliaria</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+</head>
+
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+<section class="servicio-page">
+    <div class="servicio-hero">
+        <ion-icon name="home-outline"></ion-icon>
+        <h1>Asesoría inmobiliaria profesional</h1>
+        <p class="servicio-subtitulo">
+            Con nosotros obtienes asesoría profesional en cada paso para encontrar la propiedad ideal para ti.
+        </p>
+    </div>
+
+    <div class="servicio-contenido">
+        <p>
+            Te acompañamos con avalúos, asesoría legal y promoción de tu propiedad, para que tomes cada decisión con información y respaldo profesional, ya sea que estés comprando, vendiendo, rentando o simplemente necesites saber cuánto vale tu inmueble.
+        </p>
+
+        <h2>¿Qué incluye este servicio?</h2>
+        <div class="servicio-beneficios">
+            <div class="beneficio-item">
+                <ion-icon name="search-outline"></ion-icon>
+                <div>
+                    <h3>Asesoría Legal</h3>
+                    <p></p>
+                </div>
+            </div>
+
+            <div class="beneficio-item">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <div>
+                    <h3>Promocionamos tu propiedad</h3>
+                    <p></p>
+                </div>
+            </div>
+
+            <div class="beneficio-item">
+                <ion-icon name="cash-outline"></ion-icon>
+                <div>
+                    <h3>Valuos</h3>
+                    <p></p>
+                </div>
+            </div>
+
+            <div class="beneficio-item">
+                <ion-icon name="checkmark-done-outline"></ion-icon>
+                <div>
+                    <h3>Respaldo de la mano de profesionales</h3>
+                    <p></p>
+                </div>
+            </div>
+
+            <div class="beneficio-item">
+                <ion-icon name="checkmark-done-outline"></ion-icon>
+                <div>
+                    <h3>Asesoría y administración de proyectos inmobiliarios</h3>
+                    <p></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="servicio-cta">
+            <button onclick="window.location.href='{{ url_for('contacto') }}'">Contáctanos</button>
+        </div>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>

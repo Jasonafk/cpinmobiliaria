@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Medidas Inmobiliarias</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calculadora.css') }}?v={{ asset_v }}">
+</head>
+<body>
+    <div class="calc-container">
+        <h2>Calculadora de Superficie</h2>
+        
+        <div class="form-group">
+            <label for="valor">Valor a convertir:</label>
+            <input type="number" id="valor" placeholder="Ej: 100" step="any">
+        </div>
+
+        <div class="form-group">
+            <label for="unidad-origen">De:</label>
+            <select id="unidad-origen">
+                <option value="m2">Metros Cuadrados (m²)</option>
+                <option value="ft2">Pies Cuadrados (ft²)</option>
+                <option value="v2">Varas Cuadradas (v²)</option>
+                <option value="manzana">Manzanas</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="unidad-destino">A:</label>
+            <select id="unidad-destino">
+                <option value="m2">Metros Cuadrados (m²)</option>
+                <option value="ft2">Pies Cuadrados (ft²)</option>
+                <option value="v2">Varas Cuadradas (v²)</option>
+                <option value="manzana">Manzanas</option>
+            </select>
+        </div>
+
+        <button onclick="convertir()">Convertir</button>
+
+        <div class="resultado" id="resultado">
+            Resultado: --
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/calculadora.js') }}?v={{ asset_v }}"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+/* Mismo tratamiento visual que nosotros.css y servicios.css:
+   fondo fijo cpfondo.jpg + tarjetas de vidrio semitransparente. */
+body {
+    background-image: url('cpfondo.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+
+:root {
+    --primary: #ffffff;
+    --accent: #048a7c;
+    --text: #d0dbe5;
+    --card-bg: rgba(2, 57, 91, 0.8);
+    --white: #ffffff;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+
+    /* Header real: 80px en escritorio, 70px en móvil (768px). */
+    --espacio-header: 80px;
+}
+
+.catalogo-header,
+.catalogo-header *,
+.catalogo-grid,
+.catalogo-grid * {
+    box-sizing: border-box;
+}
+
+.catalogo-header {
+    text-align: center;
+    padding: calc(var(--espacio-header) + 24px) 20px 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.catalogo-header h1 {
+    color: var(--white);
+    margin-bottom: 8px;
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.catalogo-header p {
+    color: var(--text);
+    margin: 0 0 18px;
+}
+
+a#btn-admin {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.3s;
+    position: relative;
+    z-index: 2;
+}
+
+a#btn-admin:hover {
+    background: #06a593;
+}
+
+.catalogo-grid {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 30px 60px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+    gap: 32px;
+    position: relative;
+    z-index: 1;
+}
+
+.catalogo-vacio {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--text);
+}
+
+.item-catalogo {
+    background: var(--card-bg);
+    backdrop-filter: blur(6px);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-top: 3px solid var(--accent);
+}
+
+.item-catalogo:hover {
+    transform: translateY(-6px);
+}
+
+.item-catalogo-img {
+    width: 100%;
+    height: 260px;
+    flex-shrink: 0;
+    flex-grow: 0;
+    overflow: hidden;
+}
+
+.item-catalogo-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.item-catalogo:hover .item-catalogo-img img {
+    transform: scale(1.06);
+}
+
+.item-catalogo-info {
+    padding: 20px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.item-catalogo-info h2 {
+    margin: 0 0 8px;
+    color: var(--white);
+    font-size: 1.3rem;
+    font-weight: 600;
+    overflow-wrap: break-word;
+}
+
+.item-catalogo-info p {
+    margin: 0 0 14px;
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    flex-grow: 1;
+    overflow-wrap: break-word;
+}
+
+.precio {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.95rem;
+    width: fit-content;
+    margin-bottom: 14px;
+}
+
+.item-catalogo-admin {
+    display: flex;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    flex-shrink: 0;
+}
+
+.form-inline {
+    display: inline;
+    margin: 0;
+    flex: 1;
+}
+
+.btn-catalogo-editar,
+.btn-catalogo-eliminar {
+    flex: 1;
+    text-align: center;
+    display: block;
+    padding: 9px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-catalogo-editar {
+    background: var(--accent);
+    color: white;
+}
+
+.btn-catalogo-editar:hover {
+    background: #06a593;
+}
+
+.btn-catalogo-eliminar {
+    background: #e53e3e;
+    color: white;
+}
+
+.btn-catalogo-eliminar:hover {
+    background: #c53030;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --espacio-header: 70px;
+    }
+}
+
+@media (max-width: 500px) {
+    .catalogo-grid {
+        grid-template-columns: 1fr;
+        padding: 0 18px 40px;
+    }
+
+    .item-catalogo-img {
+        height: 220px;
+    }
+}
+
+
+/* iPhone/Android: "background-attachment: fixed" deforma la foto; se usa una capa fija equivalente */
+@media (max-width: 768px) {
+    body {
+        background-image: none !important;
+        background-color: #0b2a44;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1;
+        background: url('cpfondo.jpg') center / cover no-repeat;
+    }
+}
+
+
+/* ----- Varias fotos y videos por propiedad (se desliza de lado) ----- */
+.item-catalogo-img {
+    position: relative;
+}
+
+.catalogo-media-tira {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+.catalogo-media-tira img,
+.catalogo-media-tira video {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scroll-snap-align: start;
+    background: #000;
+}
+
+.item-catalogo:hover .item-catalogo-img img {
+    transform: none;
+}
+
+.catalogo-contador {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    pointer-events: none;
+}

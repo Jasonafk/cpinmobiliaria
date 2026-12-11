@@ -1,0 +1,571 @@
+import os
+
+from flask import Flask, render_template, request, redirect, url_for, flash, abort
+from flask_login import (
+    LoginManager, login_user, logout_user, login_required, current_user
+)
+from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.exceptions import RequestEntityTooLarge
+from dotenv import load_dotenv
+
+from models import db, User, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio
+
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+ALLOWED_VIDEO_EXTENSIONS = {"mp4", "webm", "mov", "ogg"}
+# Proyectos acepta fotos Y videos; el resto del sitio (blog, equipo) solo fotos.
+ALLOWED_MEDIA_EXTENSIONS = ALLOWED_IMAGE_EXTENSIONS | ALLOWED_VIDEO_EXTENSIONS
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
+
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+# PythonAnywhere rechaza cualquier envío de más de 100 MB (límite fijo de la plataforma).
+# Se deja Flask en 95 MB para poder mostrar un aviso claro en vez de una página de error.
+app.config["MAX_CONTENT_LENGTH"] = 95 * 1024 * 1024
+
+db.init_app(app)
+
+with app.app_context():
+    db.create_all()  # crea las tablas nuevas que falten (no toca las existentes)
+
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Debes iniciar sesión para acceder a esta página."
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+
+# Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
+# para que los celulares descarguen la versión nueva y no una guardada en caché.
+ASSET_VERSION = "7"
+
+
+@app.context_processor
+def inyectar_version_de_archivos():
+    return {"asset_v": ASSET_VERSION}
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def archivo_demasiado_pesado(error):
+    flash(
+        "Los archivos son demasiado pesados. El máximo por envío es de 90 MB en total: "
+        "comprime el video (MP4) o súbelo en otro proyecto e inténtalo de nuevo.",
+        "error",
+    )
+    return redirect(request.referrer or url_for("proyectos"))
+
+
+def allowed_file(filename, extensiones=ALLOWED_IMAGE_EXTENSIONS):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in extensiones
+
+
+def es_video(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_VIDEO_EXTENSIONS
+
+def guardar_imagen(archivo):
+    """Guarda un archivo de imagen en static/uploads evitando sobrescribir nombres. Devuelve el nombre final."""
+    filename = secure_filename(archivo.filename)
+    base, ext = os.path.splitext(filename)
+    contador = 1
+    ruta_destino = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+
+    while os.path.exists(ruta_destino):
+        filename = f"{base}_{contador}{ext}"
+        ruta_destino = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        contador += 1
+
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    archivo.save(ruta_destino)
+    return filename
+
+
+def borrar_archivo_subido(nombre):
+    """Borra un archivo de static/uploads si existe."""
+    if not nombre:
+        return
+    ruta = os.path.join(app.config["UPLOAD_FOLDER"], nombre)
+    if os.path.exists(ruta):
+        os.remove(ruta)
+
+
+app.jinja_env.globals["es_video"] = es_video
+
+
+# ---------------------------------------------------------------------------
+# RUTAS PÚBLICAS (visibles para todos, no requieren inicio de sesión)
+# ---------------------------------------------------------------------------
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/proyectos")
+def proyectos():
+    lista_proyectos = Proyecto.query.order_by(Proyecto.fecha_publicacion.desc()).all()
+    return render_template("proyectos.html", proyectos=lista_proyectos)
+
+
+@app.route("/proyectos/<int:proyecto_id>")
+def proyecto_detalle(proyecto_id):
+    proyecto = db.session.get(Proyecto, proyecto_id)
+    if proyecto is None:
+        abort(404)
+    return render_template("proyecto_detalle.html", proyecto=proyecto)
+
+
+@app.route("/blog")
+def blog():
+    posts = BlogPost.query.order_by(BlogPost.fecha_publicacion.desc()).all()
+    return render_template("blog.html", posts=posts)
+
+
+@app.route("/contacto")
+def contacto():
+    return render_template("contacto.html")
+
+
+@app.route("/calculadora")
+def calculadora():
+    return render_template("calculadora.html")
+
+
+@app.route("/historia")
+def historia():
+    return render_template("nosotros/historia.html")
+
+
+@app.route("/mision")
+def mision():
+    return render_template("nosotros/mision.html")
+
+
+@app.route("/vision")
+def vision():
+    return render_template("nosotros/vision.html")
+
+
+@app.route("/valores")
+def valores():
+    return render_template("nosotros/valores.html")
+
+
+@app.route("/equipo")
+def equipo():
+    miembros = Miembro.query.order_by(Miembro.orden.asc(), Miembro.fecha_creacion.asc()).all()
+    return render_template("nosotros/equipo.html", miembros=miembros)
+
+
+@app.route("/servicios/vender")
+def servicio_vender():
+    return render_template("servicios/vender.html")
+
+
+@app.route("/servicios/comprar")
+def servicio_comprar():
+    return render_template("servicios/comprar.html")
+
+
+@app.route("/servicios/limpieza")
+def servicio_limpieza():
+    return render_template("servicios/limpieza.html")
+
+
+@app.route("/catalogo")
+def catalogo():
+    propiedades = PropiedadCatalogo.query.order_by(PropiedadCatalogo.fecha_publicacion.desc()).all()
+    return render_template("catalogo.html", propiedades=propiedades)
+
+
+# ---------------------------------------------------------------------------
+# LOGIN / LOGOUT
+# ---------------------------------------------------------------------------
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("admin_dashboard"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = User.query.filter_by(username=username).first()
+
+        if user and user.is_admin and check_password_hash(user.password_hash, password):
+            login_user(user)
+            next_page = request.args.get("next")
+            return redirect(next_page or url_for("admin_dashboard"))
+
+        flash("Usuario o contraseña incorrectos.", "error")
+
+    return render_template("login.html")
+
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("index"))
+
+
+# ---------------------------------------------------------------------------
+# ADMIN: panel principal
+# ---------------------------------------------------------------------------
+
+@app.route("/admin")
+@login_required
+def admin_dashboard():
+    return render_template("admin/dashboard.html")
+
+
+# ---------------------------------------------------------------------------
+# ADMIN: gestión de Proyectos (subir / eliminar imágenes)
+# La gestión ocurre directamente en la página pública /proyectos: si el
+# usuario tiene sesión de administrador, ve botones extra de "Agregar" y
+# "Eliminar". Estas rutas solo procesan las acciones.
+# ---------------------------------------------------------------------------
+
+@app.route("/admin/proyectos/nuevo", methods=["GET", "POST"])
+@login_required
+def admin_proyecto_nuevo():
+    if request.method == "POST":
+        titulo = request.form.get("titulo", "").strip()
+        descripcion = request.form.get("descripcion", "").strip()
+        archivos = request.files.getlist("imagenes")
+        archivos_validos = [a for a in archivos if a and a.filename != ""]
+
+        if not titulo or not archivos_validos:
+            flash("El título y al menos una foto o video son obligatorios.", "error")
+            return redirect(url_for("admin_proyecto_nuevo"))
+
+        for archivo in archivos_validos:
+            if not allowed_file(archivo.filename, ALLOWED_MEDIA_EXTENSIONS):
+                flash(f"Formato no permitido: {archivo.filename}", "error")
+                return redirect(url_for("admin_proyecto_nuevo"))
+
+        nuevo_proyecto = Proyecto(titulo=titulo, descripcion=descripcion)
+        db.session.add(nuevo_proyecto)
+        db.session.flush()  # asigna el id antes del commit, para poder usarlo abajo
+
+        for orden, archivo in enumerate(archivos_validos):
+            filename = guardar_imagen(archivo)
+            db.session.add(
+                ProyectoImagen(proyecto_id=nuevo_proyecto.id, imagen=filename, orden=orden)
+            )
+
+        db.session.commit()
+
+        flash("Proyecto publicado correctamente.", "success")
+        return redirect(url_for("proyectos"))
+
+    return render_template("admin/proyecto_form.html")
+
+
+@app.route("/admin/proyectos/eliminar/<int:proyecto_id>", methods=["POST"])
+@login_required
+def admin_proyecto_eliminar(proyecto_id):
+    proyecto = db.session.get(Proyecto, proyecto_id)
+    if proyecto is None:
+        abort(404)
+
+    for img in proyecto.imagenes:
+        ruta_imagen = os.path.join(app.config["UPLOAD_FOLDER"], img.imagen)
+        if os.path.exists(ruta_imagen):
+            os.remove(ruta_imagen)
+
+    db.session.delete(proyecto)  # borra también sus ProyectoImagen (cascade)
+    db.session.commit()
+
+    flash("Proyecto eliminado.", "success")
+    return redirect(url_for("proyectos"))
+
+
+# ---------------------------------------------------------------------------
+# ADMIN: gestión del Blog (crear / editar / eliminar publicaciones)
+# Igual que Proyectos: la gestión ocurre en la página pública /blog.
+# ---------------------------------------------------------------------------
+
+@app.route("/admin/blog/nuevo", methods=["GET", "POST"])
+@login_required
+def admin_blog_nuevo():
+    if request.method == "POST":
+        titulo = request.form.get("titulo", "").strip()
+        contenido = request.form.get("contenido", "").strip()
+        archivo = request.files.get("imagen")
+
+        if not titulo or not contenido:
+            flash("El título y el contenido son obligatorios.", "error")
+            return redirect(url_for("admin_blog_nuevo"))
+
+        filename = None
+        if archivo and archivo.filename != "":
+            if not allowed_file(archivo.filename):
+                flash("Formato de imagen no permitido.", "error")
+                return redirect(url_for("admin_blog_nuevo"))
+            filename = guardar_imagen(archivo)
+
+        nuevo_post = BlogPost(
+            titulo=titulo,
+            contenido=contenido,
+            imagen=filename,
+            autor=current_user.username,
+        )
+        db.session.add(nuevo_post)
+        db.session.commit()
+
+        flash("Artículo publicado correctamente.", "success")
+        return redirect(url_for("blog"))
+
+    return render_template("admin/blog_form.html", post=None)
+
+
+@app.route("/admin/blog/editar/<int:post_id>", methods=["GET", "POST"])
+@login_required
+def admin_blog_editar(post_id):
+    post = db.session.get(BlogPost, post_id)
+    if post is None:
+        abort(404)
+
+    if request.method == "POST":
+        post.titulo = request.form.get("titulo", "").strip()
+        post.contenido = request.form.get("contenido", "").strip()
+
+        archivo = request.files.get("imagen")
+        if archivo and archivo.filename != "":
+            if not allowed_file(archivo.filename):
+                flash("Formato de imagen no permitido.", "error")
+                return redirect(url_for("admin_blog_editar", post_id=post.id))
+            post.imagen = guardar_imagen(archivo)
+
+        db.session.commit()
+        flash("Artículo actualizado.", "success")
+        return redirect(url_for("blog"))
+
+    return render_template("admin/blog_form.html", post=post)
+
+
+@app.route("/admin/blog/eliminar/<int:post_id>", methods=["POST"])
+@login_required
+def admin_blog_eliminar(post_id):
+    post = db.session.get(BlogPost, post_id)
+    if post is None:
+        abort(404)
+
+    db.session.delete(post)
+    db.session.commit()
+
+    flash("Artículo eliminado.", "success")
+    return redirect(url_for("blog"))
+
+
+# ---------------------------------------------------------------------------
+# ADMIN: CRUD del Equipo (agregar / editar / eliminar miembros)
+# La gestión ocurre en la página pública /equipo, igual que Proyectos y Blog.
+# ---------------------------------------------------------------------------
+
+@app.route("/admin/equipo/nuevo", methods=["GET", "POST"])
+@login_required
+def admin_equipo_nuevo():
+    if request.method == "POST":
+        nombre = request.form.get("nombre", "").strip()
+        rol = request.form.get("rol", "").strip()
+        descripcion = request.form.get("descripcion", "").strip()
+        correo = request.form.get("correo", "").strip()
+        archivo = request.files.get("foto")
+
+        if not nombre or not rol or not archivo or archivo.filename == "":
+            flash("El nombre, el rol y la foto son obligatorios.", "error")
+            return redirect(url_for("admin_equipo_nuevo"))
+
+        if not allowed_file(archivo.filename):
+            flash("Formato de imagen no permitido (usa png, jpg, jpeg, gif o webp).", "error")
+            return redirect(url_for("admin_equipo_nuevo"))
+
+        filename = guardar_imagen(archivo)
+
+        nuevo_miembro = Miembro(
+            nombre=nombre,
+            rol=rol,
+            descripcion=descripcion,
+            correo=correo or None,
+            foto=filename,
+        )
+        db.session.add(nuevo_miembro)
+        db.session.commit()
+
+        flash("Miembro del equipo agregado.", "success")
+        return redirect(url_for("equipo"))
+
+    return render_template("admin/equipo_form.html", miembro=None)
+
+
+@app.route("/admin/equipo/editar/<int:miembro_id>", methods=["GET", "POST"])
+@login_required
+def admin_equipo_editar(miembro_id):
+    miembro = db.session.get(Miembro, miembro_id)
+    if miembro is None:
+        abort(404)
+
+    if request.method == "POST":
+        miembro.nombre = request.form.get("nombre", "").strip()
+        miembro.rol = request.form.get("rol", "").strip()
+        miembro.descripcion = request.form.get("descripcion", "").strip()
+        miembro.correo = request.form.get("correo", "").strip() or None
+
+        archivo = request.files.get("foto")
+        if archivo and archivo.filename != "":
+            if not allowed_file(archivo.filename):
+                flash("Formato de imagen no permitido.", "error")
+                return redirect(url_for("admin_equipo_editar", miembro_id=miembro.id))
+            miembro.foto = guardar_imagen(archivo)
+
+        db.session.commit()
+        flash("Miembro actualizado.", "success")
+        return redirect(url_for("equipo"))
+
+    return render_template("admin/equipo_form.html", miembro=miembro)
+
+
+@app.route("/admin/equipo/eliminar/<int:miembro_id>", methods=["POST"])
+@login_required
+def admin_equipo_eliminar(miembro_id):
+    miembro = db.session.get(Miembro, miembro_id)
+    if miembro is None:
+        abort(404)
+
+    ruta_foto = os.path.join(app.config["UPLOAD_FOLDER"], miembro.foto)
+    if os.path.exists(ruta_foto):
+        os.remove(ruta_foto)
+
+    db.session.delete(miembro)
+    db.session.commit()
+
+    flash("Miembro eliminado.", "success")
+    return redirect(url_for("equipo"))
+
+
+# ---------------------------------------------------------------------------
+# ADMIN: CRUD del Catálogo de Propiedades (agregar / editar / eliminar)
+# La gestión ocurre en la página pública /catalogo, igual que las demás.
+# ---------------------------------------------------------------------------
+
+@app.route("/admin/catalogo/nuevo", methods=["GET", "POST"])
+@login_required
+def admin_catalogo_nuevo():
+    if request.method == "POST":
+        titulo = request.form.get("titulo", "").strip()
+        descripcion = request.form.get("descripcion", "").strip()
+        precio = request.form.get("precio", "").strip()
+        archivos = [a for a in request.files.getlist("medios") if a and a.filename != ""]
+
+        if not titulo or not archivos:
+            flash("El título y al menos una foto o video son obligatorios.", "error")
+            return redirect(url_for("admin_catalogo_nuevo"))
+
+        for archivo in archivos:
+            if not allowed_file(archivo.filename, ALLOWED_MEDIA_EXTENSIONS):
+                flash(f"Formato no permitido: {archivo.filename}", "error")
+                return redirect(url_for("admin_catalogo_nuevo"))
+
+        nombres = [guardar_imagen(a) for a in archivos]
+
+        nueva_propiedad = PropiedadCatalogo(
+            titulo=titulo,
+            descripcion=descripcion,
+            precio=precio or None,
+            imagen=nombres[0],  # el primero que elijas es la portada
+        )
+        db.session.add(nueva_propiedad)
+        db.session.flush()
+
+        for orden, nombre in enumerate(nombres[1:], start=1):
+            db.session.add(PropiedadMedio(propiedad_id=nueva_propiedad.id, archivo=nombre, orden=orden))
+
+        db.session.commit()
+
+        flash("Propiedad agregada al catálogo.", "success")
+        return redirect(url_for("catalogo"))
+
+    return render_template("admin/catalogo_form.html", propiedad=None)
+
+
+@app.route("/admin/catalogo/editar/<int:propiedad_id>", methods=["GET", "POST"])
+@login_required
+def admin_catalogo_editar(propiedad_id):
+    propiedad = db.session.get(PropiedadCatalogo, propiedad_id)
+    if propiedad is None:
+        abort(404)
+
+    if request.method == "POST":
+        portada = request.files.get("portada")
+        portada_valida = portada if (portada and portada.filename != "") else None
+        nuevos = [a for a in request.files.getlist("medios") if a and a.filename != ""]
+
+        # Primero se valida todo; si algo falla, no se cambia nada.
+        for archivo in ([portada_valida] if portada_valida else []) + nuevos:
+            if not allowed_file(archivo.filename, ALLOWED_MEDIA_EXTENSIONS):
+                flash(f"Formato no permitido: {archivo.filename}", "error")
+                return redirect(url_for("admin_catalogo_editar", propiedad_id=propiedad.id))
+
+        propiedad.titulo = request.form.get("titulo", "").strip()
+        propiedad.descripcion = request.form.get("descripcion", "").strip()
+        propiedad.precio = request.form.get("precio", "").strip() or None
+
+        if portada_valida:
+            anterior = propiedad.imagen
+            propiedad.imagen = guardar_imagen(portada_valida)
+            borrar_archivo_subido(anterior)
+
+        quitar = set(request.form.getlist("quitar"))
+        for medio in list(propiedad.medios):
+            if str(medio.id) in quitar:
+                borrar_archivo_subido(medio.archivo)
+                db.session.delete(medio)
+
+        siguiente = max([m.orden for m in propiedad.medios if str(m.id) not in quitar] + [0]) + 1
+        for i, archivo in enumerate(nuevos):
+            db.session.add(PropiedadMedio(
+                propiedad_id=propiedad.id, archivo=guardar_imagen(archivo), orden=siguiente + i
+            ))
+
+        db.session.commit()
+        flash("Propiedad actualizada.", "success")
+        return redirect(url_for("catalogo"))
+
+    return render_template("admin/catalogo_form.html", propiedad=propiedad)
+
+
+@app.route("/admin/catalogo/eliminar/<int:propiedad_id>", methods=["POST"])
+@login_required
+def admin_catalogo_eliminar(propiedad_id):
+    propiedad = db.session.get(PropiedadCatalogo, propiedad_id)
+    if propiedad is None:
+        abort(404)
+
+    borrar_archivo_subido(propiedad.imagen)
+    for medio in propiedad.medios:
+        borrar_archivo_subido(medio.archivo)
+
+    db.session.delete(propiedad)
+    db.session.commit()
+
+    flash("Propiedad eliminada del catálogo.", "success")
+    return redirect(url_for("catalogo"))
+
+
+if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+    app.run(debug=True)

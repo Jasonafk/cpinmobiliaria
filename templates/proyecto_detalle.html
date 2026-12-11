@@ -1,0 +1,78 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ proyecto.titulo }} - CP Inmobiliaria Mas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/proyecto_detalle.css') }}?v={{ asset_v }}">
+</head>
+
+<section class="post-container">
+    <div class="post-card">
+
+        <div class="post-carousel">
+            <div class="carousel-track" id="carousel-track">
+                {% if proyecto.imagen %}
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='uploads/' ~ proyecto.imagen) }}" alt="{{ proyecto.titulo }}">
+                    </div>
+                {% else %}
+                    <div class="carousel-slide carousel-slide-vacio">
+                        <ion-icon name="image-outline"></ion-icon>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="post-info">
+
+            <div class="post-header">
+                <div class="post-header-avatar">
+                    <ion-icon name="business-outline"></ion-icon>
+                </div>
+
+                <div>
+                    <span class="post-autor">CP Inmobiliaria</span>
+                    <span class="post-fecha">
+                        {{ proyecto.fecha_publicacion.strftime('%d de %B, %Y') }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="post-body">
+
+                <h1>{{ proyecto.titulo }}</h1>
+
+                {% if proyecto.descripcion %}
+                    <div class="post-description">
+                        {{ proyecto.descripcion }}
+                    </div>
+                {% else %}
+                    <div class="post-description sin-descripcion">
+                        Sin descripción.
+                    </div>
+                {% endif %}
+
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <div class="post-admin-actions">
+                    <form method="POST"
+                          action="{{ url_for('admin_proyecto_eliminar', proyecto_id=proyecto.id) }}"
+                          onsubmit="return confirm('¿Eliminar este proyecto y su foto?');">
+
+                        <button type="submit" class="btn-post-eliminar">
+                            <ion-icon name="trash-outline"></ion-icon>
+                            Eliminar proyecto
+                        </button>
+
+                    </form>
+                </div>
+            {% endif %}
+
+            <a href="{{ url_for('proyectos') }}" class="volver-link">
+                <ion-icon name="arrow-back-outline"></ion-icon>
+                Volver a Proyectos
+            </a>
+
+        </div>
+    </div>
+</section>

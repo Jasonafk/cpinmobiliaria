@@ -1,0 +1,17 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Panel de administración{% endblock %}
+{% block content %}
+    <h1 style="color: var(--primary);">Panel de administración</h1>
+    <p>Bienvenido, {{ current_user.username }}.</p>
+
+    <div class="admin-menu-grid">
+        <a href="{{ url_for('proyectos') }}" class="admin-menu-card">
+            <h2>Proyectos</h2>
+            <p>Publicar o quitar imágenes de la sección Proyectos.</p>
+        </a>
+        <a href="{{ url_for('blog') }}" class="admin-menu-card">
+            <h2>Blog</h2>
+            <p>Crear, editar o eliminar publicaciones del Blog.</p>
+        </a>
+    </div>
+{% endblock %}

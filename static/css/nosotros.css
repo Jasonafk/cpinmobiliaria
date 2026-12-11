@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+:root {
+    --primary: #ffffff;
+    --accent: #048a7c; /* El verde brillante de acento */
+    --light: rgba(255, 255, 255, 0.05);
+    --text: #d0dbe5;
+    --card-bg: rgba(2, 57, 91, 0.8); /* Fondo semitransparente para las tarjetas */
+    --white: #ffffff;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Aplicamos la imagen de fondo cpfondo.jpg a toda la página */
+body {
+    background-image: url('cpfondo.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    margin: 0;
+    font-family: 'Montserrat', sans-serif !important;
+}
+
+.nosotros-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 120px 24px 70px; /* 80px del menú fijo + 40px de aire */
+    color: var(--white);
+}
+
+.nosotros-hero {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.nosotros-hero h1 {
+    color: var(--white);
+    font-size: 2.3rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.nosotros-subtitulo {
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 400;
+    margin: 0;
+}
+
+.nosotros-contenido {
+    background: var(--card-bg);
+    backdrop-filter: blur(6px);
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--accent);
+}
+
+.nosotros-contenido p {
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 1.02rem;
+    font-weight: 400;
+    margin: 0 0 18px;
+}
+
+.nosotros-contenido p:last-child {
+    margin-bottom: 0;
+}
+
+/* --- Grilla de tarjetas de Valores --- */
+.valores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    margin-top: 30px;
+}
+
+.valor-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(6px);
+    border-radius: 14px;
+    padding: 30px 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border-top: 4px solid var(--accent);
+}
+
+.valor-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 25px -8px rgba(4, 138, 124, 0.3);
+}
+
+.valor-card ion-icon {
+    font-size: 2.4rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+}
+
+.valor-card h3 {
+    color: var(--white);
+    margin: 0 0 10px;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.valor-card p {
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 400;
+    line-height: 1.6;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .nosotros-contenido {
+        padding: 26px 22px;
+    }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 768px) {
+    .nosotros-page {
+        padding: 100px 18px 50px; /* 70px del menú fijo en celular + 30px de aire */
+    }
+
+    .nosotros-hero h1 {
+        font-size: 1.8rem;
+    }
+
+    /* iPhone/Android: "background-attachment: fixed" deforma la foto; se usa una capa fija equivalente */
+    body {
+        background-image: none !important;
+        background-color: #0b2a44;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1;
+        background: url('cpfondo.jpg') center / cover no-repeat;
+    }
+}

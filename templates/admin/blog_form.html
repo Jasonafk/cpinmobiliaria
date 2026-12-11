@@ -1,0 +1,25 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}{{ 'Editar artículo' if post else 'Nuevo artículo' }}{% endblock %}
+{% block content %}
+    <div class="admin-box">
+        <h1>{{ 'Editar artículo' if post else 'Nuevo artículo' }}</h1>
+        <form method="POST" enctype="multipart/form-data">
+            <label for="titulo">Título</label>
+            <input type="text" id="titulo" name="titulo" value="{{ post.titulo if post else '' }}" required>
+
+            <label for="contenido">Contenido</label>
+            <textarea id="contenido" name="contenido" rows="10" required>{{ post.contenido if post else '' }}</textarea>
+
+            <label for="imagen">Imagen {{ '(deja en blanco para conservar la actual)' if post else '(opcional)' }}</label>
+            <input type="file" id="imagen" name="imagen" accept="image/*">
+
+            {% if post and post.imagen %}
+                <p>Imagen actual:</p>
+                <img src="{{ url_for('static', filename='uploads/' ~ post.imagen) }}" alt="{{ post.titulo }}" style="max-width:200px; border-radius:8px;">
+            {% endif %}
+
+            <button type="submit">{{ 'Guardar cambios' if post else 'Publicar' }}</button>
+            <a href="{{ url_for('blog') }}" class="btn btn-cancelar">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

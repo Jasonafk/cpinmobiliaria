@@ -1,0 +1,140 @@
+/* Variables para mantener consistencia */
+:root {
+    --primary: #1a365d; /* Azul profesional */
+    --accent: #2b6cb0;
+    --light: #f7fafc;
+    --text: #2d3748;
+    --white: #ffffff;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background-color: var(--light);
+    line-height: 1.6;
+}
+
+.blog-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* Estilo para los artículos */
+.articulos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.post {
+    background: var(--white);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
+    border-top: 4px solid var(--primary);
+}
+
+.post:hover {
+    transform: translateY(-5px);
+}
+
+.post h3 {
+    margin-top: 0;
+    color: var(--primary);
+    font-size: 1.4rem;
+}
+
+/* Estilo para el botón Admin */
+#btn-admin {
+    background: var(--primary);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+#btn-admin:hover {
+    background: var(--accent);
+}
+
+/* Formulario Admin profesional */
+#form-admin {
+    background: var(--white);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid #e2e8f0;
+}
+
+#form-admin input, #form-admin textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 20px;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+#form-admin button {
+    background: #48bb78; /* Color éxito para publicar */
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+}
+/* --- Estilos agregados para las acciones de administrador (editar/eliminar) --- */
+
+a#btn-admin {
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+}
+
+.post-admin-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.form-inline {
+    display: inline;
+    margin: 0;
+}
+
+.btn-post-editar {
+    background: var(--accent);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.btn-post-editar:hover {
+    background: var(--primary);
+}
+
+.btn-post-eliminar {
+    background: #e53e3e;
+    color: white;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.btn-post-eliminar:hover {
+    background: #c53030;
+}

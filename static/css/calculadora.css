@@ -1,0 +1,82 @@
+:root {
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --white: #ffffff;
+    --light-grey: #f7fafc;
+}
+
+body {
+    background-image: url("../../background1.jpg");
+    background-repeat: no-repeat;
+    margin: 0;
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.calc-container {
+    background: var(--white);
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 400px;
+}
+
+h2 { color: var(--primary); text-align: center; margin-bottom: 25px; }
+
+.form-group { margin-bottom: 15px; }
+
+label { display: block; margin-bottom: 5px; color: #4a5568; }
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+button {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+
+button:hover { background: var(--accent); }
+
+.resultado {
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--light-grey);
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 480px) {
+    body {
+        height: auto;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .calc-container {
+        padding: 24px 20px;
+    }
+}
