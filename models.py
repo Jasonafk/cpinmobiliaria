@@ -100,3 +100,19 @@ class PropiedadMedio(db.Model):
     propiedad_id = db.Column(db.Integer, db.ForeignKey("catalogo_propiedades.id"), nullable=False)
     archivo = db.Column(db.String(255), nullable=False)
     orden = db.Column(db.Integer, default=0, nullable=False)
+
+
+class Ubicacion(db.Model):
+    """Marcador del mapa de la página Ubicaciones (proyecto, oficina, terreno...).
+    Lo administran los administradores directamente sobre el mapa."""
+    __tablename__ = "ubicaciones"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(150), nullable=False)
+    tipo = db.Column(db.String(60), nullable=False, default="Proyecto")
+    descripcion = db.Column(db.Text, nullable=True)
+    lat = db.Column(db.Float, nullable=False)
+    lng = db.Column(db.Float, nullable=False)
+    imagen = db.Column(db.String(255), nullable=True)   # foto opcional de la tarjeta
+    enlace = db.Column(db.String(255), nullable=True)   # botón opcional de la tarjeta (ruta interna)
+    fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)

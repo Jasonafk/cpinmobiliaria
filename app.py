@@ -9,7 +9,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import RequestEntityTooLarge
 from dotenv import load_dotenv
 
-from models import db, User, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio
+from models import db, User, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio, Ubicacion
 
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
@@ -48,7 +48,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "20"
+ASSET_VERSION = "21"
 
 
 @app.context_processor
@@ -72,6 +72,13 @@ def volver_a(destino):
     if ruta.startswith("/admin"):
         return redirect(ruta)
     return redirect(destino)
+
+
+# Opciones del formulario de Ubicaciones
+TIPOS_UBICACION = ["Proyecto", "Oficina", "Terreno", "Propiedad", "Otro"]
+ENLACES_UBICACION = {"/proyectos": "Ver proyectos", "/catalogo": "Ver catálogo", "/contacto": "Agendar cita"}
+# Límites aproximados de El Salvador (evita pines puestos fuera del país por error)
+LAT_MIN, LAT_MAX, LNG_MIN, LNG_MAX = 12.9, 14.6, -90.2, -87.5
 
 
 def allowed_file(filename, extensiones=ALLOWED_IMAGE_EXTENSIONS):
@@ -191,7 +198,30 @@ def equipo():
 
 @app.route("/ubicaciones")
 def ubicaciones():
-    return render_template("ubicaciones.html")
+    es_admin = current_user.is_authenticated
+    lugares = []
+    for u in Ubicacion.query.order_by(Ubicacion.fecha_creacion).all():
+        lugar = {
+            "id": u.id,
+            "nombre": u.nombre,
+            "tipo": u.tipo,
+            "descripcion": u.descripcion or "",
+            "lat": u.lat,
+            "lng": u.lng,
+            "foto": url_for("static", filename="uploads/" + u.imagen) if u.imagen else "",
+            "enlace": u.enlace or "",
+            "enlace_texto": ENLACES_UBICACION.get(u.enlace or "", ""),
+        }
+        if es_admin:
+            lugar["editar_url"] = url_for("admin_ubicacion_editar", ubicacion_id=u.id)
+            lugar["eliminar_url"] = url_for("admin_ubicacion_eliminar", ubicacion_id=u.id)
+        lugares.append(lugar)
+    return render_template(
+        "ubicaciones.html",
+        lugares=lugares,
+        tipos=TIPOS_UBICACION,
+        enlaces=ENLACES_UBICACION,
+    )
 
 
 @app.route("/servicios/vender")
@@ -600,6 +630,92 @@ def admin_catalogo_eliminar(propiedad_id):
 
     flash("Propiedad eliminada del catálogo.", "success")
     return volver_a(url_for("catalogo"))
+
+
+
+# ---------------------------------------------------------------------------
+# ADMIN: Ubicaciones (marcadores del mapa)
+# Se administran sobre el mismo mapa de /ubicaciones: clic en el mapa para
+# colocar el pin y un formulario lateral para los datos.
+# ---------------------------------------------------------------------------
+
+def _leer_ubicacion_del_formulario():
+    """Devuelve (datos, error). `datos` es un dict listo para guardar."""
+    nombre = request.form.get("nombre", "").strip()
+    tipo = request.form.get("tipo", "").strip()
+    descripcion = request.form.get("descripcion", "").strip()
+    enlace = request.form.get("enlace", "").strip()
+    try:
+        lat = float(request.form.get("lat", ""))
+        lng = float(request.form.get("lng", ""))
+    except ValueError:
+        return None, "Haz clic en el mapa para colocar el marcador."
+
+    if not nombre:
+        return None, "El nombre es obligatorio."
+    if not (LAT_MIN <= lat <= LAT_MAX and LNG_MIN <= lng <= LNG_MAX):
+        return None, "El marcador debe estar dentro de El Salvador."
+    if tipo not in TIPOS_UBICACION:
+        tipo = "Otro"
+    if enlace not in ENLACES_UBICACION:
+        enlace = ""
+
+    archivo = request.files.get("imagen")
+    nombre_imagen = None
+    if archivo and archivo.filename != "":
+        if not allowed_file(archivo.filename):
+            return None, "Formato de imagen no permitido."
+        nombre_imagen = guardar_imagen(archivo)
+
+    return {
+        "nombre": nombre[:150], "tipo": tipo, "descripcion": descripcion,
+        "lat": lat, "lng": lng, "enlace": enlace or None, "imagen": nombre_imagen,
+    }, None
+
+
+@app.route("/admin/ubicaciones/nueva", methods=["POST"])
+@login_required
+def admin_ubicacion_nueva():
+    datos, error = _leer_ubicacion_del_formulario()
+    if error:
+        flash(error, "error")
+        return redirect(url_for("ubicaciones"))
+    db.session.add(Ubicacion(**datos))
+    db.session.commit()
+    flash("Ubicación agregada al mapa.", "success")
+    return redirect(url_for("ubicaciones"))
+
+
+@app.route("/admin/ubicaciones/editar/<int:ubicacion_id>", methods=["POST"])
+@login_required
+def admin_ubicacion_editar(ubicacion_id):
+    u = db.session.get(Ubicacion, ubicacion_id)
+    if u is None:
+        abort(404)
+    datos, error = _leer_ubicacion_del_formulario()
+    if error:
+        flash(error, "error")
+        return redirect(url_for("ubicaciones"))
+    nueva_imagen = datos.pop("imagen")
+    for campo, valor in datos.items():
+        setattr(u, campo, valor)
+    if nueva_imagen:
+        u.imagen = nueva_imagen
+    db.session.commit()
+    flash("Ubicación actualizada.", "success")
+    return redirect(url_for("ubicaciones"))
+
+
+@app.route("/admin/ubicaciones/eliminar/<int:ubicacion_id>", methods=["POST"])
+@login_required
+def admin_ubicacion_eliminar(ubicacion_id):
+    u = db.session.get(Ubicacion, ubicacion_id)
+    if u is None:
+        abort(404)
+    db.session.delete(u)
+    db.session.commit()
+    flash("Ubicación eliminada.", "success")
+    return redirect(url_for("ubicaciones"))
 
 
 if __name__ == "__main__":

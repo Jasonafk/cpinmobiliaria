@@ -1,11 +1,8 @@
 {# ============================================================
    UBICACIONES — mapa de El Salvador (Leaflet + OpenStreetMap, sin clave de API)
-   Para agregar un lugar, copia una línea de la lista de abajo y cambia sus datos.
-   lat/lng se sacan de Google Maps: clic derecho sobre el punto → se copian las coordenadas.
+   Los marcadores salen de la base de datos (tabla "ubicaciones"). Los administradores los
+   agregan, editan y eliminan sobre este mismo mapa.
    ============================================================ #}
-{% set lugares = [
-  {'nombre': 'Marcador de ejemplo', 'tipo': 'Ubicación de prueba', 'descripcion': 'Este punto es solo un ejemplo. Aquí aparecerán nuestras oficinas y proyectos.', 'lat': 13.6769, 'lng': -89.2797}
-] %}
 {% set tel_visible = '+503 7273 1833' %}
 {% set tel_href = 'tel:+50372731833' %}
 {% set whatsapp_url = 'https://wa.me/50372731833' %}
@@ -52,8 +49,22 @@
     <section class="section ub-section">
         <div class="container ub-wrap">
 
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="ub-flash {{ category }}" role="status"><ion-icon name="{{ 'checkmark-circle-outline' if category == 'success' else 'alert-circle-outline' }}"></ion-icon> {{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            {% if current_user.is_authenticated %}
+            <div class="ub-admin-bar">
+                <span><ion-icon name="shield-checkmark-outline"></ion-icon> Modo administrador: añade pines y edítalos desde su tarjeta.</span>
+                <button type="button" class="btn primary" id="ub-nuevo"><ion-icon name="add-outline"></ion-icon> Añadir ubicación</button>
+            </div>
+            {% endif %}
+
             <aside class="ub-lista" aria-label="Lugares">
                 <h2>Lugares</h2>
+                {% if not lugares %}<p class="ub-vacio-txt">Aún no hay ubicaciones publicadas.</p>{% endif %}
                 <ul>
                     {% for l in lugares %}
                     <li>
@@ -72,12 +83,52 @@
 
             <div class="ub-mapa-wrap">
                 <div id="mapa" class="ub-mapa" role="region" aria-label="Mapa de ubicaciones en El Salvador"
-                     data-lugares='{{ lugares | tojson }}'></div>
+                     data-lugares='{{ lugares | tojson }}' data-admin="{{ 'si' if current_user.is_authenticated else 'no' }}"></div>
+                {% if current_user.is_authenticated %}
+                <form class="ub-panel" id="ub-panel" method="POST" enctype="multipart/form-data" hidden
+                      data-nueva="{{ url_for('admin_ubicacion_nueva') }}">
+                    <div class="ub-panel-h">
+                        <h3 id="ub-panel-titulo">Nueva ubicación</h3>
+                        <button type="button" class="ub-x" id="ub-cerrar" aria-label="Cerrar">&times;</button>
+                    </div>
+                    <p class="ub-paso"><ion-icon name="locate-outline"></ion-icon> <span id="ub-coords">Haz clic en el mapa para colocar el pin.</span></p>
+                    <input type="hidden" name="lat" id="ub-lat">
+                    <input type="hidden" name="lng" id="ub-lng">
+
+                    <label for="ub-nombre">Nombre <span class="req">*</span></label>
+                    <input type="text" id="ub-nombre" name="nombre" maxlength="150" required placeholder="Ej. Residencial Valparaíso">
+
+                    <label for="ub-tipo">Tipo</label>
+                    <select id="ub-tipo" name="tipo">
+                        {% for tp in tipos %}<option>{{ tp }}</option>{% endfor %}
+                    </select>
+
+                    <label for="ub-desc">Descripción <em>(opcional)</em></label>
+                    <textarea id="ub-desc" name="descripcion" rows="3" placeholder="Qué es y qué ofrece este lugar"></textarea>
+
+                    <label for="ub-img">Foto <em>(opcional)</em></label>
+                    <input type="file" id="ub-img" name="imagen" accept="image/*">
+                    <p class="ub-ayuda" id="ub-img-ayuda" hidden>Ya tiene foto. Sube otra solo si quieres reemplazarla.</p>
+
+                    <label for="ub-enlace">Botón de la tarjeta</label>
+                    <select id="ub-enlace" name="enlace">
+                        <option value="">Sin botón</option>
+                        {% for ruta, texto in enlaces.items() %}<option value="{{ ruta }}">{{ texto }}</option>{% endfor %}
+                    </select>
+
+                    <p class="ub-error" id="ub-error" role="alert" hidden></p>
+                    <div class="ub-panel-acc">
+                        <button type="submit" class="btn primary" id="ub-guardar">Guardar</button>
+                        <button type="button" class="btn outline" id="ub-cancelar">Cancelar</button>
+                    </div>
+                </form>
+                <form method="POST" id="ub-eliminar-form" hidden></form>
+                {% endif %}
                 <p class="ub-sin-mapa" id="ub-sin-mapa" hidden>
                     No se pudo cargar el mapa. Revisa tu conexión o ábrelo en
                     <a href="https://www.openstreetmap.org/#map=9/13.79/-88.90" target="_blank" rel="noopener">OpenStreetMap</a>.
                 </p>
-                <p class="ub-nota"><ion-icon name="information-circle-outline"></ion-icon> Haz clic en el mapa para activar el zoom con la rueda del mouse.</p>
+                <p class="ub-nota"><ion-icon name="information-circle-outline"></ion-icon> Haz clic en un pin para ver su tarjeta. Haz clic en el mapa para activar el zoom con la rueda del mouse.</p>
             </div>
         </div>
     </section>
