@@ -48,7 +48,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "9"
+ASSET_VERSION = "10"
 
 
 @app.context_processor

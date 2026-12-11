@@ -1,72 +1,18 @@
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Limpieza de Terreno - CP Inmobiliaria</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
-</head>
-
-<header>
-    {% include '_navbar.html' %}
-</header>
-
-<section class="servicio-page">
-    <div class="servicio-hero">
-        <ion-icon name="leaf-outline"></ion-icon>
-        <h1>Limpieza de Terreno</h1>
-        <p class="servicio-subtitulo">
-            Preparamos tu terreno para que esté listo para construir, vender o invertir.
-        </p>
-    </div>
-
-    <div class="servicio-contenido">
-        <p>
-            ¿Tienes un terreno cubierto de maleza, con escombros o que necesita limpieza? Nosotros nos encargamos de dejarlo en óptimas condiciones. Atendemos terrenos de cualquier tamaño, brindando soluciones tanto a particulares como a empresas.
-        </p>
-
-        <h2>¿Qué incluye este servicio?</h2>
-        <div class="servicio-beneficios">
-            <div class="beneficio-item">
-                <ion-icon name="cut-outline"></ion-icon>
-                <div>
-                    <h3>Corte de grama</h3>
-                    <p>Eliminamos maleza, arbustos y vegetación excesiva del terreno.</p>
-                </div>
-            </div>
-
-            <div class="beneficio-item">
-                <ion-icon name="trash-outline"></ion-icon>
-                <div>
-                    <h3>Retiro de escombros</h3>
-                    <p>Removemos basura, escombros y materiales que afecten la apariencia del terreno.</p>
-                </div>
-            </div>
-
-            <div class="beneficio-item">
-                <ion-icon name="map-outline"></ion-icon>
-                <div>
-                    <h3>Delimitación del área</h3>
-                    <p>Ayudamos a identificar y marcar los límites reales de la propiedad.</p>
-                </div>
-            </div>
-
-            <div class="beneficio-item">
-                <ion-icon name="construct-outline"></ion-icon>
-                <div>
-                    <h3>Preparación para construcción</h3>
-                    <p>Dejamos el terreno en condiciones óptimas si planeas iniciar una obra.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="servicio-cta">
-            <p>¿Necesitas preparar un terreno?</p>
-            <button onclick="window.location.href='{{ url_for('contacto') }}'">Contáctanos</button>
-        </div>
-    </div>
-</section>
-
-<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
-<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+{% extends "servicios/_base.html" %}
+{% set s = {
+  'clave': 'limpieza',
+  'corto': 'Limpieza de terrenos',
+  'titulo': 'Limpieza de terrenos',
+  'subtitulo': 'Preparamos tu terreno para que esté listo para construir, vender o invertir.',
+  'icono': 'leaf-outline',
+  'foto': 'css/background2.jpg',
+  'intro_titulo': 'Dejamos tu terreno en óptimas condiciones',
+  'intro': '¿Tienes un terreno cubierto de maleza, con escombros o que necesita limpieza? Nosotros nos encargamos de dejarlo en óptimas condiciones. Atendemos terrenos de cualquier tamaño, brindando soluciones tanto a particulares como a empresas.',
+  'cta_titulo': '¿Necesitas preparar un terreno?',
+  'lista': [
+    {'icono': 'cut-outline', 'titulo': 'Corte de grama', 'texto': 'Eliminamos maleza, arbustos y vegetación excesiva del terreno.'},
+    {'icono': 'trash-outline', 'titulo': 'Retiro de escombros', 'texto': 'Removemos basura, escombros y materiales que afecten la apariencia del terreno.'},
+    {'icono': 'map-outline', 'titulo': 'Delimitación del área', 'texto': 'Ayudamos a identificar y marcar los límites reales de la propiedad.'},
+    {'icono': 'construct-outline', 'titulo': 'Preparación para construcción', 'texto': 'Dejamos el terreno en condiciones óptimas si planeas iniciar una obra.'}
+  ]
+} %}

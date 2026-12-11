@@ -1,0 +1,44 @@
+{# Pie de página + botón de WhatsApp de la marca. Variables opcionales: se pueden definir antes del include. #}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set correo = 'cpmasinmobiliaria@gmail.com' %}
+{% set instagram_url = 'https://www.instagram.com/cpmas_inmobiliaria/' %}
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <img class="footer-logo" src="{{ url_for('static', filename='img/logo-cpmas-blanco.webp') }}" width="258" height="260" alt="CP MÁS Inmobiliaria" loading="lazy">
+                <p>Soluciones inmobiliarias con visión y respaldo en El Salvador.</p>
+            </div>
+            <div>
+                <h4>Explora</h4>
+                <div class="footer-links">
+                    <a href="{{ url_for('servicio_vender') }}">Servicios</a>
+                    <a href="{{ url_for('proyectos') }}">Proyectos</a>
+                    <a href="{{ url_for('catalogo') }}">Catálogo de propiedades</a>
+                    <a href="{{ url_for('blog') }}">Blog</a>
+                    <a href="{{ url_for('equipo') }}">Equipo</a>
+                </div>
+            </div>
+            <div>
+                <h4>Contacto</h4>
+                <div class="footer-links">
+                    <a href="{{ tel_href }}">{{ tel_visible }}</a>
+                    <a href="mailto:{{ correo }}">{{ correo }}</a>
+                    <a href="{{ instagram_url }}" target="_blank" rel="noopener">@cpmas_inmobiliaria</a>
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <span>© <span id="anio">2026</span> CP MÁS Inmobiliaria. Todos los derechos reservados.</span>
+            <span>Vivir e invertir mejor</span>
+        </div>
+    </div>
+</footer>
+
+<a href="{{ whatsapp_url }}" class="btn-whatsapp" target="_blank" rel="noopener" aria-label="Agenda tu cita por WhatsApp">
+    <span>AGENDA TU CITA</span>
+    <ion-icon name="logo-whatsapp"></ion-icon>
+</a>
+<script>var a=document.getElementById('anio');if(a){a.textContent=new Date().getFullYear();}</script>

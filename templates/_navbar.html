@@ -1,12 +1,13 @@
+{# Estilo de marca del menú: se carga aquí para que TODAS las páginas lo reciban sin tocar sus <head>. #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/marca.css') }}?v={{ asset_v }}">
 <div class="contenedor">
             <div class="logo">
-                {% if navbar_logo %}
                 <a href="{{ url_for('index') }}" aria-label="CP MÁS Inmobiliaria, inicio">
                     <img class="logo-img" src="{{ url_for('static', filename='img/logo-cpmas.webp') }}" alt="CP MÁS Inmobiliaria" width="62" height="62">
                 </a>
-                {% else %}
-                <a href="{{ url_for('index') }}"><ion-icon name="home"></ion-icon></a>
-                {% endif %}
 
             </div>
 

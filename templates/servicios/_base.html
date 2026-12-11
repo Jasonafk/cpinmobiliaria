@@ -1,0 +1,147 @@
+{# Plantilla común de las páginas de Servicios. Cada servicio solo define sus datos (ver vender.html). #}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set correo = 'cpmasinmobiliaria@gmail.com' %}
+{% set otros = [
+  {'clave':'vender','ruta':'servicio_vender','icono':'key-outline','nombre':'Comercialización de propiedades','resumen':'Te acompañamos a vender, comprar o alquilar tu propiedad.'},
+  {'clave':'comprar','ruta':'servicio_comprar','icono':'home-outline','nombre':'Asesoría inmobiliaria','resumen':'Orientación profesional para decidir con información y respaldo.'},
+  {'clave':'limpieza','ruta':'servicio_limpieza','icono':'leaf-outline','nombre':'Limpieza de terrenos','resumen':'Preparamos tu terreno para construir, vender o invertir.'}
+] %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ s.titulo }} | CP MÁS Inmobiliaria</title>
+    <meta name="description" content="{{ s.subtitulo }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
+</head>
+<body class="marca servicio">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+<main id="contenido">
+
+    <!-- ============ ENCABEZADO ============ -->
+    <section class="svc-hero">
+        <img class="svc-hero-img" src="{{ url_for('static', filename=s.foto) }}" alt="" width="1600" height="1066" fetchpriority="high">
+        <div class="container svc-hero-inner">
+            <nav class="crumbs" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
+                <span>Servicios</span><span aria-hidden="true">/</span>
+                <span aria-current="page">{{ s.corto }}</span>
+            </nav>
+            <div class="svc-badge"><ion-icon name="{{ s.icono }}"></ion-icon></div>
+            <span class="eyebrow">Servicios</span>
+            <h1>{{ s.titulo }}</h1>
+            <p class="svc-sub">{{ s.subtitulo }}</p>
+            <div class="svc-actions">
+                <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                <a class="btn ghost" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escríbenos por WhatsApp</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ INTRODUCCIÓN + CONTACTO ============ -->
+    <section class="section">
+        <div class="container svc-intro">
+            <div>
+                <span class="eyebrow">Cómo te ayudamos</span>
+                <h2>{{ s.intro_titulo }}</h2>
+                <p>{{ s.intro }}</p>
+            </div>
+            <aside class="svc-contact" aria-label="Datos de contacto">
+                <h3>Habla con nosotros</h3>
+                <a href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon><span><small>WhatsApp</small>{{ tel_visible }}</span></a>
+                <a href="mailto:{{ correo }}"><ion-icon name="mail-outline"></ion-icon><span><small>Correo</small>{{ correo }}</span></a>
+                <a href="{{ url_for('contacto') }}"><ion-icon name="chatbubbles-outline"></ion-icon><span><small>Formulario</small>Solicita más información</span></a>
+            </aside>
+        </div>
+    </section>
+
+    <!-- ============ QUÉ INCLUYE ============ -->
+    <section class="section soft">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">Incluye</span>
+                <h2>¿Qué incluye este servicio?</h2>
+            </div>
+            <div class="svc-grid n{{ s.lista|length }}">
+                {% for it in s.lista %}
+                <article class="svc-card">
+                    <div class="svc-icon"><ion-icon name="{{ it.icono }}"></ion-icon></div>
+                    <h3>{{ it.titulo }}</h3>
+                    {% if it.texto %}<p>{{ it.texto }}</p>{% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ VALORES DE MARCA ============ -->
+    <section class="svc-values" aria-label="Nuestros valores">
+        <div class="container svc-values-grid">
+            <div><ion-icon name="leaf-outline"></ion-icon><strong>Sostenibilidad</strong><span>Proyectos pensados a largo plazo.</span></div>
+            <div><ion-icon name="shield-checkmark-outline"></ion-icon><strong>Confianza</strong><span>Acompañamiento cercano y transparente.</span></div>
+            <div><ion-icon name="ribbon-outline"></ion-icon><strong>Profesionalismo</strong><span>Experiencia técnica y comercial.</span></div>
+        </div>
+    </section>
+
+    <!-- ============ LLAMADA A LA ACCIÓN ============ -->
+    <section class="section">
+        <div class="container">
+            <div class="svc-cta">
+                <div>
+                    <h2>{{ s.cta_titulo }}</h2>
+                    <p>Cuéntanos qué necesitas y te respondemos lo antes posible.</p>
+                </div>
+                <div class="svc-actions">
+                    <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                    <a class="btn ghost" href="{{ tel_href }}"><ion-icon name="call-outline"></ion-icon> {{ tel_visible }}</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ OTROS SERVICIOS ============ -->
+    <section class="section soft">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">Más servicios</span>
+                <h2>Conoce lo demás que hacemos</h2>
+            </div>
+            <div class="svc-others">
+                {% for o in otros %}
+                {% if o.clave != s.clave %}
+                <a class="svc-other" href="{{ url_for(o.ruta) }}">
+                    <div class="svc-icon"><ion-icon name="{{ o.icono }}"></ion-icon></div>
+                    <div>
+                        <h3>{{ o.nombre }}</h3>
+                        <p>{{ o.resumen }}</p>
+                    </div>
+                    <ion-icon class="svc-arrow" name="arrow-forward-outline"></ion-icon>
+                </a>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+
+{% include '_footer.html' %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

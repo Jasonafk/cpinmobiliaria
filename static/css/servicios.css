@@ -1,172 +1,122 @@
-/* Anulamos la imagen de fondo general de style.css y aplicamos cpfondo.png solo para esta página */
-body {
-    background-image: url('cpfondo.jpg') !important; /* Ajusta la ruta si tu carpeta de imágenes se llama diferente */
-    background-size: cover !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
-    margin: 0;
-    font-family: sans-serif;
-}
+/* ============================================================
+   SERVICIOS — rediseño con la identidad CP MÁS
+   Se apoya en marca.css (tokens, botones, pie). Todo bajo body.servicio.
+   ============================================================ */
 
-:root {
-    --primary-bg: #02395b;
-    --text-white: #ffffff;
-    --text-muted: #d0dbe5;
-    --card-bg: rgba(2, 57, 91, 0.75); /* Fondo semitransparente oscuro para mejorar la lectura sobre la imagen */
-    --accent: #048a7c; /* El verde brillante de acento */
+/* ---------- Encabezado ---------- */
+.servicio .svc-hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--navy-deep); color: #fff;
+    padding: 64px 0 84px;
+    min-height: 460px; display: flex; align-items: center;
 }
+.servicio .svc-hero-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: -2; filter: brightness(.6) saturate(.9);
+}
+.servicio .svc-hero::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(2,31,58,.9) 0%, rgba(2,49,91,.55) 55%, rgba(2,49,91,.12) 100%),
+        linear-gradient(0deg, rgba(2,31,58,.45), transparent 50%);
+}
+.servicio .svc-hero-inner { width: min(1180px, calc(100% - 44px)); }
+.servicio .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: .72rem; font-weight: 600; color: #d6e3ec; margin-bottom: 30px; }
+.servicio .crumbs a:hover { color: #fff; text-decoration: underline; }
+.servicio .svc-badge {
+    width: 58px; height: 58px; border-radius: 18px; margin-bottom: 20px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+    display: grid; place-items: center; font-size: 1.7rem; color: #fff;
+}
+.servicio .svc-hero .eyebrow { color: var(--mint); display: block; }
+.servicio .svc-hero h1 {
+    font-size: clamp(2.3rem, 5.2vw, 4.4rem); line-height: 1.03; letter-spacing: -.05em;
+    font-weight: 700; margin: 14px 0 18px; max-width: 800px; color: #fff; text-shadow: none;
+}
+.servicio .svc-sub { max-width: 560px; font-size: 1.05rem; line-height: 1.75; color: rgba(255,255,255,.92); margin: 0 0 30px; }
+.servicio .svc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.servicio-page {
-    max-width: 950px;
-    margin: 0 auto;
-    padding: 120px 24px 70px; /* 80px del menú fijo + 40px de aire */
-    color: var(--text-white);
-}
+/* ---------- Introducción ---------- */
+.servicio .svc-intro { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: start; }
+.servicio .svc-intro h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.12; letter-spacing: -.04em; margin: 12px 0 18px; color: var(--navy); font-weight: 700; }
+.servicio .svc-intro p { color: var(--muted); line-height: 1.9; font-size: .98rem; margin: 0; }
 
-.servicio-hero {
-    text-align: center;
-    margin-bottom: 40px;
+.servicio .svc-contact {
+    background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px;
+    box-shadow: var(--shadow); display: grid; gap: 12px;
 }
+.servicio .svc-contact h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+.servicio .svc-contact a {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
+    font-size: .86rem; font-weight: 700; color: var(--navy); overflow-wrap: anywhere;
+    transition: border-color .25s, transform .25s, background .25s;
+}
+.servicio .svc-contact a:hover { border-color: var(--green); background: #fff; transform: translateY(-2px); }
+.servicio .svc-contact a > ion-icon { flex: 0 0 auto; font-size: 1.4rem; color: var(--green); }
+.servicio .svc-contact small { display: block; font-size: .66rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
 
-.servicio-hero ion-icon {
-    font-size: 3rem;
-    color: var(--accent);
-    margin-bottom: 10px;
+/* ---------- Qué incluye ---------- */
+.servicio .svc-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+.servicio .svc-grid .svc-card { grid-column: span 4; }
+.servicio .svc-grid.n4 .svc-card { grid-column: span 3; }
+.servicio .svc-grid.n5 .svc-card:nth-child(n+4) { grid-column: span 6; }
+.servicio .svc-grid.n2 .svc-card { grid-column: span 6; }
+@media (max-width: 992px) { .servicio .svc-grid .svc-card, .servicio .svc-grid.n4 .svc-card { grid-column: span 6; } .servicio .svc-grid.n5 .svc-card:nth-child(n+4) { grid-column: span 6; } .servicio .svc-grid.n5 .svc-card:last-child { grid-column: span 12; } }
+@media (max-width: 680px) { .servicio .svc-grid .svc-card, .servicio .svc-grid.n4 .svc-card, .servicio .svc-grid.n5 .svc-card:nth-child(n+4) { grid-column: span 12; } }
+.servicio .svc-card {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
+    transition: box-shadow .3s, transform .3s, border-color .3s;
 }
+.servicio .svc-card:hover { box-shadow: var(--shadow); transform: translateY(-5px); border-color: transparent; }
+.servicio .svc-icon {
+    width: 54px; height: 54px; border-radius: 16px; flex: 0 0 54px;
+    background: var(--green-soft); color: var(--green);
+    display: grid; place-items: center; font-size: 1.5rem;
+}
+.servicio .svc-card h3 { font-size: 1.08rem; letter-spacing: -.02em; line-height: 1.3; margin: 20px 0 8px; color: var(--navy); }
+.servicio .svc-card p { color: var(--muted); font-size: .84rem; line-height: 1.7; margin: 0; }
 
-.servicio-hero h1 {
-    color: var(--text-white);
-    font-size: 2.2rem;
-    margin: 6px 0 10px;
+/* ---------- Valores ---------- */
+.servicio .svc-values { border-bottom: 1px solid var(--line); padding: 34px 0; background: #fff; }
+.servicio .svc-values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.servicio .svc-values-grid > div { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; align-items: center; }
+.servicio .svc-values-grid ion-icon {
+    grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; padding: 11px; box-sizing: border-box;
+    background: var(--green-soft); color: var(--green);
 }
+.servicio .svc-values-grid strong { font-size: .88rem; color: var(--navy); }
+.servicio .svc-values-grid span { font-size: .74rem; color: var(--muted); }
 
-.servicio-subtitulo {
-    color: var(--text-muted);
-    font-size: 1.05rem;
-    max-width: 600px;
-    margin: 0 auto;
+/* ---------- Llamada a la acción ---------- */
+.servicio .svc-cta {
+    background: linear-gradient(120deg, var(--navy) 0%, #033f5d 55%, var(--green) 100%);
+    color: #fff; border-radius: 28px; padding: 52px;
+    display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap;
 }
+.servicio .svc-cta h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.12; letter-spacing: -.04em; margin: 0 0 10px; max-width: 620px; color: #fff; }
+.servicio .svc-cta p { margin: 0; color: #d6e8e4; font-size: .92rem; }
 
-.servicio-contenido {
-    background: transparent;
-    padding: 40px;
-    border-top: 2px solid var(--accent);
+/* ---------- Otros servicios ---------- */
+.servicio .svc-others { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.servicio .svc-other {
+    display: flex; align-items: center; gap: 20px; background: #fff; border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 26px; transition: box-shadow .3s, transform .3s, border-color .3s;
 }
-
-.servicio-contenido > p {
-    color: var(--text-white);
-    line-height: 1.8;
-    font-size: 1.02rem;
-    margin: 0 0 30px;
-}
-
-.servicio-contenido h2 {
-    color: var(--text-white);
-    font-size: 1.35rem;
-    margin-bottom: 20px;
-}
-
-.servicio-beneficios {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    gap: 22px;
-    margin-bottom: 36px;
-}
-
-.beneficio-item {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    background: var(--card-bg); /* Tarjetas con fondo semitransparente para destacar sobre la imagen */
-    backdrop-filter: blur(5px);
-    padding: 18px;
-    border-radius: 10px;
-}
-
-.beneficio-item ion-icon {
-    font-size: 1.7rem;
-    color: var(--accent);
-    flex-shrink: 0;
-    margin-top: 2px;
-}
-
-.beneficio-item h3 {
-    margin: 0 0 4px;
-    color: var(--text-white);
-    font-size: 1rem;
-}
-
-.beneficio-item p {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-}
-
-.servicio-cta {
-    text-align: center;
-    padding-top: 26px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.servicio-cta p {
-    margin: 0 0 14px;
-    color: var(--text-white);
-    font-weight: 600;
-    font-size: 1.05rem;
-}
-
-.servicio-cta button {
-    background: var(--accent);
-    color: white;
-    border: none;
-    padding: 13px 34px;
-    border-radius: 30px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.servicio-cta button:hover {
-    background: #06a593;
-}
-
-@media (max-width: 600px) {
-    .servicio-contenido {
-        padding: 26px 22px;
-    }
-}
+.servicio .svc-other:hover { box-shadow: var(--shadow); transform: translateY(-4px); border-color: transparent; }
+.servicio .svc-other h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+.servicio .svc-other p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.servicio .svc-arrow { margin-left: auto; flex: 0 0 auto; font-size: 1.3rem; color: var(--green); transition: transform .25s; }
+.servicio .svc-other:hover .svc-arrow { transform: translateX(4px); }
 
 /* ---------- Celular ---------- */
-@media (max-width: 768px) {
-    .servicio-page {
-        padding: 100px 18px 50px; /* 70px del menú fijo en celular + 30px de aire */
-    }
-
-    .servicio-hero h1 {
-        font-size: 1.8rem;
-    }
-
-    .servicio-subtitulo {
-        font-size: 1rem;
-    }
-
-    /* iPhone/Android: "background-attachment: fixed" deforma la foto; se usa una capa fija equivalente */
-    body {
-        background-image: none !important;
-        background-color: #0b2a44;
-    }
-
-    body::before {
-        content: "";
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        z-index: -1;
-        background: url('cpfondo.jpg') center / cover no-repeat;
-    }
+@media (max-width: 992px) { .servicio .svc-intro { grid-template-columns: 1fr; gap: 32px; } }
+@media (max-width: 680px) {
+    .servicio .svc-hero { min-height: 0; padding: 40px 0 56px; }
+    .servicio .svc-hero h1 { font-size: 2.4rem; }
+    .servicio .svc-sub { font-size: .95rem; }
+    .servicio .svc-actions .btn { width: 100%; }
+    .servicio .svc-values-grid { grid-template-columns: 1fr; gap: 20px; }
+    .servicio .svc-cta { padding: 32px 24px; border-radius: 22px; }
+    .servicio .svc-contact { padding: 22px; }
 }
