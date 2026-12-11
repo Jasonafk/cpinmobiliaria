@@ -1,38 +1,19 @@
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuestra Historia - CP Inmobiliaria</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/nosotros.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
-</head>
-
-<header>
-    {% include '_navbar.html' %}
-</header>
-
-<section class="nosotros-page">
-    <div class="nosotros-hero">
-        <h1>Nuestra Historia</h1>
-        <p class="nosotros-subtitulo">El camino que nos trajo hasta aquí</p>
-    </div>
-
-    <div class="nosotros-contenido">
-        <p>
-            Todo comenzó hace 10 años, cuando una familia salvadoreña decidió arriesgarse a cambiar su historia.
-            Con mucho esfuerzo y determinación, tomaron la decisión de emprender para construir algo propio.
-        </p>
-        <p>
-            El camino no fue lineal. Hubo etapas de mucha incertidumbre, como la pandemia, cuando nadie sabía con certeza qué rumbo tomaría el futuro, pero en cada una de ellas, esta familia encontró la forma de seguir adelante, aprender y fortalecerse.
-            Con el paso de los años, ese mismo espíritu se fue consolidando en una empresa cada vez más sólida, capaz de proyectar más allá de sus primeros pasos. Hoy, esa visión da uno de sus frutos más importantes: el desarrollo de proyectos inmobiliarios propios, con varios ya trazados y en camino.
-
-        </p>
-        <p>
-            Diez años después, CP MAS sigue siendo esa misma familia que decidió apostar por algo más grande, solo que ahora ese sueño toma forma de hogar para otras familias salvadoreñas.
-        </p>
+{% extends "nosotros/_base.html" %}
+{% set s = {'clave':'historia','corto':'Historia','titulo':'Nuestra historia','subtitulo':'El camino que nos trajo hasta aquí.','icono':'time-outline','foto':'css/background1.jpg'} %}
+{% block cuerpo %}
+<section class="section">
+    <div class="container nos-historia">
+        <aside class="nos-stat" aria-label="Diez años de historia">
+            <strong>10</strong>
+            <span>años de historia</span>
+            <small>Una familia salvadoreña que decidió apostar por algo más grande.</small>
+        </aside>
+        <div class="nos-texto">
+            <p class="lead">Todo comenzó hace 10 años, cuando una familia salvadoreña decidió arriesgarse a cambiar su historia. Con mucho esfuerzo y determinación, tomaron la decisión de emprender para construir algo propio.</p>
+            <p>El camino no fue lineal. Hubo etapas de mucha incertidumbre, como la pandemia, cuando nadie sabía con certeza qué rumbo tomaría el futuro, pero en cada una de ellas, esta familia encontró la forma de seguir adelante, aprender y fortalecerse.</p>
+            <p>Con el paso de los años, ese mismo espíritu se fue consolidando en una empresa cada vez más sólida, capaz de proyectar más allá de sus primeros pasos. Hoy, esa visión da uno de sus frutos más importantes: el desarrollo de proyectos inmobiliarios propios, con varios ya trazados y en camino.</p>
+            <p>Diez años después, CP MÁS sigue siendo esa misma familia que decidió apostar por algo más grande, solo que ahora ese sueño toma forma de hogar para otras familias salvadoreñas.</p>
+        </div>
     </div>
 </section>
-
-<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
-<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+{% endblock %}

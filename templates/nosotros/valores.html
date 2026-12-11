@@ -1,49 +1,18 @@
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuestros Valores - CP Inmobiliaria</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/nosotros.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
-</head>
-
-<header>
-    {% include '_navbar.html' %}
-</header>
-
-<section class="nosotros-page">
-    <div class="nosotros-hero">
-        <h1>Nuestros Valores</h1>
-        <p class="nosotros-subtitulo">Los principios que guían cada decisión</p>
-    </div>
-
-    <div class="valores-grid">
-        <div class="valor-card">
-            <ion-icon name="shield-checkmark-outline"></ion-icon>
-            <h3>Calidad</h3>
-            <p>Cuidamos cada detalle de lo que ofrecemos.</p>
+{% extends "nosotros/_base.html" %}
+{% set s = {'clave':'valores','corto':'Valores','titulo':'Nuestros valores','subtitulo':'Los principios que guían cada decisión.','icono':'heart-outline','foto':'css/fondo-inicio.webp'} %}
+{% block cuerpo %}
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">Lo que nos define</span>
+            <h2>Cuatro principios en cada decisión</h2>
         </div>
-
-        <div class="valor-card">
-            <ion-icon name="heart-outline"></ion-icon>
-            <h3>Ética</h3>
-            <p>Actuamos con honestidad en cada negociación y en cada entrega.</p>
-        </div>
-
-        <div class="valor-card">
-            <ion-icon name="people-outline"></ion-icon>
-            <h3>Confianza</h3>
-            <p>Cumplimos lo que prometemos, siempre.</p>
-        </div>
-
-        <div class="valor-card">
-            <ion-icon name="ribbon-outline"></ion-icon>
-            <h3>Empatía</h3>
-            <p>Entendemos las necesidades reales de cada cliente antes de ofrecer una solución.</p>
+        <div class="svc-grid n4">
+            <article class="svc-card"><div class="svc-icon"><ion-icon name="shield-checkmark-outline"></ion-icon></div><h3>Calidad</h3><p>Cuidamos cada detalle de lo que ofrecemos.</p></article>
+            <article class="svc-card"><div class="svc-icon"><ion-icon name="heart-outline"></ion-icon></div><h3>Ética</h3><p>Actuamos con honestidad en cada negociación y en cada entrega.</p></article>
+            <article class="svc-card"><div class="svc-icon"><ion-icon name="people-outline"></ion-icon></div><h3>Confianza</h3><p>Cumplimos lo que prometemos, siempre.</p></article>
+            <article class="svc-card"><div class="svc-icon"><ion-icon name="ribbon-outline"></ion-icon></div><h3>Empatía</h3><p>Entendemos las necesidades reales de cada cliente antes de ofrecer una solución.</p></article>
         </div>
     </div>
 </section>
-
-<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
-<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+{% endblock %}

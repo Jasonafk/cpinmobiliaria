@@ -1,32 +1,13 @@
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuestra Visión - CP Inmobiliaria</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/nosotros.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
-</head>
-
-<header>
-    {% include '_navbar.html' %}
-</header>
-
-<section class="nosotros-page">
-    <div class="nosotros-hero">
-        <h1>Nuestra Visión</h1>
-        <p class="nosotros-subtitulo">Hacia dónde vamos</p>
-    </div>
-
-    <div class="nosotros-contenido">
-        <p>
-            Ser una empresa salvadoreña de referencia, reconocida por la calidad, la confianza y la excelencia con la que respalda cada uno de sus servicios, con presencia en todo el país. 
-        </p>
-        <p>
-            
-        </p>
+{% extends "nosotros/_base.html" %}
+{% set s = {'clave':'vision','corto':'Visión','titulo':'Nuestra visión','subtitulo':'Hacia dónde vamos.','icono':'telescope-outline','foto':'css/background_nueva2.jpeg'} %}
+{% block cuerpo %}
+<section class="section">
+    <div class="container">
+        <figure class="nos-statement">
+            <ion-icon name="telescope-outline"></ion-icon>
+            <span class="eyebrow">Visión</span>
+            <blockquote>Ser una empresa salvadoreña de referencia, reconocida por la calidad, la confianza y la excelencia con la que respalda cada uno de sus servicios, con presencia en todo el país.</blockquote>
+        </figure>
     </div>
 </section>
-
-<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
-<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+{% endblock %}
