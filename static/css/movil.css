@@ -90,3 +90,52 @@ header .opciones li.solo-movil {
         margin-right: 0;
     }
 }
+
+
+/* ============================================================
+   BARRA DE NAVEGACIÓN VERDE
+   Este bloque va al final a propósito: movil.css se carga de último
+   en todas las páginas con menú, así que pisa los colores de
+   style.css y proyectos.css. Para cambiar el verde, cambia
+   #14532d en las líneas marcadas con (VERDE).
+   ============================================================ */
+header {
+    background-color: #14532d; /* (VERDE) */
+}
+
+header .logo ion-icon,
+header .redes ion-icon,
+header #btn-menu {
+    color: #ffffff;
+}
+
+header .redes ion-icon:hover {
+    color: #bbf7d0;
+}
+
+/* Enlaces principales del menú (no los de los submenús blancos) */
+header .opciones > ul > li > a {
+    color: #ffffff;
+}
+
+header .opciones > ul > li > a:hover {
+    color: #bbf7d0;
+}
+
+/* Botón CONTACTO: blanco con letras verdes para que resalte */
+header #btn-contacto {
+    background-color: #ffffff;
+    color: #14532d; /* (VERDE) */
+}
+
+header #btn-contacto:hover {
+    background-color: #dcfce7;
+    color: #14532d; /* (VERDE) */
+}
+
+/* Menú desplegable del celular */
+@media (max-width: 768px) {
+    header .opciones {
+        background: #14532d; /* (VERDE) */
+    }
+}
