@@ -5,8 +5,9 @@
 .ubicaciones .svc-hero.compact h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); margin: 10px 0 12px; }
 .ubicaciones .svc-hero.compact .crumbs { margin-bottom: 22px; }
 
-.ubicaciones .ub-section { padding: 48px 0 88px; background: var(--paper); }
+.ubicaciones .ub-section { padding: 36px 0 64px; background: var(--paper); }
 .ubicaciones .ub-wrap { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
+.ubicaciones .ub-lista { position: sticky; top: 100px; }
 
 /* Lista lateral */
 .ubicaciones .ub-lista { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 14px; }
@@ -29,7 +30,7 @@
 /* Mapa */
 .ubicaciones .ub-mapa-wrap { min-width: 0; }
 .ubicaciones .ub-mapa {
-    height: 600px; width: 100%; border-radius: 24px; overflow: hidden; border: 1px solid var(--line);
+    height: clamp(640px, 82vh, 900px); width: 100%; border-radius: 24px; overflow: hidden; border: 1px solid var(--line);
     box-shadow: var(--shadow); background: #dfe8e6; z-index: 0; position: relative;
 }
 .ubicaciones .ub-sin-mapa { padding: 40px 20px; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 20px; color: var(--muted); }
@@ -65,9 +66,10 @@ html[data-theme="dark"] .ubicaciones .ub-mapa { background: #0d1923; }
 
 @media (max-width: 1000px) {
     .ubicaciones .ub-wrap { grid-template-columns: 1fr; }
+    .ubicaciones .ub-lista { position: static; }
     .ubicaciones .ub-lista ul { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 }
 @media (max-width: 680px) {
-    .ubicaciones .ub-mapa { height: 460px; border-radius: 18px; }
+    .ubicaciones .ub-mapa { height: clamp(460px, 72vh, 620px); border-radius: 18px; }
     .ubicaciones .ub-section { padding: 28px 0 64px; }
 }

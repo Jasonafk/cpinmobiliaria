@@ -17,16 +17,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // Vista general de El Salvador
     var CENTRO = [13.7942, -88.8965];
     var ZOOM_PAIS = 9;
+    var PAIS = L.latLngBounds([13.1, -90.2], [14.5, -87.6]);         // El Salvador completo
     var LIMITES = L.latLngBounds([12.7, -90.4], [14.8, -87.3]);   // no deja salirse mucho del país
 
     var mapa = L.map(contenedor, {
         center: CENTRO,
         zoom: ZOOM_PAIS,
-        minZoom: 8,
+        minZoom: 7,
         maxBounds: LIMITES,
         maxBoundsViscosity: 0.85,
         scrollWheelZoom: false          // se activa al hacer clic, para no atrapar el scroll de la página
     });
+
+    mapa.fitBounds(PAIS, { padding: [8, 8] });   // al abrir, se ve todo el país
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
@@ -79,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (reset) {
         reset.addEventListener("click", function () {
             mapa.closePopup();
-            mapa.flyTo(CENTRO, ZOOM_PAIS, { duration: 1 });
+            mapa.flyToBounds(PAIS, { padding: [8, 8], duration: 1 });
             document.querySelectorAll(".ub-item").forEach(function (b) { b.classList.remove("active"); });
         });
     }
