@@ -1,140 +1,99 @@
-/* Variables para mantener consistencia */
-:root {
-    --primary: #1a365d; /* Azul profesional */
-    --accent: #2b6cb0;
-    --light: #f7fafc;
-    --text: #2d3748;
-    --white: #ffffff;
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
+/* ============================================================
+   BLOG — identidad CP MÁS (encabezado de servicios.css + tarjetas propias)
+   ============================================================ */
+.blog .svc-hero.compact { min-height: 320px; padding: 48px 0 56px; }
+.blog .svc-hero.compact h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); margin: 10px 0 12px; }
+.blog .svc-hero.compact .crumbs { margin-bottom: 22px; }
+.blog .bl-art-hero h1 { font-size: clamp(1.9rem, 4vw, 3.1rem); max-width: 900px; }
+.blog .bl-section { background: var(--paper); padding: 56px 0 80px; }
+.blog .bl-cta { padding: 64px 0; }
 
-body {
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: var(--text);
-    background-color: var(--light);
-    line-height: 1.6;
-}
+/* ---------- Metadatos ---------- */
+.blog .bl-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .72rem; font-weight: 600; color: var(--muted); }
+.blog .bl-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.blog .bl-meta ion-icon { font-size: 1rem; color: var(--green-text); }
+.blog .bl-meta-hero { color: #dbe8f0; margin-top: 4px; font-size: .8rem; }
+.blog .bl-meta-hero ion-icon { color: var(--mint); }
+.blog .bl-ph { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(135deg, var(--navy), var(--green)); color: rgba(255, 255, 255, .85); font-size: 3rem; }
 
-.blog-container {
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 20px;
-}
+/* ---------- Destacado ---------- */
+.blog .bl-feat { display: grid; grid-template-columns: 1.1fr 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); }
+.blog .bl-feat-img { display: block; min-height: 380px; overflow: hidden; background: var(--green-soft); }
+.blog .bl-feat-img img, .blog .bl-feat-img .bl-ph { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+.blog .bl-feat:hover .bl-feat-img img { transform: scale(1.04); }
+.blog .bl-feat-body { padding: 44px; display: grid; align-content: center; gap: 16px; }
+.blog .bl-chip { justify-self: start; background: var(--green-soft); color: var(--green-text); font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 7px 13px; border-radius: 999px; }
+.blog .bl-feat h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2.2rem); line-height: 1.15; letter-spacing: -.035em; color: var(--heading); }
+.blog .bl-feat h2 a:hover { color: var(--green-text); }
+.blog .bl-feat p { margin: 0; color: var(--muted); line-height: 1.85; font-size: .92rem; }
+.blog .bl-feat-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
 
-/* Estilo para los artículos */
-.articulos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-    gap: 25px;
-    margin-top: 30px;
-}
+/* ---------- Barra de búsqueda ---------- */
+.blog .bl-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 56px 0 26px; }
+.blog .bl-head { margin: 0; }
+.blog .bl-search { position: relative; width: min(340px, 100%); }
+.blog .bl-search ion-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--green-text); font-size: 1.15rem; pointer-events: none; }
+.blog .bl-search input { width: 100%; box-sizing: border-box; font: inherit; font-size: .88rem; color: var(--ink); background: var(--surface); border: 1.5px solid var(--ctrl-line); border-radius: 999px; padding: 14px 18px 14px 46px; outline: none; transition: border-color .2s, box-shadow .2s; }
+.blog .bl-search input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(4, 91, 82, .16); }
 
-.post {
-    background: var(--white);
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-    transition: transform 0.2s ease;
-    border-top: 4px solid var(--primary);
-}
+/* ---------- Tarjetas ---------- */
+.blog .bl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.blog .bl-card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; transition: transform .3s, box-shadow .3s, border-color .3s; }
+.blog .bl-card[hidden] { display: none; }
+.blog .bl-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--green); }
+.blog .bl-card-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--green-soft); }
+.blog .bl-card-img img, .blog .bl-card-img .bl-ph { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.blog .bl-card:hover .bl-card-img img { transform: scale(1.06); }
+.blog .bl-card-body { padding: 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.blog .bl-card h3 { margin: 0; font-size: 1.1rem; line-height: 1.3; letter-spacing: -.02em; color: var(--heading); }
+.blog .bl-card h3 a:hover { color: var(--green-text); }
+.blog .bl-card p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.8; }
+.blog .bl-card-foot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.blog .bl-more { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; color: var(--green-text); }
+.blog .bl-more ion-icon { transition: transform .25s; }
+.blog .bl-more:hover ion-icon { transform: translateX(4px); }
+.blog .bl-vacio { text-align: center; padding: 40px 10px; color: var(--muted); font-weight: 600; }
+.blog .bl-vacio[hidden] { display: none; }
 
-.post:hover {
-    transform: translateY(-5px);
-}
+/* ---------- Controles de administrador ---------- */
+.blog .bl-acc { display: inline-flex; gap: 8px; }
+.blog .bl-form { margin: 0; }
+.blog .bl-ico { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--ctrl-line); background: transparent; color: var(--text2); display: inline-grid; place-items: center; font-size: 1.05rem; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.blog .bl-ico:hover { background: var(--green-soft); color: var(--green-text); border-color: var(--green); }
+.blog .bl-ico.danger:hover { background: rgba(192, 57, 43, .12); color: #c0392b; border-color: #c0392b; }
+.blog .bl-adm { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--ctrl-line); background: transparent; color: var(--ink); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.blog .bl-adm:hover { border-color: var(--green); color: var(--green-text); }
+.blog .bl-adm.danger:hover { border-color: #c0392b; color: #c0392b; background: rgba(192, 57, 43, .08); }
 
-.post h3 {
-    margin-top: 0;
-    color: var(--primary);
-    font-size: 1.4rem;
-}
+/* ---------- Vacío ---------- */
+.blog .bl-empty { text-align: center; max-width: 520px; margin: 30px auto; padding: 56px 30px; background: var(--surface); border: 1px dashed var(--ctrl-line); border-radius: 28px; display: grid; gap: 14px; justify-items: center; }
+.blog .bl-empty-ico { width: 72px; height: 72px; border-radius: 22px; background: var(--green-soft); color: var(--green-text); display: grid; place-items: center; font-size: 2rem; }
+.blog .bl-empty h2 { margin: 0; font-size: 1.4rem; color: var(--heading); letter-spacing: -.03em; }
+.blog .bl-empty p { margin: 0 0 6px; color: var(--muted); font-size: .9rem; }
 
-/* Estilo para el botón Admin */
-#btn-admin {
-    background: var(--primary);
-    color: white;
-    padding: 12px 24px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: background 0.3s;
-}
+/* ---------- Artículo ---------- */
+.blog .bl-art-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+.blog .bl-art { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 48px 52px; }
+.blog .bl-art p { margin: 0 0 1.4em; font-size: 1.02rem; line-height: 2; color: var(--ink); overflow-wrap: anywhere; }
+.blog .bl-art p:first-child::first-letter { font-size: 3.2rem; font-weight: 800; float: left; line-height: .9; margin: 6px 12px 0 0; color: var(--green-text); }
+.blog .bl-art-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
+.blog .bl-share { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; font-size: .76rem; font-weight: 700; color: var(--muted); }
+.blog .bl-share a { width: 42px; height: 42px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 1.3rem; transition: background .2s, transform .2s; }
+.blog .bl-share a:hover { background: var(--navy); transform: translateY(-2px); }
+.blog .bl-art-adm { display: flex; gap: 10px; flex-basis: 100%; }
+.blog .bl-side { position: sticky; top: 110px; }
 
-#btn-admin:hover {
-    background: var(--accent);
+@media (max-width: 1000px) {
+    .blog .bl-grid { grid-template-columns: repeat(2, 1fr); }
+    .blog .bl-feat { grid-template-columns: 1fr; }
+    .blog .bl-feat-img { min-height: 260px; aspect-ratio: 16 / 9; }
+    .blog .bl-art-wrap { grid-template-columns: 1fr; }
+    .blog .bl-side { position: static; }
 }
-
-/* Formulario Admin profesional */
-#form-admin {
-    background: var(--white);
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-    border: 1px solid #e2e8f0;
-}
-
-#form-admin input, #form-admin textarea {
-    width: 100%;
-    padding: 12px;
-    margin: 10px 0 20px;
-    border: 1px solid #cbd5e0;
-    border-radius: 6px;
-    box-sizing: border-box;
-}
-
-#form-admin button {
-    background: #48bb78; /* Color éxito para publicar */
-    color: white;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    width: 100%;
-}
-/* --- Estilos agregados para las acciones de administrador (editar/eliminar) --- */
-
-a#btn-admin {
-    display: inline-block;
-    text-decoration: none;
-    text-align: center;
-}
-
-.post-admin-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-}
-
-.form-inline {
-    display: inline;
-    margin: 0;
-}
-
-.btn-post-editar {
-    background: var(--accent);
-    color: white;
-    padding: 8px 14px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.btn-post-editar:hover {
-    background: var(--primary);
-}
-
-.btn-post-eliminar {
-    background: #e53e3e;
-    color: white;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.btn-post-eliminar:hover {
-    background: #c53030;
+@media (max-width: 640px) {
+    .blog .bl-grid { grid-template-columns: 1fr; }
+    .blog .bl-feat-body { padding: 26px 22px; }
+    .blog .bl-art { padding: 28px 22px; border-radius: 22px; }
+    .blog .bl-bar { margin-top: 40px; }
+    .blog .bl-share { margin-left: 0; }
 }

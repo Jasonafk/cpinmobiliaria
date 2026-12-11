@@ -1,0 +1,117 @@
+{% from "_blog_macros.html" import fecha, lectura, portada %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set compartir = 'https://wa.me/?text=' ~ (post.titulo ~ ' ' ~ url_for('blog_post', post_id=post.id, _external=True))|urlencode %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ post.titulo }} | Blog CP MÁS Inmobiliaria</title>
+    <meta name="description" content="{{ post.contenido[:155]|replace('\n', ' ') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/blog.css') }}?v={{ asset_v }}">
+</head>
+<body class="marca servicio blog">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+<main id="contenido">
+
+    <section class="svc-hero compact bl-art-hero">
+        {% if post.imagen %}
+        <img class="svc-hero-img" src="{{ url_for('static', filename='uploads/' ~ post.imagen) }}" alt="" fetchpriority="high">
+        {% else %}
+        <img class="svc-hero-img" src="{{ url_for('static', filename='css/background_nueva2.jpeg') }}" alt="" width="1600" height="1066" fetchpriority="high">
+        {% endif %}
+        <div class="container svc-hero-inner">
+            <nav class="crumbs" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
+                <a href="{{ url_for('blog') }}">Blog</a><span aria-hidden="true">/</span>
+                <span aria-current="page">Artículo</span>
+            </nav>
+            <span class="eyebrow">Blog</span>
+            <h1>{{ post.titulo }}</h1>
+            <div class="bl-meta bl-meta-hero">
+                <span><ion-icon name="calendar-outline"></ion-icon> {{ fecha(post.fecha_publicacion) }}</span>
+                <span><ion-icon name="time-outline"></ion-icon> {{ lectura(post.contenido) }}</span>
+                {% if post.autor %}<span><ion-icon name="person-outline"></ion-icon> {{ post.autor }}</span>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="section bl-section">
+        <div class="container bl-art-wrap">
+            <article class="bl-art">
+                {% for parrafo in post.contenido.replace('\r', '').split('\n') %}
+                    {% if parrafo.strip() %}<p>{{ parrafo.strip() }}</p>{% endif %}
+                {% endfor %}
+
+                <div class="bl-art-pie">
+                    <a class="btn outline" href="{{ url_for('blog') }}"><ion-icon name="arrow-back-outline"></ion-icon> Volver al blog</a>
+                    <div class="bl-share">
+                        <span>Compartir</span>
+                        <a href="{{ compartir }}" target="_blank" rel="noopener" aria-label="Compartir por WhatsApp"><ion-icon name="logo-whatsapp"></ion-icon></a>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <div class="bl-art-adm">
+                        <a class="bl-adm" href="{{ url_for('admin_blog_editar', post_id=post.id) }}"><ion-icon name="pencil-outline"></ion-icon> Editar</a>
+                        <form method="POST" action="{{ url_for('admin_blog_eliminar', post_id=post.id) }}" class="bl-form" data-confirmar="¿Eliminar este artículo?">
+                            <button type="submit" class="bl-adm danger"><ion-icon name="trash-outline"></ion-icon> Eliminar</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </article>
+
+            <aside class="bl-side">
+                <div class="svc-contact">
+                    <h3>¿Quieres asesoría?</h3>
+                    <a href="{{ url_for('contacto') }}"><ion-icon name="mail-outline"></ion-icon><span><small>Escríbenos</small>Formulario de contacto</span></a>
+                    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon><span><small>WhatsApp</small>+503 7273 1833</span></a>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    {% if relacionados %}
+    <section class="section soft">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">Sigue leyendo</span>
+                <h2>Otros artículos</h2>
+            </div>
+            <div class="bl-grid">
+                {% for p in relacionados %}
+                <article class="bl-card">
+                    <a class="bl-card-img" href="{{ url_for('blog_post', post_id=p.id) }}" tabindex="-1" aria-hidden="true">{{ portada(p) }}</a>
+                    <div class="bl-card-body">
+                        <div class="bl-meta"><span>{{ fecha(p.fecha_publicacion) }}</span><span>{{ lectura(p.contenido) }}</span></div>
+                        <h3><a href="{{ url_for('blog_post', post_id=p.id) }}">{{ p.titulo }}</a></h3>
+                        <p>{{ p.contenido[:150] }}{% if p.contenido|length > 150 %}…{% endif %}</p>
+                        <div class="bl-card-foot"><a class="bl-more" href="{{ url_for('blog_post', post_id=p.id) }}">Leer más <ion-icon name="arrow-forward-outline"></ion-icon></a></div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</main>
+
+{% include '_footer.html' %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/blog.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

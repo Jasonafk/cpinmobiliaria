@@ -1,38 +1,146 @@
+{% from "_blog_macros.html" import fecha, lectura, portada %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog - CP Inmobiliaria Mas</title>
+    <title>Blog | CP MÁS Inmobiliaria</title>
+    <meta name="description" content="Consejos, novedades y guías para comprar, vender e invertir en bienes raíces en El Salvador.">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/blog.css') }}?v={{ asset_v }}">
 </head>
+<body class="marca servicio blog">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-<section class="blog-container">
-    <h2>Blog de CP Inmobiliaria Mas</h2>
+<header>
+    {% include '_navbar.html' %}
+</header>
 
-    {# Antes esto abría un prompt() con usuario/contraseña fijos en el JS.
-       Ahora el botón solo aparece si hay una sesión de administrador real
-       iniciada (con Flask-Login), y lleva a un formulario de verdad. #}
-    {% if current_user.is_authenticated %}
-        <a href="{{ url_for('admin_blog_nuevo') }}" id="btn-admin">+ Añadir artículo</a>
-    {% endif %}
+<main id="contenido">
 
-    <div id="lista-articulos" class="articulos-grid">
-        {% for post in posts %}
-            <article class="post">
-                <h3>{{ post.titulo }}</h3>
-                <p>{{ post.contenido[:220] }}{% if post.contenido|length > 220 %}...{% endif %}</p>
+    <section class="svc-hero compact">
+        <img class="svc-hero-img" src="{{ url_for('static', filename='css/background_nueva2.jpeg') }}" alt="" width="1600" height="1066" fetchpriority="high">
+        <div class="container svc-hero-inner">
+            <nav class="crumbs" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
+                <span aria-current="page">Blog</span>
+            </nav>
+            <span class="eyebrow">Blog</span>
+            <h1>Ideas para decidir mejor</h1>
+            <p class="svc-sub">Consejos, novedades y guías para comprar, vender e invertir en bienes raíces en El Salvador.</p>
+            {% if current_user.is_authenticated %}
+            <div class="svc-actions">
+                <a class="btn white" href="{{ url_for('admin_blog_nuevo') }}"><ion-icon name="add-outline"></ion-icon> Añadir artículo</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
 
-                {% if current_user.is_authenticated %}
-                    <div class="post-admin-actions">
-                        <a href="{{ url_for('admin_blog_editar', post_id=post.id) }}" class="btn-post-editar">Editar</a>
-                        <form method="POST" action="{{ url_for('admin_blog_eliminar', post_id=post.id) }}"
-                              onsubmit="return confirm('¿Eliminar este artículo?');" class="form-inline">
-                            <button type="submit" class="btn-post-eliminar">Eliminar</button>
+    <section class="section bl-section">
+        <div class="container">
+
+            {% if posts %}
+            {% set destacado = posts[0] %}
+            {% set resto = posts[1:] %}
+
+            <!-- ===== Artículo destacado ===== -->
+            <article class="bl-feat" data-bl-feat>
+                <a class="bl-feat-img" href="{{ url_for('blog_post', post_id=destacado.id) }}" tabindex="-1" aria-hidden="true">{{ portada(destacado) }}</a>
+                <div class="bl-feat-body">
+                    <span class="bl-chip">Lo más reciente</span>
+                    <h2><a href="{{ url_for('blog_post', post_id=destacado.id) }}">{{ destacado.titulo }}</a></h2>
+                    <p>{{ destacado.contenido[:260] }}{% if destacado.contenido|length > 260 %}…{% endif %}</p>
+                    <div class="bl-meta"><span><ion-icon name="calendar-outline"></ion-icon> {{ fecha(destacado.fecha_publicacion) }}</span><span><ion-icon name="time-outline"></ion-icon> {{ lectura(destacado.contenido) }}</span></div>
+                    <div class="bl-feat-acc">
+                        <a class="btn primary" href="{{ url_for('blog_post', post_id=destacado.id) }}">Leer artículo <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                        {% if current_user.is_authenticated %}
+                        <a class="bl-adm" href="{{ url_for('admin_blog_editar', post_id=destacado.id) }}"><ion-icon name="pencil-outline"></ion-icon> Editar</a>
+                        <form method="POST" action="{{ url_for('admin_blog_eliminar', post_id=destacado.id) }}" class="bl-form" data-confirmar="¿Eliminar este artículo?">
+                            <button type="submit" class="bl-adm danger"><ion-icon name="trash-outline"></ion-icon> Eliminar</button>
                         </form>
+                        {% endif %}
                     </div>
-                {% endif %}
+                </div>
             </article>
-        {% else %}
-            <p>Todavía no hay artículos publicados.</p>
-        {% endfor %}
-    </div>
-</section>
+
+            {% if resto %}
+            <div class="bl-bar">
+                <div class="section-head bl-head">
+                    <span class="eyebrow">Más artículos</span>
+                    <h2>Sigue leyendo</h2>
+                </div>
+                <label class="bl-search">
+                    <ion-icon name="search-outline"></ion-icon>
+                    <span class="sr-only">Buscar artículos</span>
+                    <input type="search" id="bl-q" placeholder="Buscar artículos…" autocomplete="off">
+                </label>
+            </div>
+
+            <div class="bl-grid" id="bl-grid">
+                {% for p in resto %}
+                <article class="bl-card" data-texto="{{ (p.titulo ~ ' ' ~ p.contenido)|lower|e }}">
+                    <a class="bl-card-img" href="{{ url_for('blog_post', post_id=p.id) }}" tabindex="-1" aria-hidden="true">{{ portada(p) }}</a>
+                    <div class="bl-card-body">
+                        <div class="bl-meta"><span>{{ fecha(p.fecha_publicacion) }}</span><span>{{ lectura(p.contenido) }}</span></div>
+                        <h3><a href="{{ url_for('blog_post', post_id=p.id) }}">{{ p.titulo }}</a></h3>
+                        <p>{{ p.contenido[:150] }}{% if p.contenido|length > 150 %}…{% endif %}</p>
+                        <div class="bl-card-foot">
+                            <a class="bl-more" href="{{ url_for('blog_post', post_id=p.id) }}">Leer más <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                            {% if current_user.is_authenticated %}
+                            <span class="bl-acc">
+                                <a class="bl-ico" href="{{ url_for('admin_blog_editar', post_id=p.id) }}" title="Editar" aria-label="Editar {{ p.titulo }}"><ion-icon name="pencil-outline"></ion-icon></a>
+                                <form method="POST" action="{{ url_for('admin_blog_eliminar', post_id=p.id) }}" class="bl-form" data-confirmar="¿Eliminar este artículo?">
+                                    <button type="submit" class="bl-ico danger" title="Eliminar" aria-label="Eliminar {{ p.titulo }}"><ion-icon name="trash-outline"></ion-icon></button>
+                                </form>
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            <p class="bl-vacio" id="bl-vacio" hidden>No encontramos artículos con esa búsqueda.</p>
+            {% endif %}
+
+            {% else %}
+            <div class="bl-empty">
+                <div class="bl-empty-ico"><ion-icon name="newspaper-outline"></ion-icon></div>
+                <h2>Pronto publicaremos nuevos artículos</h2>
+                <p>Mientras tanto, cuéntanos qué necesitas y con gusto te asesoramos.</p>
+                <a class="btn primary" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="section soft bl-cta">
+        <div class="container">
+            <div class="svc-cta">
+                <div>
+                    <h2>¿Tienes una pregunta sobre tu propiedad?</h2>
+                    <p>Escríbenos y un asesor de CP MÁS te responderá lo antes posible.</p>
+                </div>
+                <div class="svc-actions">
+                    <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                    <a class="btn ghost" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+{% include '_footer.html' %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/blog.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

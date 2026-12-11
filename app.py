@@ -48,7 +48,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "19"
+ASSET_VERSION = "20"
 
 
 @app.context_processor
@@ -137,6 +137,20 @@ def proyecto_detalle(proyecto_id):
 def blog():
     posts = BlogPost.query.order_by(BlogPost.fecha_publicacion.desc()).all()
     return render_template("blog.html", posts=posts)
+
+
+@app.route("/blog/<int:post_id>")
+def blog_post(post_id):
+    post = db.session.get(BlogPost, post_id)
+    if post is None:
+        abort(404)
+    relacionados = (
+        BlogPost.query.filter(BlogPost.id != post.id)
+        .order_by(BlogPost.fecha_publicacion.desc())
+        .limit(3)
+        .all()
+    )
+    return render_template("blog_post.html", post=post, relacionados=relacionados)
 
 
 @app.route("/contacto")

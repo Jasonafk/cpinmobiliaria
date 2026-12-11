@@ -1,0 +1,18 @@
+{# Utilidades del Blog: fecha en español, tiempo de lectura y miniatura. #}
+{% macro fecha(d) -%}
+{%- set meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'] -%}
+{{ d.day }} de {{ meses[d.month - 1] }} de {{ d.year }}
+{%- endmacro %}
+
+{% macro lectura(texto) -%}
+{%- set n = (texto.split() | length) -%}
+{{ [1, ((n / 200) | round(0, 'ceil') | int)] | max }} min de lectura
+{%- endmacro %}
+
+{% macro portada(post, clase='') -%}
+{% if post.imagen %}
+<img class="{{ clase }}" src="{{ url_for('static', filename='uploads/' ~ post.imagen) }}" alt="" loading="lazy">
+{% else %}
+<span class="bl-ph {{ clase }}" aria-hidden="true"><ion-icon name="newspaper-outline"></ion-icon></span>
+{% endif %}
+{%- endmacro %}
