@@ -6,31 +6,33 @@
 .ubicaciones .svc-hero.compact .crumbs { margin-bottom: 22px; }
 
 .ubicaciones .ub-section { padding: 36px 0 64px; background: var(--paper); }
-.ubicaciones .ub-wrap { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
-.ubicaciones .ub-lista { position: sticky; top: 100px; }
+.ubicaciones .container.ub-wrap { width: min(1560px, calc(100% - 44px)); display: grid; gap: 16px; }
 
-/* Lista lateral */
-.ubicaciones .ub-lista { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 14px; }
-.ubicaciones .ub-lista h2 { margin: 0; font-size: 1rem; color: var(--heading); }
-.ubicaciones .ub-lista ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+/* Franja de lugares (arriba del mapa) */
+.ubicaciones .ub-lista {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.ubicaciones .ub-lista h2 { margin: 0; font-size: .95rem; color: var(--heading); }
+.ubicaciones .ub-lista ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 auto; }
 .ubicaciones .ub-item {
-    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px 7px 8px;
     font: inherit; color: var(--ink); transition: border-color .2s, background .2s, transform .2s;
 }
 .ubicaciones .ub-item:hover, .ubicaciones .ub-item.active { border-color: var(--green); background: var(--green-soft); transform: translateY(-1px); }
-.ubicaciones .ub-item strong { display: block; font-size: .86rem; color: var(--heading); }
-.ubicaciones .ub-item small { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+.ubicaciones .ub-item strong { display: block; font-size: .82rem; color: var(--heading); line-height: 1.2; }
+.ubicaciones .ub-item small { display: block; font-size: .68rem; color: var(--muted); margin-top: 1px; }
 .ubicaciones .ub-pin {
-    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; background: var(--green-soft); color: var(--green-text);
-    display: grid; place-items: center; font-size: 1.2rem;
+    flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: var(--green-soft); color: var(--green-text);
+    display: grid; place-items: center; font-size: 1.05rem;
 }
-.ubicaciones .ub-reset { width: 100%; padding: 12px 16px; font-size: .78rem; }
+.ubicaciones .ub-reset { padding: 10px 18px; font-size: .76rem; white-space: nowrap; }
 
 /* Mapa */
 .ubicaciones .ub-mapa-wrap { min-width: 0; }
 .ubicaciones .ub-mapa {
-    height: clamp(640px, 82vh, 900px); width: 100%; border-radius: 24px; overflow: hidden; border: 1px solid var(--line);
+    height: clamp(560px, 78vh, 880px); width: 100%; border-radius: 24px; overflow: hidden; border: 1px solid var(--line);
     box-shadow: var(--shadow); background: #dfe8e6; z-index: 0; position: relative;
 }
 .ubicaciones .ub-sin-mapa { padding: 40px 20px; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 20px; color: var(--muted); }
@@ -64,11 +66,6 @@
 html[data-theme="dark"] .ubicaciones .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.8); }
 html[data-theme="dark"] .ubicaciones .ub-mapa { background: #0d1923; }
 
-@media (max-width: 1000px) {
-    .ubicaciones .ub-wrap { grid-template-columns: 1fr; }
-    .ubicaciones .ub-lista { position: static; }
-    .ubicaciones .ub-lista ul { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-}
 @media (max-width: 680px) {
     .ubicaciones .ub-mapa { height: clamp(460px, 72vh, 620px); border-radius: 18px; }
     .ubicaciones .ub-section { padding: 28px 0 64px; }
