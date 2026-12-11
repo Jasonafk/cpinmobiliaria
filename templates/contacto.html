@@ -85,7 +85,7 @@
                     <h2>Envíanos un mensaje</h2>
                     <p class="ct-intro">Los campos con <span class="req" aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
 
-                    <form id="formulario-contacto" action="https://formspree.io/f/xyeyweaz" method="POST" novalidate>
+                    <form id="formulario-contacto" action="https://formspree.io/f/xyeyweaz" method="POST" data-local="{{ url_for('guardar_mensaje') }}" novalidate>
                         <input type="hidden" name="_subject" value="Nuevo mensaje desde la web de CP MÁS">
                         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="ct-gotcha" aria-hidden="true">
 

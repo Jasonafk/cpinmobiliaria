@@ -1,0 +1,65 @@
+{% extends "admin/admin_base.html" %}
+{% set seccion = 'mensajes' %}
+{% block title %}Mensajes{% endblock %}
+{% block content %}
+{% set meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'] %}
+
+<nav class="ad-crumbs" aria-label="Ruta"><a href="{{ url_for('admin_dashboard') }}">Panel</a><span>/</span><span aria-current="page">Mensajes</span></nav>
+
+<div class="ad-page-h">
+    <h1>Mensajes de contacto</h1>
+    <p>Aquí quedan guardados los mensajes que llegan desde el formulario de Contacto del sitio.</p>
+</div>
+
+<div class="ad-filtros">
+    <a href="{{ url_for('admin_mensajes') }}" class="{{ 'on' if filtro != 'sin_leer' }}">Todos <b>{{ total }}</b></a>
+    <a href="{{ url_for('admin_mensajes', f='sin_leer') }}" class="{{ 'on' if filtro == 'sin_leer' }}">Sin leer <b data-contador-sin-leer>{{ mensajes_sin_leer }}</b></a>
+</div>
+
+{% if mensajes %}
+<div class="ad-msgs">
+    {% for m in mensajes %}
+    {% set tel = (m.telefono or '') | replace(' ', '') | replace('+', '') | replace('-', '') %}
+    {% set wa = ('503' ~ tel) if tel|length == 8 else tel %}
+    <details class="ad-msg {{ '' if m.leido else 'nuevo' }}" data-id="{{ m.id }}" data-leido="{{ 1 if m.leido else 0 }}" data-leido-url="{{ url_for('admin_mensaje_leido', mensaje_id=m.id) }}">
+        <summary>
+            <span class="ad-av" aria-hidden="true">{{ m.nombre[:1]|upper }}</span>
+            <span class="ad-msg-t">
+                <strong>{{ m.nombre }} <i class="ad-punto" title="Sin leer"></i></strong>
+                <small>{{ m.mensaje[:110] }}{% if m.mensaje|length > 110 %}…{% endif %}</small>
+            </span>
+            {% if m.interes %}<span class="ad-chip">{{ m.interes }}</span>{% endif %}
+            <time class="ad-fecha" datetime="{{ m.fecha.isoformat() }}">{{ m.fecha.day }} {{ meses[m.fecha.month - 1] }} {{ m.fecha.year }}</time>
+            <ion-icon name="chevron-down-outline" class="ad-chev"></ion-icon>
+        </summary>
+        <div class="ad-msg-body">
+            <dl class="ad-datos">
+                <div><dt>Correo</dt><dd><a href="mailto:{{ m.email }}">{{ m.email }}</a></dd></div>
+                {% if m.telefono %}<div><dt>Teléfono</dt><dd><a href="tel:+503{{ tel[-8:] }}">{{ m.telefono }}</a></dd></div>{% endif %}
+                {% if m.interes %}<div><dt>Interés</dt><dd>{{ m.interes }}</dd></div>{% endif %}
+                <div><dt>Recibido</dt><dd>{{ m.fecha.strftime('%d/%m/%Y %H:%M') }} UTC</dd></div>
+            </dl>
+            <p class="ad-msg-texto">{{ m.mensaje }}</p>
+            <div class="ad-msg-acc">
+                <a class="ad-btn sm primary" href="mailto:{{ m.email }}?subject={{ ('Re: tu mensaje a CP MÁS Inmobiliaria')|urlencode }}"><ion-icon name="mail-outline"></ion-icon> Responder por correo</a>
+                {% if wa %}<a class="ad-btn sm outline" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>{% endif %}
+                <form method="POST" action="{{ url_for('admin_mensaje_leido', mensaje_id=m.id) }}" class="ad-inline">
+                    <input type="hidden" name="valor" value="{{ 0 if m.leido else 1 }}">
+                    <button type="submit" class="ad-btn sm outline">{{ 'Marcar como no leído' if m.leido else 'Marcar como leído' }}</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_mensaje_eliminar', mensaje_id=m.id) }}" class="ad-inline" data-confirmar="¿Eliminar el mensaje de «{{ m.nombre }}»? Esta acción no se puede deshacer.">
+                    <button type="submit" class="ad-btn sm danger"><ion-icon name="trash-outline"></ion-icon> Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </details>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ad-vacio ad-vacio-grande">
+    <ion-icon name="mail-open-outline"></ion-icon>
+    <strong>{{ 'No hay mensajes sin leer' if filtro == 'sin_leer' else 'Aún no hay mensajes' }}</strong>
+    <span>Cuando alguien escriba desde la página de Contacto, aparecerá aquí.</span>
+</div>
+{% endif %}
+{% endblock %}

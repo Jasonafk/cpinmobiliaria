@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template, request, redirect, url_for, flash, abort
+from flask import Flask, render_template, request, redirect, url_for, flash, abort, jsonify
 from flask_login import (
     LoginManager, login_user, logout_user, login_required, current_user
 )
@@ -9,7 +9,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import RequestEntityTooLarge
 from dotenv import load_dotenv
 
-from models import db, User, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio, Ubicacion
+from models import db, User, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio, Ubicacion, Mensaje
 
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
@@ -48,12 +48,23 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "21"
+ASSET_VERSION = "22"
 
 
 @app.context_processor
 def inyectar_version_de_archivos():
     return {"asset_v": ASSET_VERSION}
+
+
+@app.context_processor
+def inyectar_mensajes_sin_leer():
+    """Número de mensajes de Contacto sin leer (solo se consulta para administradores)."""
+    if current_user.is_authenticated:
+        try:
+            return {"mensajes_sin_leer": Mensaje.query.filter_by(leido=False).count()}
+        except Exception:
+            db.session.rollback()
+    return {"mensajes_sin_leer": 0}
 
 
 @app.errorhandler(RequestEntityTooLarge)
@@ -144,6 +155,24 @@ def proyecto_detalle(proyecto_id):
 def blog():
     posts = BlogPost.query.order_by(BlogPost.fecha_publicacion.desc()).all()
     return render_template("blog.html", posts=posts)
+
+
+@app.route("/contacto/guardar", methods=["POST"])
+def guardar_mensaje():
+    """Guarda en la base de datos el mensaje del formulario de Contacto (el correo lo envía Formspree)."""
+    if request.form.get("_gotcha"):          # campo trampa para bots: se ignora en silencio
+        return jsonify(ok=True)
+    nombre = request.form.get("nombre", "").strip()[:150]
+    email = request.form.get("email", "").strip()[:150]
+    telefono = request.form.get("numero", "").strip()[:40]
+    interes = request.form.get("interes", "").strip()[:120]
+    texto = request.form.get("mensaje", "").strip()[:2000]
+    if not nombre or "@" not in email or not texto:
+        return jsonify(ok=False, error="Datos incompletos."), 400
+    db.session.add(Mensaje(nombre=nombre, email=email, telefono=telefono or None,
+                           interes=interes or None, mensaje=texto))
+    db.session.commit()
+    return jsonify(ok=True)
 
 
 @app.route("/blog/<int:post_id>")
@@ -286,6 +315,8 @@ def logout():
 def admin_dashboard():
     return render_template(
         "admin/dashboard.html",
+        n_mensajes=Mensaje.query.count(),
+        mensajes=Mensaje.query.order_by(Mensaje.fecha.desc()).limit(5).all(),
         n_proyectos=Proyecto.query.count(),
         n_catalogo=PropiedadCatalogo.query.count(),
         n_blog=BlogPost.query.count(),
@@ -716,6 +747,50 @@ def admin_ubicacion_eliminar(ubicacion_id):
     db.session.commit()
     flash("Ubicación eliminada.", "success")
     return redirect(url_for("ubicaciones"))
+
+
+# ---------------------------------------------------------------------------
+# ADMIN: Mensajes del formulario de Contacto
+# ---------------------------------------------------------------------------
+
+@app.route("/admin/mensajes")
+@login_required
+def admin_mensajes():
+    filtro = request.args.get("f", "todos")
+    consulta = Mensaje.query
+    if filtro == "sin_leer":
+        consulta = consulta.filter_by(leido=False)
+    return render_template(
+        "admin/mensajes.html",
+        mensajes=consulta.order_by(Mensaje.fecha.desc()).all(),
+        total=Mensaje.query.count(),
+        filtro=filtro,
+    )
+
+
+@app.route("/admin/mensajes/<int:mensaje_id>/leido", methods=["POST"])
+@login_required
+def admin_mensaje_leido(mensaje_id):
+    msg = db.session.get(Mensaje, mensaje_id)
+    if msg is None:
+        abort(404)
+    msg.leido = request.form.get("valor", "1") == "1"
+    db.session.commit()
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(ok=True, sin_leer=Mensaje.query.filter_by(leido=False).count())
+    return volver_a(url_for("admin_mensajes"))
+
+
+@app.route("/admin/mensajes/<int:mensaje_id>/eliminar", methods=["POST"])
+@login_required
+def admin_mensaje_eliminar(mensaje_id):
+    msg = db.session.get(Mensaje, mensaje_id)
+    if msg is None:
+        abort(404)
+    db.session.delete(msg)
+    db.session.commit()
+    flash("Mensaje eliminado.", "success")
+    return volver_a(url_for("admin_mensajes"))
 
 
 if __name__ == "__main__":

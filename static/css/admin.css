@@ -56,7 +56,7 @@ html[data-theme="dark"] .admin .ad-flash.error { color: #ffb3a8; }
 .admin .ad-hero .ad-btn.light:hover { background: rgba(255, 255, 255, .26); }
 
 /* ---------- Estadísticas ---------- */
-.admin .ad-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 22px 0; }
+.admin .ad-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 22px 0; }
 .admin .ad-stat { display: grid; grid-template-columns: 52px 1fr; grid-template-rows: auto auto; column-gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; transition: transform .25s, box-shadow .25s, border-color .25s; }
 .admin .ad-stat:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--green); }
 .admin .ad-stat-ico { grid-row: span 2; width: 52px; height: 52px; border-radius: 16px; background: var(--green-soft); color: var(--green-text); display: grid; place-items: center; font-size: 1.5rem; }
@@ -173,6 +173,52 @@ html[data-theme="dark"] .admin .ad-meter-txt.excede { color: #ff8f80; }
 .admin .ad-form-simple .ad-btn { margin-top: 8px; padding: 16px; }
 
 /* ---------- Pantallas pequeñas ---------- */
+.admin .ad-card-ancho { grid-column: 1 / -1; }
+.admin .ad-sl { color: #c0392b; }
+html[data-theme="dark"] .admin .ad-sl { color: #ff8f80; }
+.admin .ad-av { flex: none; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--navy), var(--green)); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1rem; }
+.admin .ad-punto { display: none; width: 9px; height: 9px; border-radius: 50%; background: #e0592a; margin-left: 6px; vertical-align: middle; }
+.admin .ad-nuevos { background: #e0592a; color: #fff; font-size: .62rem; font-weight: 800; min-width: 18px; height: 18px; border-radius: 999px; display: inline-grid; place-items: center; padding: 0 5px; }
+.admin .ad-btn.danger { background: transparent; border-color: var(--ctrl-line); color: var(--text2); }
+.admin .ad-btn.danger:hover { border-color: #c0392b; color: #c0392b; background: rgba(192, 57, 43, .08); }
+
+/* ---------- Bandeja de mensajes ---------- */
+.admin .ad-filtros { display: flex; gap: 8px; margin-bottom: 18px; }
+.admin .ad-filtros a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--ctrl-line); font-size: .78rem; font-weight: 700; color: var(--text2); }
+.admin .ad-filtros a b { background: var(--green-soft); color: var(--green-text); border-radius: 999px; padding: 1px 8px; font-size: .7rem; }
+.admin .ad-filtros a.on { background: var(--green); border-color: var(--green); color: #fff; }
+.admin .ad-filtros a.on b { background: rgba(255, 255, 255, .22); color: #fff; }
+.admin .ad-msgs { display: grid; gap: 12px; }
+.admin .ad-msg { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.admin .ad-msg[open] { border-color: var(--green); box-shadow: var(--shadow); }
+.admin .ad-msg summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer; }
+.admin .ad-msg summary::-webkit-details-marker { display: none; }
+.admin .ad-msg summary:hover { background: var(--green-soft); }
+.admin .ad-msg-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.admin .ad-msg-t strong { font-size: .9rem; color: var(--heading); }
+.admin .ad-msg-t small { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin .ad-msg.nuevo .ad-punto { display: inline-block; }
+.admin .ad-msg.nuevo .ad-msg-t strong { color: var(--navy); font-weight: 800; }
+html[data-theme="dark"] .admin .ad-msg.nuevo .ad-msg-t strong { color: #fff; }
+.admin .ad-chip { flex: none; background: var(--green-soft); color: var(--green-text); font-size: .68rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin .ad-fecha { flex: none; font-size: .72rem; color: var(--muted); font-weight: 600; }
+.admin .ad-chev { flex: none; transition: transform .25s; color: var(--muted); }
+.admin .ad-msg[open] .ad-chev { transform: rotate(180deg); }
+.admin .ad-msg-body { padding: 4px 22px 22px 78px; border-top: 1px solid var(--line); }
+.admin .ad-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+.admin .ad-datos dt { font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.admin .ad-datos dd { margin: 0; font-size: .86rem; color: var(--ink); overflow-wrap: anywhere; }
+.admin .ad-datos a { color: var(--green-text); font-weight: 700; }
+.admin .ad-msg-texto { margin: 0 0 20px; padding: 18px 20px; background: var(--field); border-radius: 14px; font-size: .92rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.admin .ad-msg-acc { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin .ad-vacio-grande { display: grid; justify-items: center; gap: 8px; padding: 56px 20px; }
+.admin .ad-vacio-grande ion-icon { font-size: 2.6rem; color: var(--green-text); }
+.admin .ad-vacio-grande strong { color: var(--heading); font-size: 1.05rem; }
+
+@media (max-width: 1000px) {
+    .admin .ad-msg-body { padding-left: 22px; }
+    .admin .ad-chip, .admin .ad-chev { display: none; }
+}
 @media (max-width: 1000px) {
     .admin .ad-form { grid-template-columns: 1fr; }
     .admin .ad-form-side { order: -1; }

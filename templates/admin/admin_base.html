@@ -24,6 +24,7 @@
         <span class="ad-badge"><ion-icon name="shield-checkmark-outline"></ion-icon> Administración</span>
         <nav class="ad-tabs" aria-label="Secciones del panel">
             <a href="{{ url_for('admin_dashboard') }}" class="{{ 'on' if seccion == 'panel' }}"><ion-icon name="grid-outline"></ion-icon><span>Panel</span></a>
+            <a href="{{ url_for('admin_mensajes') }}" class="{{ 'on' if seccion == 'mensajes' }}"><ion-icon name="mail-outline"></ion-icon><span>Mensajes</span>{% if mensajes_sin_leer %}<b class="ad-nuevos" data-contador-sin-leer>{{ mensajes_sin_leer }}</b>{% endif %}</a>
             <a href="{{ url_for('admin_dashboard') }}#proyectos" class="{{ 'on' if seccion == 'proyectos' }}"><ion-icon name="business-outline"></ion-icon><span>Proyectos</span></a>
             <a href="{{ url_for('admin_dashboard') }}#catalogo" class="{{ 'on' if seccion == 'catalogo' }}"><ion-icon name="home-outline"></ion-icon><span>Catálogo</span></a>
             <a href="{{ url_for('admin_dashboard') }}#blog" class="{{ 'on' if seccion == 'blog' }}"><ion-icon name="newspaper-outline"></ion-icon><span>Blog</span></a>

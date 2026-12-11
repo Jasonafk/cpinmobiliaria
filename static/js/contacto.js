@@ -120,17 +120,26 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         cargando(true);
-        fetch(form.action, {
-            method: "POST",
-            body: new FormData(form),
-            headers: { "Accept": "application/json" }
-        }).then(function (r) {
-            if (r.ok) { return null; }
-            return r.json().catch(function () { return {}; }).then(function (data) {
-                var detalle = data && data.errors && data.errors[0] && data.errors[0].message;
-                throw new Error(detalle || "No pudimos enviar tu mensaje.");
-            });
-        }).then(function () {
+        var datos = new FormData(form);
+
+        // 1) Copia en el panel de administración (si falla, no detiene el envío)
+        var guardado = form.getAttribute("data-local")
+            ? fetch(form.getAttribute("data-local"), { method: "POST", body: datos, headers: { "Accept": "application/json" } })
+                .then(function (r) { return r.ok; }).catch(function () { return false; })
+            : Promise.resolve(false);
+
+        // 2) Correo por Formspree
+        var correo = fetch(form.action, { method: "POST", body: datos, headers: { "Accept": "application/json" } })
+            .then(function (r) {
+                if (r.ok) { return { ok: true }; }
+                return r.json().catch(function () { return {}; }).then(function (d) {
+                    return { ok: false, msg: d && d.errors && d.errors[0] && d.errors[0].message };
+                });
+            }).catch(function () { return { ok: false }; });
+
+        Promise.all([guardado, correo]).then(function (res) {
+            // Se considera enviado si llegó por correo o quedó guardado en el panel
+            if (!res[0] && !res[1].ok) { throw new Error(res[1].msg || "No pudimos enviar tu mensaje."); }
             form.reset();
             contador.textContent = "0";
             zonaForm.hidden = true;

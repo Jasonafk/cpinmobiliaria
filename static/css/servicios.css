@@ -80,11 +80,13 @@
 /* ---------- Valores ---------- */
 .servicio .svc-values { border-bottom: 1px solid var(--line); padding: 34px 0; background: var(--surface); }
 .servicio .svc-values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-.servicio .svc-values-grid > div { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; align-items: center; }
-.servicio .svc-values-grid ion-icon {
-    grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; padding: 11px; box-sizing: border-box;
+.servicio .svc-values-grid > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-items: center; }
+.servicio .svc-v-ico {
+    grid-row: span 2; width: 48px; height: 48px; border-radius: 50%;
     background: var(--green-soft); color: var(--green-text);
+    display: grid; place-items: center; font-size: 1.45rem; line-height: 1;
 }
+.servicio .svc-v-ico ion-icon { width: 1em; height: 1em; display: block; }
 .servicio .svc-values-grid strong { font-size: .88rem; color: var(--heading); }
 .servicio .svc-values-grid span { font-size: .74rem; color: var(--muted); }
 

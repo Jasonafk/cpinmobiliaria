@@ -116,3 +116,18 @@ class Ubicacion(db.Model):
     imagen = db.Column(db.String(255), nullable=True)   # foto opcional de la tarjeta
     enlace = db.Column(db.String(255), nullable=True)   # botón opcional de la tarjeta (ruta interna)
     fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class Mensaje(db.Model):
+    """Mensaje enviado desde el formulario de Contacto. Se guarda aquí además de
+    enviarse por Formspree, para poder leerlo y gestionarlo desde el panel."""
+    __tablename__ = "mensajes_contacto"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(150), nullable=False)
+    email = db.Column(db.String(150), nullable=False)
+    telefono = db.Column(db.String(40), nullable=True)
+    interes = db.Column(db.String(120), nullable=True)
+    mensaje = db.Column(db.Text, nullable=False)
+    leido = db.Column(db.Boolean, default=False, nullable=False)
+    fecha = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)

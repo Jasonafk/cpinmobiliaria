@@ -13,6 +13,23 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    /* ---------- Mensajes: se marcan como leídos al abrirlos ---------- */
+    document.querySelectorAll("details.ad-msg.nuevo").forEach(function (d) {
+        d.addEventListener("toggle", function () {
+            if (!d.open || d.getAttribute("data-leido") === "1") { return; }
+            d.setAttribute("data-leido", "1");
+            var datos = new FormData(); datos.append("valor", "1");
+            fetch(d.getAttribute("data-leido-url"), { method: "POST", body: datos, headers: { "X-Requested-With": "fetch" } })
+                .then(function (r) { return r.json(); })
+                .then(function (r) {
+                    d.classList.remove("nuevo");
+                    document.querySelectorAll("[data-contador-sin-leer]").forEach(function (el) {
+                        el.textContent = r.sin_leer; if (!r.sin_leer && el.classList.contains("ad-nuevos")) { el.remove(); }
+                    });
+                }).catch(function () {});
+        });
+    });
+
     /* ---------- Contador de caracteres / palabras ---------- */
     document.querySelectorAll("[data-contar]").forEach(function (el) {
         var max = el.getAttribute("data-contar");

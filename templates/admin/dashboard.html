@@ -16,6 +16,7 @@
 </section>
 
 <section class="ad-stats" aria-label="Resumen">
+    <a class="ad-stat" href="{{ url_for('admin_mensajes') }}"><span class="ad-stat-ico"><ion-icon name="mail-outline"></ion-icon></span><strong>{{ n_mensajes }}</strong><span>Mensajes{% if mensajes_sin_leer %} · <b class="ad-sl">{{ mensajes_sin_leer }} sin leer</b>{% endif %}</span></a>
     <a class="ad-stat" href="#proyectos"><span class="ad-stat-ico"><ion-icon name="business-outline"></ion-icon></span><strong>{{ n_proyectos }}</strong><span>Proyectos</span></a>
     <a class="ad-stat" href="#catalogo"><span class="ad-stat-ico"><ion-icon name="home-outline"></ion-icon></span><strong>{{ n_catalogo }}</strong><span>Propiedades</span></a>
     <a class="ad-stat" href="#blog"><span class="ad-stat-ico"><ion-icon name="newspaper-outline"></ion-icon></span><strong>{{ n_blog }}</strong><span>Artículos</span></a>
@@ -43,6 +44,28 @@
 {% endmacro %}
 
 <div class="ad-cols">
+
+    <section class="ad-card ad-card-ancho" id="mensajes">
+        <div class="ad-card-h">
+            <h2><ion-icon name="mail-outline"></ion-icon> Mensajes de contacto</h2>
+            <div class="ad-card-acc">
+                <a class="ad-btn sm primary" href="{{ url_for('admin_mensajes') }}">Ver todos</a>
+            </div>
+        </div>
+        {% if mensajes %}
+        <ul class="ad-list">
+            {% for m in mensajes %}
+            <li>
+                <span class="ad-av" aria-hidden="true">{{ m.nombre[:1]|upper }}</span>
+                <div class="ad-li-t"><strong>{{ m.nombre }}{% if not m.leido %} <i class="ad-punto" style="display:inline-block" title="Sin leer"></i>{% endif %}</strong><small>{{ m.mensaje[:90] }}{% if m.mensaje|length > 90 %}…{% endif %} · {{ m.fecha.strftime('%d/%m/%Y') }}</small></div>
+                <a class="ad-ico" href="{{ url_for('admin_mensajes') }}" title="Abrir" aria-label="Abrir mensajes"><ion-icon name="arrow-forward-outline"></ion-icon></a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="ad-vacio">Todavía no hay mensajes. Aparecerán aquí cuando alguien use el formulario de Contacto.</p>
+        {% endif %}
+    </section>
 
     <section class="ad-card" id="proyectos">
         <div class="ad-card-h">
