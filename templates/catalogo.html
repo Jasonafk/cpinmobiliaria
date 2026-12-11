@@ -1,77 +1,50 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo de Propiedades - CP Inmobiliaria</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/catalogo.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
-</head>
-<body class="catalogo-body">
+{% extends "_listado_base.html" %}
+{% set s = {'corto':'Catálogo','eyebrow':'Catálogo de propiedades','titulo':'Propiedades disponibles','subtitulo':'Explora nuestras propiedades y encuentra la tuya.','foto':'css/background_nueva2.jpeg','buscar':'Casa, terreno, zona…','plural':'propiedades'} %}
 
-<header>
-    {% include '_navbar.html' %}
-</header>
+{% block aside_extra %}
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('admin_catalogo_nuevo') }}" id="btn-admin" class="btn primary li-admin-btn">+ Agregar propiedad</a>
+    {% endif %}
+{% endblock %}
 
-<div class="catalogo-fondo">
-    <div class="catalogo-header">
-        <h1>Catálogo de Propiedades</h1>
-        <p>Explora nuestras propiedades disponibles.</p>
+{% block resultados %}
+<div class="li-lista">
+    {% for propiedad in propiedades %}
+        {% set archivos = [propiedad.imagen] + (propiedad.medios | map(attribute='archivo') | list) %}
+        {% set ns = namespace(v=false) %}{% for a in archivos %}{% if es_video(a) %}{% set ns.v = true %}{% endif %}{% endfor %}{% set hay_video = ns.v %}
+        <article class="li-card"
+                 data-ts="{{ propiedad.fecha_publicacion.timestamp()|int }}"
+                 data-video="{{ 1 if hay_video else 0 }}"
+                 data-titulo="{{ propiedad.titulo }}"
+                 data-texto="{{ (propiedad.titulo ~ ' ' ~ (propiedad.descripcion or '') ~ ' ' ~ (propiedad.precio or ''))|lower }}">
 
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('admin_catalogo_nuevo') }}" id="btn-admin">+ Agregar propiedad</a>
-        {% endif %}
-    </div>
+            {% with alt=propiedad.titulo %}{% include '_li_media.html' %}{% endwith %}
 
-    <main class="catalogo-grid">
-        {% for propiedad in propiedades %}
-            <div class="item-catalogo">
-                {% set todos = [propiedad.imagen] + (propiedad.medios | map(attribute='archivo') | list) %}
-                <div class="item-catalogo-img">
-                    <div class="catalogo-media-tira">
-                        {% for archivo in todos %}
-                            {% if es_video(archivo) %}
-                                <video src="{{ url_for('static', filename='uploads/' ~ archivo) }}" controls playsinline preload="metadata"></video>
-                            {% else %}
-                                <img src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="{{ propiedad.titulo }}" loading="lazy">
-                            {% endif %}
-                        {% endfor %}
+            <div class="li-body">
+                <span class="li-tag">En venta</span>
+                <h2 class="li-title">{{ propiedad.titulo }}</h2>
+                {% if propiedad.precio %}<p class="li-price">{{ propiedad.precio }}</p>{% endif %}
+                {% if propiedad.descripcion %}<p class="li-desc">{{ propiedad.descripcion }}</p>{% endif %}
+
+                <div class="li-actions">
+                    <a class="li-act primary" href="{{ url_for('contacto') }}"><ion-icon name="chatbubbles-outline"></ion-icon> Contactar</a>
+                    <a class="li-act" href="{{ tel_href }}"><ion-icon name="call-outline"></ion-icon> Llamar</a>
+                    <a class="li-act" href="{{ whatsapp_url }}?text={{ ('Hola, me interesa la propiedad: ' ~ propiedad.titulo)|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>
+                </div>
+
+                {% if current_user.is_authenticated %}
+                    <div class="li-admin">
+                        <a href="{{ url_for('admin_catalogo_editar', propiedad_id=propiedad.id) }}" class="btn-catalogo-editar">Editar</a>
+                        <form method="POST" action="{{ url_for('admin_catalogo_eliminar', propiedad_id=propiedad.id) }}"
+                              onsubmit="return confirm('¿Eliminar esta propiedad del catálogo?');" class="form-inline">
+                            <button type="submit" class="btn-catalogo-eliminar">Eliminar</button>
+                        </form>
                     </div>
-                    {% if todos|length > 1 %}
-                        <span class="catalogo-contador">{{ todos|length }} archivos · desliza →</span>
-                    {% endif %}
-                </div>
-                <div class="item-catalogo-info">
-                    <h2>{{ propiedad.titulo }}</h2>
-
-                    {% if propiedad.descripcion %}
-                        <p>{{ propiedad.descripcion }}</p>
-                    {% endif %}
-
-                    {% if propiedad.precio %}
-                        <span class="precio">{{ propiedad.precio }}</span>
-                    {% endif %}
-
-                    {% if current_user.is_authenticated %}
-                        <div class="item-catalogo-admin">
-                            <a href="{{ url_for('admin_catalogo_editar', propiedad_id=propiedad.id) }}" class="btn-catalogo-editar">Editar</a>
-                            <form method="POST" action="{{ url_for('admin_catalogo_eliminar', propiedad_id=propiedad.id) }}"
-                                  onsubmit="return confirm('¿Eliminar esta propiedad del catálogo?');" class="form-inline">
-                                <button type="submit" class="btn-catalogo-eliminar">Eliminar</button>
-                            </form>
-                        </div>
-                    {% endif %}
-                </div>
+                {% endif %}
             </div>
-        {% else %}
-            <p class="catalogo-vacio">Todavía no hay propiedades publicadas en el catálogo.</p>
-        {% endfor %}
-    </main>
+        </article>
+    {% else %}
+        <p class="li-vacio">Todavía no hay propiedades publicadas en el catálogo.</p>
+    {% endfor %}
 </div>
-
-<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
-<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
-</body>
-</html>
+{% endblock %}

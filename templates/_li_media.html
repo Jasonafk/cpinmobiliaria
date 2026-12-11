@@ -1,0 +1,19 @@
+{# Carrusel de fotos/videos de una tarjeta. Recibe: archivos (lista de nombres), alt #}
+<div class="li-media">
+    <div class="li-track">
+        {% for archivo in archivos %}
+            <div class="li-slide">
+                {% if es_video(archivo) %}
+                    <video src="{{ url_for('static', filename='uploads/' ~ archivo) }}" controls playsinline preload="metadata"></video>
+                {% else %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="{{ alt }}" {% if not loop.first %}loading="lazy"{% endif %}>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    {% if archivos|length > 1 %}
+        <button type="button" class="li-nav li-prev" aria-label="Foto anterior"><ion-icon name="chevron-back-outline"></ion-icon></button>
+        <button type="button" class="li-nav li-next" aria-label="Foto siguiente"><ion-icon name="chevron-forward-outline"></ion-icon></button>
+    {% endif %}
+    {% if archivos|length > 1 %}<span class="li-count"><ion-icon name="images-outline"></ion-icon> <span class="li-count-n">1</span>/{{ archivos|length }}</span>{% endif %}
+</div>

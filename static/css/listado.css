@@ -1,0 +1,137 @@
+/* ============================================================
+   LISTADOS — Proyectos y Catálogo (inspirado en portales inmobiliarios)
+   Filtros a la izquierda + tarjetas horizontales con carrusel de fotos.
+   Paleta CP MÁS: azul #02315b, verde #045b52. Todo bajo body.listado.
+   ============================================================ */
+
+/* El modal de Proyectos (proyectos-modal.css) usa estas variables */
+:root { --primary: #02315b; --accent: #045b52; --text: #17232e; --border: #e1e8e6; }
+.ig-modal, .ig-modal * { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; }
+
+.listado .svc-hero.compact { min-height: 300px; padding: 48px 0 56px; }
+.listado .svc-hero.compact h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); margin: 10px 0 12px; }
+.listado .svc-hero.compact .crumbs { margin-bottom: 22px; }
+.listado .li-section { padding: 48px 0 88px; background: var(--paper); }
+
+.listado .li-wrap { display: grid; grid-template-columns: 300px 1fr; gap: 32px; align-items: start; }
+
+/* ---------- Columna de filtros ---------- */
+.listado .li-aside { position: sticky; top: 100px; display: grid; gap: 18px; }
+.listado .li-promo {
+    background: linear-gradient(150deg, var(--navy), var(--green)); color: #fff;
+    border-radius: 20px; padding: 22px; display: grid; gap: 10px; justify-items: start;
+}
+.listado .li-promo strong { font-size: 1rem; line-height: 1.3; }
+.listado .li-promo p { margin: 0; font-size: .8rem; line-height: 1.6; color: #d6e8e4; }
+.listado .li-promo .btn { padding: 11px 18px; font-size: .76rem; }
+
+.listado .li-filtros { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 16px; }
+.listado .li-label { display: block; font-size: .76rem; font-weight: 700; color: var(--navy); margin: 0 0 8px; padding: 0; }
+.listado .li-input { position: relative; }
+.listado .li-input ion-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--green); font-size: 1.1rem; }
+.listado .li-input input {
+    width: 100%; box-sizing: border-box; padding: 13px 14px 13px 40px; border: 1px solid #cdd9d5; border-radius: 12px;
+    font-size: .86rem; background: #fbfcfb; color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.listado .li-input input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(4, 91, 82, .15); }
+.listado .li-fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.listado .li-radio { display: flex; align-items: center; gap: 10px; font-size: .84rem; color: #33434d; cursor: pointer; }
+.listado .li-radio input { accent-color: var(--green); width: 17px; height: 17px; margin: 0; }
+.listado .li-limpiar, .listado .li-vacio-filtro button {
+    background: none; border: 0; padding: 0; font: inherit; font-size: .78rem; font-weight: 700;
+    color: var(--green); cursor: pointer; text-align: left; text-decoration: underline;
+}
+.listado .li-admin-btn { width: 100%; }
+
+/* ---------- Barra de resultados ---------- */
+.listado .li-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.listado .li-total { margin: 0; font-size: .9rem; color: var(--muted); }
+.listado .li-total strong { color: var(--navy); font-size: 1.15rem; }
+.listado .li-orden { display: flex; align-items: center; font-size: .82rem; color: #33434d; }
+.listado .li-orden > span { margin-right: 10px; }
+.listado .li-orden button {
+    background: #fff; border: 1px solid #cdd9d5; margin-left: -1px; padding: 9px 16px; font: inherit;
+    font-size: .8rem; font-weight: 600; color: #33434d; cursor: pointer; transition: background .2s, color .2s;
+}
+.listado .li-orden button:first-of-type { border-radius: 10px 0 0 10px; margin-left: 0; }
+.listado .li-orden button:last-of-type { border-radius: 0 10px 10px 0; }
+.listado .li-orden button:hover { background: var(--green-soft); }
+.listado .li-orden button.active { background: var(--green); border-color: var(--green); color: #fff; position: relative; z-index: 1; }
+
+/* ---------- Tarjeta horizontal ---------- */
+.listado .li-lista { display: grid; gap: 20px; }
+.listado .li-card {
+    display: grid; grid-template-columns: 360px 1fr; background: #fff; border: 1px solid var(--line);
+    border-radius: 20px; overflow: hidden; transition: box-shadow .3s, border-color .3s;
+}
+.listado .li-card:hover { box-shadow: var(--shadow); border-color: transparent; }
+.listado .li-card[hidden] { display: none; }
+
+.listado .li-media { position: relative; background: var(--navy-deep); min-height: 280px; overflow: hidden; }
+.listado .li-sin-foto { display: grid; place-items: center; color: rgba(255,255,255,.5); font-size: 3rem; }
+.listado .li-track { display: flex; height: 100%; transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.listado .li-slide { flex: 0 0 100%; min-width: 0; height: 100%; }
+.listado .li-slide img, .listado .li-slide video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+.listado .li-nav {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%;
+    border: 0; background: rgba(255,255,255,.92); color: var(--navy); font-size: 1.3rem; cursor: pointer;
+    display: grid; place-items: center; opacity: 0; transition: opacity .25s, background .25s; box-shadow: 0 4px 14px rgba(2,31,58,.3);
+}
+.listado .li-prev { left: 12px; } .listado .li-next { right: 12px; }
+.listado .li-media:hover .li-nav, .listado .li-nav:focus-visible { opacity: 1; }
+.listado .li-nav:hover { background: #fff; }
+@media (hover: none) { .listado .li-nav { opacity: 1; } }
+.listado .li-count {
+    position: absolute; right: 12px; bottom: 12px; background: rgba(2, 31, 58, .82); color: #fff;
+    font-size: .72rem; font-weight: 700; padding: 6px 11px; border-radius: 8px; display: flex; gap: 6px; align-items: center; pointer-events: none;
+}
+
+.listado .li-body { padding: 24px 28px; display: flex; flex-direction: column; min-width: 0; }
+.listado .li-tag { align-self: flex-start; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 5px 10px; border-radius: 6px; }
+.listado .li-title { margin: 12px 0 6px; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.02em; color: var(--navy); overflow-wrap: anywhere; }
+.listado .li-title a:hover { color: var(--green); text-decoration: underline; }
+.listado .li-price { margin: 0 0 8px; font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; color: var(--navy); line-height: 1.1; }
+.listado .li-meta { margin: 0 0 10px; display: flex; align-items: center; gap: 6px; font-size: .74rem; color: var(--muted); font-weight: 600; }
+.listado .li-desc {
+    margin: 0 0 18px; color: #44545e; font-size: .88rem; line-height: 1.75; white-space: pre-line;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.listado .li-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.listado .li-act {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid #cdd9d5; background: #fff; color: var(--green); font: inherit; font-size: .78rem; font-weight: 700;
+    cursor: pointer; transition: background .25s, color .25s, border-color .25s;
+}
+.listado .li-act:hover { border-color: var(--green); background: var(--green-soft); }
+.listado .li-act.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.listado .li-act.primary:hover { background: var(--navy); border-color: var(--navy); }
+.listado .li-act ion-icon { font-size: 1.1rem; }
+
+.listado .li-admin { display: flex; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.listado .li-admin .form-inline { display: inline; margin: 0; }
+.listado .btn-catalogo-editar, .listado .btn-catalogo-eliminar {
+    display: inline-block; padding: 8px 18px; border-radius: 999px; border: 0; font: inherit; font-size: .76rem; font-weight: 700; color: #fff; cursor: pointer; text-decoration: none;
+}
+.listado .btn-catalogo-editar { background: var(--green); } .listado .btn-catalogo-editar:hover { background: var(--navy); }
+.listado .btn-catalogo-eliminar { background: #b42318; } .listado .btn-catalogo-eliminar:hover { background: #8a1a11; }
+
+.listado .li-vacio, .listado .li-vacio-filtro { text-align: center; color: var(--muted); padding: 40px 10px; font-size: .92rem; }
+.listado .li-vacio-filtro[hidden] { display: none; }
+
+/* ---------- Tableta y celular ---------- */
+@media (max-width: 1000px) {
+    .listado .li-wrap { grid-template-columns: 1fr; gap: 22px; }
+    .listado .li-aside { position: static; grid-template-columns: 1fr 1fr; }
+    .listado .li-admin-btn { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+    .listado .li-aside { grid-template-columns: 1fr; }
+    .listado .li-promo { display: none; }
+    .listado .li-card { grid-template-columns: 1fr; }
+    .listado .li-media { min-height: 0; aspect-ratio: 4 / 3; }
+    .listado .li-body { padding: 20px; }
+    .listado .li-act { flex: 1 1 auto; justify-content: center; }
+    .listado .li-orden > span { display: none; }
+    .listado .li-section { padding: 28px 0 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .listado .li-track { transition: none; } }

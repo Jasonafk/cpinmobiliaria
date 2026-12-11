@@ -1,0 +1,121 @@
+{# Base de los listados (Proyectos y Catálogo): filtros a la izquierda, tarjetas horizontales a la derecha. #}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set correo = 'cpmasinmobiliaria@gmail.com' %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ s.titulo }} | CP MÁS Inmobiliaria</title>
+    <meta name="description" content="{{ s.subtitulo }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}?v={{ asset_v }}">
+    {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/listado.css') }}?v={{ asset_v }}">
+</head>
+<body class="marca servicio listado">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header>
+    {% include '_navbar.html' %}
+</header>
+
+<main id="contenido">
+
+    <section class="svc-hero compact">
+        <img class="svc-hero-img" src="{{ url_for('static', filename=s.foto) }}" alt="" width="1600" height="1066" fetchpriority="high">
+        <div class="container svc-hero-inner">
+            <nav class="crumbs" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
+                <span aria-current="page">{{ s.corto }}</span>
+            </nav>
+            <span class="eyebrow">{{ s.eyebrow }}</span>
+            <h1>{{ s.titulo }}</h1>
+            <p class="svc-sub">{{ s.subtitulo }}</p>
+        </div>
+    </section>
+
+    <section class="section li-section">
+        <div class="container li-wrap">
+
+            <!-- ===== Filtros ===== -->
+            <aside class="li-aside" aria-label="Filtros">
+                <div class="li-promo">
+                    <strong>¿No encuentras lo que buscas?</strong>
+                    <p>Cuéntanos qué necesitas y te ayudamos a encontrarlo.</p>
+                    <a class="btn white" href="{{ whatsapp_url }}?text={{ 'Hola, me gustaría recibir información.'|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escríbenos</a>
+                </div>
+
+                <div class="li-filtros">
+                    <label class="li-label" for="li-buscar">Buscar</label>
+                    <div class="li-input">
+                        <ion-icon name="search-outline"></ion-icon>
+                        <input id="li-buscar" type="search" placeholder="{{ s.buscar }}" autocomplete="off">
+                    </div>
+
+                    <fieldset class="li-fieldset">
+                        <legend class="li-label">Contenido</legend>
+                        <label class="li-radio"><input type="radio" name="tipo" value="todos" checked> Todos</label>
+                        <label class="li-radio"><input type="radio" name="tipo" value="video"> Con video</label>
+                        <label class="li-radio"><input type="radio" name="tipo" value="fotos"> Solo fotos</label>
+                    </fieldset>
+
+                    <button type="button" class="li-limpiar" id="li-limpiar">Limpiar filtros</button>
+                </div>
+
+                {% block aside_extra %}{% endblock %}
+            </aside>
+
+            <!-- ===== Resultados ===== -->
+            <div class="li-main">
+                <div class="li-toolbar">
+                    <p class="li-total"><strong id="li-total">0</strong> <span id="li-total-txt">{{ s.plural }}</span></p>
+                    <div class="li-orden" role="group" aria-label="Ordenar">
+                        <span>Ordenar:</span>
+                        <button type="button" class="active" data-orden="recientes">Recientes</button>
+                        <button type="button" data-orden="antiguos">Antiguos</button>
+                        <button type="button" data-orden="nombre">A–Z</button>
+                    </div>
+                </div>
+
+                {% block resultados %}{% endblock %}
+
+                <p class="li-vacio-filtro" id="li-vacio" hidden>Ningún resultado coincide con tu búsqueda. <button type="button" id="li-limpiar2">Limpiar filtros</button></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section soft">
+        <div class="container">
+            <div class="svc-cta">
+                <div>
+                    <h2>¿Quieres más información?</h2>
+                    <p>Agenda una cita y te acompañamos en cada paso.</p>
+                </div>
+                <div class="svc-actions">
+                    <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                    <a class="btn ghost" href="{{ tel_href }}"><ion-icon name="call-outline"></ion-icon> {{ tel_visible }}</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+{% block modal %}{% endblock %}
+
+{% include '_footer.html' %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/listado.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

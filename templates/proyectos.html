@@ -1,137 +1,99 @@
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proyectos - CP Inmobiliaria Mas</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/proyectos.css') }}?v={{ asset_v }}">
+{% extends "_listado_base.html" %}
+{% set s = {'corto':'Proyectos','eyebrow':'Proyectos','titulo':'Nuestros proyectos','subtitulo':'Conoce los espacios que estamos creando.','foto':'css/background2.jpg','buscar':'Nombre o descripción','plural':'proyectos'} %}
+{% block extra_head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/proyectos-modal.css') }}?v={{ asset_v }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
-</head>
+{% endblock %}
 
-<header>
-    {% include '_navbar.html' %}
-</header>
-
-<section class="proyectos-container">
-    <h2>Nuestros Proyectos</h2>
-
+{% block aside_extra %}
     {% if current_user.is_authenticated %}
-        <a href="{{ url_for('admin_proyecto_nuevo') }}" id="btn-admin">+ Agregar proyecto</a>
+        <a href="{{ url_for('admin_proyecto_nuevo') }}" id="btn-admin" class="btn primary li-admin-btn">+ Agregar proyecto</a>
     {% endif %}
+{% endblock %}
 
-    {# Cada tarjeta abre el modal estilo Instagram (ver más abajo) en vez de
-       navegar a otra página. Los datos van en atributos data-* para que el
-       JS arme el carrusel sin pedirle nada al servidor. #}
-    <div id="lista-proyectos" class="proyectos-grid">
-        {% for proyecto in proyectos %}
-            {% set primer_archivo = proyecto.imagenes[0].imagen if proyecto.imagenes else None %}
-            {% set primer_es_video = primer_archivo and primer_archivo.rsplit('.', 1)[-1].lower() in ['mp4', 'webm', 'mov', 'ogg'] %}
-
-            <div class="proyecto-card"
-                 role="button"
-                 tabindex="0"
+{% block resultados %}
+<div id="lista-proyectos" class="li-lista">
+    {% for proyecto in proyectos %}
+        {% set archivos = proyecto.imagenes | map(attribute='imagen') | list %}
+        {% set ns = namespace(v=false) %}{% for a in archivos %}{% if es_video(a) %}{% set ns.v = true %}{% endif %}{% endfor %}{% set hay_video = ns.v %}
+        <article class="li-card proyecto-card"
                  data-id="{{ proyecto.id }}"
                  data-titulo="{{ proyecto.titulo }}"
                  data-descripcion="{{ proyecto.descripcion or '' }}"
-                 data-fecha="{{ proyecto.fecha_publicacion.strftime('%d de %B, %Y') }}"
+                 data-fecha="{{ proyecto.fecha_publicacion.strftime('%d/%m/%Y') }}"
                  data-url-eliminar="{{ url_for('admin_proyecto_eliminar', proyecto_id=proyecto.id) }}"
-                 data-media='{{ proyecto.imagenes | map(attribute="imagen") | list | tojson }}'
-                 onclick="abrirModalProyecto(this)"
-                 onkeypress="if (event.key === 'Enter') abrirModalProyecto(this)">
+                 data-media='{{ archivos | tojson }}'
+                 data-ts="{{ proyecto.fecha_publicacion.timestamp()|int }}"
+                 data-video="{{ 1 if hay_video else 0 }}"
+                 data-texto="{{ (proyecto.titulo ~ ' ' ~ (proyecto.descripcion or ''))|lower }}">
 
-                {% if primer_archivo %}
-                    <div class="proyecto-card-img">
-                        {% if primer_es_video %}
-                            <video class="proyecto-card-video-preview" muted playsinline preload="metadata">
-                                <source src="{{ url_for('static', filename='uploads/' ~ primer_archivo) }}">
-                            </video>
-                            <span class="badge-video"><ion-icon name="play-circle-outline"></ion-icon></span>
-                        {% else %}
-                            <img src="{{ url_for('static', filename='uploads/' ~ primer_archivo) }}" alt="{{ proyecto.titulo }}">
-                        {% endif %}
+            {% if archivos %}
+                {% with alt=proyecto.titulo %}{% include '_li_media.html' %}{% endwith %}
+            {% else %}
+                <div class="li-media li-sin-foto"><ion-icon name="business-outline"></ion-icon></div>
+            {% endif %}
 
-                        {% if proyecto.imagenes|length > 1 %}
-                            <span class="badge-carrusel">
-                                <ion-icon name="images-outline"></ion-icon> {{ proyecto.imagenes|length }}
-                            </span>
-                        {% endif %}
-                    </div>
-                {% endif %}
+            <div class="li-body">
+                <span class="li-tag">Proyecto</span>
+                <h2 class="li-title"><a href="#" onclick="abrirModalProyecto(this.closest('.proyecto-card')); return false;">{{ proyecto.titulo }}</a></h2>
+                <p class="li-meta"><ion-icon name="calendar-outline"></ion-icon> Publicado el {{ proyecto.fecha_publicacion.strftime('%d/%m/%Y') }}</p>
+                {% if proyecto.descripcion %}<p class="li-desc">{{ proyecto.descripcion }}</p>{% endif %}
 
-                <div class="proyecto-card-info">
-                    <h3>{{ proyecto.titulo }}</h3>
-                    {% if proyecto.descripcion %}
-                        <p>{{ proyecto.descripcion[:100] }}{% if proyecto.descripcion|length > 100 %}...{% endif %}</p>
-                    {% endif %}
+                <div class="li-actions">
+                    <button type="button" class="li-act primary" onclick="abrirModalProyecto(this.closest('.proyecto-card'))"><ion-icon name="eye-outline"></ion-icon> Ver proyecto</button>
+                    <a class="li-act" href="{{ url_for('contacto') }}"><ion-icon name="chatbubbles-outline"></ion-icon> Contactar</a>
+                    <a class="li-act" href="{{ whatsapp_url }}?text={{ ('Hola, me interesa el proyecto: ' ~ proyecto.titulo)|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>
                 </div>
             </div>
-        {% else %}
-            <p>Todavía no hay proyectos publicados.</p>
-        {% endfor %}
-    </div>
-</section>
+        </article>
+    {% else %}
+        <p class="li-vacio">Todavía no hay proyectos publicados.</p>
+    {% endfor %}
+</div>
+{% endblock %}
 
-<!-- ===================== MODAL ESTILO INSTAGRAM ===================== -->
-<div class="ig-modal" id="ig-modal">
+{% block modal %}
+<!-- ===================== MODAL (galería del proyecto) ===================== -->
+<div class="ig-modal" id="ig-modal" role="dialog" aria-modal="true" aria-label="Galería del proyecto">
     <button type="button" class="ig-modal-cerrar" onclick="cerrarModalProyecto()" aria-label="Cerrar">
         <ion-icon name="close-outline"></ion-icon>
     </button>
-
-    <button type="button" class="ig-modal-nav ig-modal-prev" onclick="cambiarProyecto(-1)" aria-label="Proyecto anterior">
-        <ion-icon name="chevron-back-outline"></ion-icon>
-    </button>
-    <button type="button" class="ig-modal-nav ig-modal-next" onclick="cambiarProyecto(1)" aria-label="Proyecto siguiente">
-        <ion-icon name="chevron-forward-outline"></ion-icon>
-    </button>
+    <button type="button" class="ig-modal-nav ig-modal-prev" onclick="cambiarProyecto(-1)" aria-label="Proyecto anterior"><ion-icon name="chevron-back-outline"></ion-icon></button>
+    <button type="button" class="ig-modal-nav ig-modal-next" onclick="cambiarProyecto(1)" aria-label="Proyecto siguiente"><ion-icon name="chevron-forward-outline"></ion-icon></button>
 
     <div class="ig-modal-card">
         <div class="ig-modal-media">
             <div class="ig-carousel-track" id="ig-carousel-track"></div>
-
-            <button type="button" class="ig-carousel-btn ig-carousel-prev" onclick="moverCarruselModal(-1)" aria-label="Anterior">
-                <ion-icon name="chevron-back-outline"></ion-icon>
-            </button>
-            <button type="button" class="ig-carousel-btn ig-carousel-next" onclick="moverCarruselModal(1)" aria-label="Siguiente">
-                <ion-icon name="chevron-forward-outline"></ion-icon>
-            </button>
-
+            <button type="button" class="ig-carousel-btn ig-carousel-prev" onclick="moverCarruselModal(-1)" aria-label="Anterior"><ion-icon name="chevron-back-outline"></ion-icon></button>
+            <button type="button" class="ig-carousel-btn ig-carousel-next" onclick="moverCarruselModal(1)" aria-label="Siguiente"><ion-icon name="chevron-forward-outline"></ion-icon></button>
             <div class="ig-carousel-dots" id="ig-carousel-dots"></div>
             <span class="ig-carousel-contador" id="ig-carousel-contador"></span>
         </div>
 
         <div class="ig-modal-info">
             <div class="ig-modal-header">
-                <div class="ig-modal-avatar">
-                    <ion-icon name="business-outline"></ion-icon>
-                </div>
+                <div class="ig-modal-avatar"><ion-icon name="business-outline"></ion-icon></div>
                 <div>
-                    <span class="ig-modal-autor">CP Inmobiliaria</span>
+                    <span class="ig-modal-autor">CP MÁS Inmobiliaria</span>
                     <span class="ig-modal-fecha" id="ig-modal-fecha"></span>
                 </div>
             </div>
-
             <div class="ig-modal-body">
                 <h2 id="ig-modal-titulo"></h2>
                 <p id="ig-modal-descripcion"></p>
             </div>
-
             {% if current_user.is_authenticated %}
                 <div class="ig-modal-admin">
-                    <form method="POST" id="ig-modal-form-eliminar"
-                          onsubmit="return confirm('¿Eliminar este proyecto y todo su contenido?');">
-                        <button type="submit" class="btn-post-eliminar">
-                            <ion-icon name="trash-outline"></ion-icon> Eliminar proyecto
-                        </button>
+                    <form method="POST" id="ig-modal-form-eliminar" onsubmit="return confirm('¿Eliminar este proyecto y todo su contenido?');">
+                        <button type="submit" class="btn-post-eliminar"><ion-icon name="trash-outline"></ion-icon> Eliminar proyecto</button>
                     </form>
                 </div>
             {% endif %}
         </div>
     </div>
 </div>
+{% endblock %}
 
-<script>
-    window.UPLOADS_URL = "{{ url_for('static', filename='uploads/') }}";
-</script>
+{% block scripts %}
+<script>window.UPLOADS_URL = "{{ url_for('static', filename='uploads/') }}";</script>
 <script src="{{ url_for('static', filename='js/proyectos-modal.js') }}?v={{ asset_v }}"></script>
-<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
-<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+{% endblock %}
