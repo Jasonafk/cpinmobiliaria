@@ -53,7 +53,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "24"
+ASSET_VERSION = "25"
 
 
 @app.context_processor
@@ -442,7 +442,69 @@ def admin_proyecto_nuevo():
         flash("Proyecto publicado correctamente.", "success")
         return redirect(url_for("proyectos"))
 
-    return render_template("admin/proyecto_form.html")
+    return render_template("admin/proyecto_form.html", proyecto=None)
+
+
+@app.route("/admin/proyectos/editar/<int:proyecto_id>", methods=["GET", "POST"])
+@login_required
+def admin_proyecto_editar(proyecto_id):
+    proyecto = db.session.get(Proyecto, proyecto_id)
+    if proyecto is None:
+        abort(404)
+
+    if request.method == "POST":
+        titulo = request.form.get("titulo", "").strip()
+        descripcion = request.form.get("descripcion", "").strip()
+        nuevos = [a for a in request.files.getlist("imagenes") if a and a.filename != ""]
+        quitar = set(request.form.getlist("quitar"))
+        portada_id = request.form.get("portada", "")
+
+        enlaces_yt, error_yt = leer_youtube_del_formulario()
+        if error_yt:
+            flash(error_yt, "error")
+            return redirect(url_for("admin_proyecto_editar", proyecto_id=proyecto.id))
+
+        # Primero se valida todo; si algo falla, no se cambia nada.
+        if not titulo:
+            flash("El título es obligatorio.", "error")
+            return redirect(url_for("admin_proyecto_editar", proyecto_id=proyecto.id))
+
+        for archivo in nuevos:
+            if not allowed_file(archivo.filename, ALLOWED_MEDIA_EXTENSIONS):
+                flash(f"Formato no permitido: {archivo.filename}", "error")
+                return redirect(url_for("admin_proyecto_editar", proyecto_id=proyecto.id))
+
+        quedan = [i for i in proyecto.imagenes if str(i.id) not in quitar]
+        if not (quedan or nuevos or enlaces_yt):
+            flash("El proyecto debe tener al menos una foto, video o enlace de YouTube.", "error")
+            return redirect(url_for("admin_proyecto_editar", proyecto_id=proyecto.id))
+
+        proyecto.titulo = titulo
+        proyecto.descripcion = descripcion
+
+        for img in list(proyecto.imagenes):
+            if str(img.id) in quitar:
+                borrar_archivo_subido(img.imagen)
+                db.session.delete(img)
+
+        # La portada elegida pasa al principio; el resto conserva su orden.
+        elegida = next((i for i in quedan if str(i.id) == portada_id), None)
+        if elegida:
+            quedan = [elegida] + [i for i in quedan if i is not elegida]
+        for orden, img in enumerate(quedan):
+            img.orden = orden
+
+        nombres_nuevos = [guardar_imagen(a) for a in nuevos] + enlaces_yt
+        for i, nombre in enumerate(nombres_nuevos):
+            db.session.add(ProyectoImagen(
+                proyecto_id=proyecto.id, imagen=nombre, orden=len(quedan) + i
+            ))
+
+        db.session.commit()
+        flash("Proyecto actualizado.", "success")
+        return redirect(url_for("proyectos"))
+
+    return render_template("admin/proyecto_form.html", proyecto=proyecto)
 
 
 @app.route("/admin/proyectos/eliminar/<int:proyecto_id>", methods=["POST"])
@@ -453,9 +515,7 @@ def admin_proyecto_eliminar(proyecto_id):
         abort(404)
 
     for img in proyecto.imagenes:
-        ruta_imagen = os.path.join(app.config["UPLOAD_FOLDER"], img.imagen)
-        if os.path.exists(ruta_imagen):
-            os.remove(ruta_imagen)
+        borrar_archivo_subido(img.imagen)  # ignora los enlaces de YouTube
 
     db.session.delete(proyecto)  # borra también sus ProyectoImagen (cascade)
     db.session.commit()

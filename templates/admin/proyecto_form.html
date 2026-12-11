@@ -1,29 +1,52 @@
 {% extends "admin/admin_base.html" %}
 {% from "admin/_form_macros.html" import drop, campo %}
 {% set seccion = 'proyectos' %}
-{% block title %}Nuevo proyecto{% endblock %}
+{% block title %}{{ 'Editar proyecto' if proyecto else 'Nuevo proyecto' }}{% endblock %}
 {% block content %}
-<nav class="ad-crumbs" aria-label="Ruta"><a href="{{ url_for('admin_dashboard') }}">Panel</a><span>/</span><a href="{{ url_for('admin_dashboard') }}#proyectos">Proyectos</a><span>/</span><span aria-current="page">Nuevo</span></nav>
+{% macro vista(archivo) %}
+    {% if es_youtube(archivo) %}
+        <img src="https://i.ytimg.com/vi/{{ youtube_id(archivo) }}/hqdefault.jpg" alt="" loading="lazy">
+    {% elif es_video(archivo) %}
+        <video src="{{ url_for('static', filename='uploads/' ~ archivo) }}" muted preload="metadata"></video>
+    {% else %}
+        <img src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="" loading="lazy">
+    {% endif %}
+{% endmacro %}
+<nav class="ad-crumbs" aria-label="Ruta"><a href="{{ url_for('admin_dashboard') }}">Panel</a><span>/</span><a href="{{ url_for('admin_dashboard') }}#proyectos">Proyectos</a><span>/</span><span aria-current="page">{{ 'Editar' if proyecto else 'Nuevo' }}</span></nav>
 
 <div class="ad-page-h">
-    <h1>Nuevo proyecto</h1>
-    <p>Publica fotos y videos de un proyecto. Aparecerá en la sección Proyectos del sitio.</p>
+    <h1>{{ 'Editar proyecto' if proyecto else 'Nuevo proyecto' }}</h1>
+    <p>{{ 'Cambia el texto, quita o agrega fotos y videos, o elige otra portada.' if proyecto else 'Publica fotos y videos de un proyecto. Aparecerá en la sección Proyectos del sitio.' }}</p>
 </div>
 
-<form method="POST" enctype="multipart/form-data" id="form-proyecto" class="ad-form" data-media-minimo data-guardar="Publicando… no cierres esta página" novalidate>
+<form method="POST" enctype="multipart/form-data" id="form-proyecto" class="ad-form" {% if not proyecto %}data-media-minimo {% endif %}data-guardar="{{ 'Guardando…' if proyecto else 'Publicando…' }} no cierres esta página" novalidate>
     <div class="ad-form-main">
         <section class="ad-panel">
             <h2><span class="ad-n">1</span> Información</h2>
             {% call campo('titulo', 'Título') %}
-                <input type="text" id="titulo" name="titulo" maxlength="150" required placeholder="Ej. Residencial Los Almendros" data-contar="150">
+                <input type="text" id="titulo" name="titulo" maxlength="150" required placeholder="Ej. Residencial Los Almendros" value="{{ proyecto.titulo if proyecto else '' }}" data-contar="150">
             {% endcall %}
             {% call campo('descripcion', 'Descripción', opcional=True, ayuda='Cuenta qué incluye el proyecto, su ubicación y lo que lo hace especial.') %}
-                <textarea id="descripcion" name="descripcion" rows="5" placeholder="Escribe una descripción breve…"></textarea>
+                <textarea id="descripcion" name="descripcion" rows="5" placeholder="Escribe una descripción breve…">{{ proyecto.descripcion if proyecto and proyecto.descripcion else '' }}</textarea>
             {% endcall %}
         </section>
 
         <section class="ad-panel">
             <h2><span class="ad-n">2</span> Fotos y videos</h2>
+            {% if proyecto %}
+                <p class="ad-sub">Archivos actuales</p>
+                <div class="ad-media-grid">
+                    {% for img in proyecto.imagenes %}
+                    <figure class="ad-media">{{ vista(img.imagen) }}
+                        <figcaption>
+                            <label class="ad-portada"><input type="radio" name="portada" value="{{ img.id }}" {{ 'checked' if loop.first }}> Portada</label>
+                            <label class="ad-quitar"><input type="checkbox" name="quitar" value="{{ img.id }}"> Quitar</label>
+                        </figcaption>
+                    </figure>
+                    {% endfor %}
+                </div>
+                <p class="ad-sub">Agregar más archivos <em>(opcional)</em></p>
+            {% endif %}
             {{ drop('imagenes', 'imagenes', multi=True, tipos='image/*,video/*,.mp4,.mov,.webm,.ogg', max_mb=90, titulo='Arrastra fotos y videos aquí', ayuda='o haz clic para elegirlos · puedes mezclar fotos y videos') }}
             <div class="ad-yt">
                 <label for="youtube"><ion-icon name="logo-youtube"></ion-icon> Videos de YouTube <em>(opcional, uno por línea)</em></label>
@@ -31,7 +54,7 @@
                 <p class="ad-help">Para videos grandes: súbelos a YouTube (como «no listado» si quieres) y pega aquí el enlace. Se reproducen dentro de la página sin ocupar espacio del sitio.</p>
             </div>
             <ul class="ad-tips">
-                <li>El <strong>primer archivo</strong> es la portada; el resto forma el carrusel.</li>
+                <li>La <strong>portada</strong> es el primer archivo del carrusel.</li>
                 <li>Videos admitidos: MP4, WEBM, MOV y OGG. Máximo <strong>90 MB</strong> en total por envío.</li>
                 <li>Si tu video pesa más, expórtalo en MP4 (H.264) a 720p o 1080p.</li>
             </ul>
@@ -40,9 +63,9 @@
 
     <aside class="ad-form-side">
         <div class="ad-panel ad-sticky">
-            <h2>Publicar</h2>
-            <p class="ad-help">Revisa el título y los archivos antes de publicar.</p>
-            <button type="submit" class="ad-btn primary block" id="btn-publicar"><ion-icon name="cloud-upload-outline"></ion-icon> <span>Publicar proyecto</span></button>
+            <h2>{{ 'Guardar' if proyecto else 'Publicar' }}</h2>
+            <p class="ad-help">Revisa el título y los archivos antes de {{ 'guardar' if proyecto else 'publicar' }}.</p>
+            <button type="submit" class="ad-btn primary block" id="btn-publicar"><ion-icon name="{{ 'checkmark-outline' if proyecto else 'cloud-upload-outline' }}"></ion-icon> <span>{{ 'Guardar cambios' if proyecto else 'Publicar proyecto' }}</span></button>
             <a href="{{ url_for('admin_dashboard') }}#proyectos" class="ad-btn outline block">Cancelar</a>
         </div>
     </aside>

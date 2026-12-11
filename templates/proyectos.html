@@ -20,6 +20,7 @@
                  data-titulo="{{ proyecto.titulo }}"
                  data-descripcion="{{ proyecto.descripcion or '' }}"
                  data-fecha="{{ proyecto.fecha_publicacion.strftime('%d/%m/%Y') }}"
+                 data-url-editar="{{ url_for('admin_proyecto_editar', proyecto_id=proyecto.id) if current_user.is_authenticated else '' }}"
                  data-url-eliminar="{{ url_for('admin_proyecto_eliminar', proyecto_id=proyecto.id) }}"
                  data-media='{{ archivos | tojson }}'
                  data-ts="{{ proyecto.fecha_publicacion.timestamp()|int }}"
@@ -43,6 +44,12 @@
                     <a class="li-act" href="{{ url_for('contacto') }}"><ion-icon name="chatbubbles-outline"></ion-icon> Contactar</a>
                     <a class="li-act" href="{{ whatsapp_url }}?text={{ ('Hola, me interesa el proyecto: ' ~ proyecto.titulo)|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>
                 </div>
+
+                {% if current_user.is_authenticated %}
+                    <div class="li-admin">
+                        <a href="{{ url_for('admin_proyecto_editar', proyecto_id=proyecto.id) }}" class="li-act"><ion-icon name="create-outline"></ion-icon> Editar proyecto</a>
+                    </div>
+                {% endif %}
             </div>
         </article>
     {% else %}
@@ -83,6 +90,7 @@
             </div>
             {% if current_user.is_authenticated %}
                 <div class="ig-modal-admin">
+                    <a href="#" id="ig-modal-editar" class="btn-post-editar"><ion-icon name="create-outline"></ion-icon> Editar proyecto</a>
                     <form method="POST" id="ig-modal-form-eliminar" onsubmit="return confirm('¿Eliminar este proyecto y todo su contenido?');">
                         <button type="submit" class="btn-post-eliminar"><ion-icon name="trash-outline"></ion-icon> Eliminar proyecto</button>
                     </form>

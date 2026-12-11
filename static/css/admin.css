@@ -157,6 +157,8 @@ html[data-theme="dark"] .admin .ad-meter-txt.excede { color: #ff8f80; }
 .admin .ad-media { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--field); }
 .admin .ad-media img, .admin .ad-media video { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .admin .ad-media figcaption { padding: 8px 10px; font-size: .74rem; }
+.admin .ad-portada { display: flex; align-items: center; gap: 7px; cursor: pointer; color: var(--green); font-weight: 700; margin: 0 0 6px; }
+.admin .ad-portada input { width: auto; accent-color: var(--green); }
 .admin .ad-quitar { display: flex; align-items: center; gap: 7px; cursor: pointer; color: #c0392b; font-weight: 700; margin: 0; }
 .admin .ad-quitar input { width: auto; accent-color: #c0392b; }
 

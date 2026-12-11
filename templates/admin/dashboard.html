@@ -83,6 +83,7 @@
             <li>
                 {{ mini(p.imagenes[0].imagen if p.imagenes else None) }}
                 <div class="ad-li-t"><strong>{{ p.titulo }}</strong><small>{{ p.imagenes|length }} archivo{{ '' if p.imagenes|length == 1 else 's' }} · {{ p.fecha_publicacion.strftime('%d/%m/%Y') }}</small></div>
+                <a class="ad-ico" href="{{ url_for('admin_proyecto_editar', proyecto_id=p.id) }}" title="Editar" aria-label="Editar {{ p.titulo }}"><ion-icon name="pencil-outline"></ion-icon></a>
                 {{ borrar(url_for('admin_proyecto_eliminar', proyecto_id=p.id), p.titulo, 'proyectos') }}
             </li>
             {% endfor %}

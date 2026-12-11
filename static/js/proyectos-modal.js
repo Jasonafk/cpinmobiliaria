@@ -53,6 +53,7 @@ function cargarProyectosDesdeDOM() {
             titulo: tarjeta.dataset.titulo || "",
             descripcion: tarjeta.dataset.descripcion || "",
             fecha: tarjeta.dataset.fecha || "",
+            urlEditar: tarjeta.dataset.urlEditar || "",
             urlEliminar: tarjeta.dataset.urlEliminar || "",
             media: media,
         };
@@ -111,6 +112,11 @@ function mostrarProyectoActual() {
     document.getElementById("ig-modal-titulo").textContent = proyecto.titulo;
     document.getElementById("ig-modal-descripcion").textContent = proyecto.descripcion || "Sin descripción.";
     document.getElementById("ig-modal-fecha").textContent = proyecto.fecha;
+
+    const enlaceEditar = document.getElementById("ig-modal-editar");
+    if (enlaceEditar) {
+        enlaceEditar.href = proyecto.urlEditar || "#";
+    }
 
     const formEliminar = document.getElementById("ig-modal-form-eliminar");
     if (formEliminar) {
