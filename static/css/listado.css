@@ -4,9 +4,8 @@
    Paleta CP MÁS: azul #02315b, verde #045b52. Todo bajo body.listado.
    ============================================================ */
 
-/* El modal de Proyectos (proyectos-modal.css) usa estas variables */
+/* Variables que aún usan algunos estilos antiguos */
 :root { --primary: #02315b; --accent: #045b52; --text: #17232e; --border: #e1e8e6; }
-.ig-modal, .ig-modal * { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; }
 
 .listado .svc-hero.compact { min-height: 300px; padding: 48px 0 56px; }
 .listado .svc-hero.compact h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); margin: 10px 0 12px; }
@@ -96,6 +95,12 @@
     margin: 0 0 18px; color: var(--text2); font-size: .88rem; line-height: 1.75; white-space: pre-line;
     display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
+/* Avance de obra en la tarjeta de proyecto */
+.listado .li-avance { display: flex; align-items: center; gap: 12px; margin: -4px 0 18px; max-width: 420px; }
+.listado .li-avance-barra { flex: 1; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.listado .li-avance-barra span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #5fc9b3); }
+.listado .li-avance small { font-size: .74rem; color: var(--muted); white-space: nowrap; }
+.listado .li-avance strong { color: var(--heading); font-size: .82rem; }
 .listado .li-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
 .listado .li-act {
     display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;

@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
             // Formularios que exigen al menos una foto, un video o un enlace de YouTube
             if (!primero && form.hasAttribute("data-media-minimo")) {
-                var hayArchivos = Array.prototype.some.call(form.querySelectorAll('input[type="file"]'), function (i) { return i.files.length; });
+                var hayArchivos = Array.prototype.some.call(form.querySelectorAll('input[type="file"]:not([name="logo"])'), function (i) { return i.files.length; });
                 var yt = form.querySelector('textarea[name="youtube"]');
                 if (!hayArchivos && !(yt && yt.value.trim())) {
                     e.preventDefault();
@@ -190,5 +190,29 @@ document.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("pageshow", function () {
             if (boton) { boton.disabled = false; if (etiqueta) { etiqueta.textContent = original; } }
         });
+    });
+});
+
+/* ---------- Avance de obra: deslizador + número (formulario de proyecto y panel) ---------- */
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-avance]").forEach(function (caja) {
+        var rango = caja.querySelector('input[type="range"]');
+        var numero = caja.querySelector("[data-avance-n]");
+        var barra = caja.querySelector(".ad-avance-barra span");
+        var activar = caja.querySelector("[data-avance-on]");
+        function pintar() {
+            var v = rango.value;
+            if (numero) { numero.textContent = v; }
+            if (barra) { barra.style.width = v + "%"; }
+            rango.setAttribute("aria-valuetext", v + " por ciento");
+        }
+        function estado() {
+            var on = !activar || activar.checked;
+            rango.disabled = !on;
+            caja.classList.toggle("apagado", !on);
+        }
+        rango.addEventListener("input", pintar);
+        if (activar) { activar.addEventListener("change", estado); }
+        pintar(); estado();
     });
 });

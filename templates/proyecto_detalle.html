@@ -1,78 +1,199 @@
+{# Página de un proyecto (diseño de la maqueta UX/UI). Todo lo que el administrador deja vacío se oculta. #}
+{% set tel_visible = '+503 7273 1833' %}
+{% set tel_href = 'tel:+50372731833' %}
+{% set whatsapp_url = 'https://wa.me/50372731833' %}
+{% set p = proyecto %}
+{% set archivos = p.imagenes | map(attribute='imagen') | list %}
+{% set color = color_proyecto(p.color) %}
+{% set ws = whatsapp_url ~ '?text=' ~ ('Hola, me interesa el proyecto ' ~ p.titulo ~ '. ¿Me pueden dar más información?')|urlencode %}
+{% set eyebrow = [p.estado, p.ubicacion] | select | join(' · ') %}
+{% macro parrafos(texto) %}{% for par in (texto or '').replace('\r', '').split('\n\n') if par.strip() %}<p>{{ par.strip() }}</p>{% endfor %}{% endmacro %}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ proyecto.titulo }} - CP Inmobiliaria Mas</title>
+    <title>{{ p.titulo }} | CP MÁS Inmobiliaria</title>
+    <meta name="description" content="{{ (p.descripcion or p.eslogan or ('Proyecto ' ~ p.titulo ~ ' de CP MÁS Inmobiliaria.'))|truncate(155) }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/proyecto_detalle.css') }}?v={{ asset_v }}">
 </head>
+<body class="marca pd">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-<section class="post-container">
-    <div class="post-card">
+<header>
+    {% include '_navbar.html' %}
+</header>
 
-        <div class="post-carousel">
-            <div class="carousel-track" id="carousel-track">
-                {% if proyecto.imagen %}
-                    <div class="carousel-slide">
-                        <img src="{{ url_for('static', filename='uploads/' ~ proyecto.imagen) }}" alt="{{ proyecto.titulo }}">
-                    </div>
-                {% else %}
-                    <div class="carousel-slide carousel-slide-vacio">
-                        <ion-icon name="image-outline"></ion-icon>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
+<main id="contenido">
 
-        <div class="post-info">
-
-            <div class="post-header">
-                <div class="post-header-avatar">
-                    <ion-icon name="business-outline"></ion-icon>
-                </div>
-
-                <div>
-                    <span class="post-autor">CP Inmobiliaria</span>
-                    <span class="post-fecha">
-                        {{ proyecto.fecha_publicacion.strftime('%d de %B, %Y') }}
-                    </span>
-                </div>
-            </div>
-
-            <div class="post-body">
-
-                <h1>{{ proyecto.titulo }}</h1>
-
-                {% if proyecto.descripcion %}
-                    <div class="post-description">
-                        {{ proyecto.descripcion }}
-                    </div>
-                {% else %}
-                    <div class="post-description sin-descripcion">
-                        Sin descripción.
-                    </div>
-                {% endif %}
-
-            </div>
-
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages or current_user.is_authenticated %}
+    <div class="pd-admin">
+        <div class="container">
+            {% for category, message in messages %}
+                <div class="pd-flash {{ category }}" role="status"><ion-icon name="{{ 'checkmark-circle-outline' if category == 'success' else 'alert-circle-outline' }}"></ion-icon> {{ message }}</div>
+            {% endfor %}
             {% if current_user.is_authenticated %}
-                <div class="post-admin-actions">
-                    <form method="POST"
-                          action="{{ url_for('admin_proyecto_eliminar', proyecto_id=proyecto.id) }}"
-                          onsubmit="return confirm('¿Eliminar este proyecto y su foto?');">
-
-                        <button type="submit" class="btn-post-eliminar">
-                            <ion-icon name="trash-outline"></ion-icon>
-                            Eliminar proyecto
-                        </button>
-
-                    </form>
-                </div>
+            <div class="pd-admin-bar">
+                <span class="pd-admin-t"><ion-icon name="shield-checkmark-outline"></ion-icon> Modo administrador</span>
+                <form method="POST" action="{{ url_for('admin_proyecto_avance', proyecto_id=p.id) }}" class="pd-admin-av">
+                    <label for="pd-av">Avance</label>
+                    <input type="number" id="pd-av" name="avance" min="0" max="100" step="1" value="{{ p.avance if p.avance is not none else '' }}" placeholder="—" aria-describedby="pd-av-ayuda">
+                    <span>%</span>
+                    <button type="submit">Guardar</button>
+                    <small id="pd-av-ayuda">Vacío = no se muestra</small>
+                </form>
+                <a class="pd-admin-btn" href="{{ url_for('admin_proyecto_editar', proyecto_id=p.id) }}"><ion-icon name="create-outline"></ion-icon> Editar proyecto</a>
+                <form method="POST" action="{{ url_for('admin_proyecto_eliminar', proyecto_id=p.id) }}" onsubmit="return confirm('¿Eliminar «{{ p.titulo }}» y todas sus fotos? No se puede deshacer.');">
+                    <button type="submit" class="pd-admin-btn danger"><ion-icon name="trash-outline"></ion-icon> Eliminar</button>
+                </form>
+            </div>
             {% endif %}
-
-            <a href="{{ url_for('proyectos') }}" class="volver-link">
-                <ion-icon name="arrow-back-outline"></ion-icon>
-                Volver a Proyectos
-            </a>
-
         </div>
     </div>
-</section>
+    {% endif %}
+    {% endwith %}
+
+    <!-- ============ ENCABEZADO ============ -->
+    <section class="pd-hero" style="--pd-color: {{ color }}">
+        <div class="container">
+            <nav class="pd-crumb" aria-label="Ruta de navegación">
+                <a href="{{ url_for('index') }}">Inicio</a> / <a href="{{ url_for('proyectos') }}">Proyectos</a> / <span aria-current="page">{{ p.titulo }}</span>
+            </nav>
+            {% if p.logo %}
+                <img class="pd-logo" src="{{ url_for('static', filename='uploads/' ~ p.logo) }}" alt="{{ p.titulo }}">
+            {% elif p.eslogan %}
+                <p class="pd-nombre">{{ p.titulo }}</p>
+            {% endif %}
+            {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
+            <h1>{{ p.eslogan or p.titulo }}</h1>
+            {% if p.descripcion %}<div class="pd-hero-txt">{{ parrafos(p.descripcion) }}</div>{% endif %}
+            <a class="btn white" href="{{ url_for('contacto') }}">Solicitar información <span aria-hidden="true">↗</span></a>
+        </div>
+    </section>
+
+    <!-- ============ GALERÍA ============ -->
+    {% if archivos %}
+    {% set n = archivos|length %}
+    <section class="section">
+        <div class="container">
+            <div class="pd-head">
+                <div>
+                    <span class="eyebrow">Galería del proyecto</span>
+                    <h2>Espacios pensados para disfrutar cada día.</h2>
+                </div>
+                <p>Explora los espacios y la propuesta arquitectónica de {{ p.titulo }}.</p>
+            </div>
+            <div class="pd-gal n{{ [n, 3]|min }}">
+                {% for archivo in archivos[:3] %}
+                <button type="button" class="pd-gal-item" data-abrir="{{ loop.index0 }}" aria-label="Ver {{ 'video' if es_video(archivo) else 'foto' }} {{ loop.index }} de {{ n }}">
+                    {% if es_youtube(archivo) %}
+                        <img src="https://i.ytimg.com/vi/{{ youtube_id(archivo) }}/hqdefault.jpg" alt="" loading="lazy">
+                        <span class="pd-play" aria-hidden="true"><ion-icon name="play"></ion-icon></span>
+                    {% elif es_video(archivo) %}
+                        <video src="{{ url_for('static', filename='uploads/' ~ archivo) }}#t=0.5" muted playsinline preload="metadata" aria-hidden="true"></video>
+                        <span class="pd-play" aria-hidden="true"><ion-icon name="play"></ion-icon></span>
+                    {% else %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ archivo) }}" alt="" {% if not loop.first %}loading="lazy"{% endif %}>
+                    {% endif %}
+                    {% if loop.last and n > 3 %}<span class="pd-mas">+{{ n - 3 }} más</span>{% endif %}
+                </button>
+                {% endfor %}
+            </div>
+            {% if n > 1 %}<button type="button" class="pd-gal-todo" data-abrir="0"><ion-icon name="images-outline"></ion-icon> Ver las {{ n }} fotos y videos</button>{% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ============ EL PROYECTO + INVERSIÓN ============ -->
+    <section class="section soft">
+        <div class="container pd-cols">
+            <div>
+                <span class="eyebrow">El proyecto</span>
+                <h2 class="pd-h2">{{ p.titulo }}</h2>
+                {% if p.detalle %}
+                    <div class="pd-txt">{{ parrafos(p.detalle) }}</div>
+                {% elif not p.lista_amenidades %}
+                    <div class="pd-txt"><p>Escríbenos y un asesor te cuenta todos los detalles: tipos de vivienda, disponibilidad y formas de pago.</p></div>
+                {% endif %}
+                {% if p.lista_amenidades %}
+                    <h3 class="pd-h3">Amenidades y características</h3>
+                    <ul class="pd-amen">
+                        {% for a in p.lista_amenidades %}
+                        <li><ion-icon name="{{ icono_amenidad(a) }}" aria-hidden="true"></ion-icon><strong>{{ a }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <aside class="pd-inv" aria-label="Información de compra">
+                {% set metricas = [('Precio desde', p.precio_desde), ('Prima estimada', p.prima), ('Cuota mensual estimada', p.cuota), ('Financiamiento', p.financiamiento)] | selectattr(1) | list %}
+                {% if metricas or p.avance is not none %}
+                    <h3>Invierte en tu próximo hogar</h3>
+                    <div class="pd-metricas">
+                        {% for etiqueta, valor in metricas %}
+                        <div class="pd-metrica"><span>{{ etiqueta }}</span><strong>{{ valor }}</strong></div>
+                        {% endfor %}
+                        {% if p.avance is not none %}
+                        <div class="pd-metrica pd-metrica-av">
+                            <span>Avance de obra</span>
+                            <strong>{{ p.avance }}%</strong>
+                            <div class="pd-barra" role="progressbar" aria-valuenow="{{ p.avance }}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de obra"><span style="width:{{ p.avance }}%"></span></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if metricas %}<p class="pd-nota">Valores de referencia, sujetos a cambios y a la aprobación del financiamiento. Confirma las condiciones vigentes con un asesor.</p>{% endif %}
+                {% else %}
+                    <h3>¿Te interesa este proyecto?</h3>
+                    <p class="pd-inv-txt">Te contamos precios, disponibilidad y formas de pago sin compromiso.</p>
+                {% endif %}
+                <a class="btn pd-inv-btn" href="{{ ws }}" target="_blank" rel="noopener">Quiero más información <span aria-hidden="true">↗</span></a>
+            </aside>
+        </div>
+    </section>
+
+    <!-- ============ ENTORNO ============ -->
+    {% if p.entorno_titulo or p.entorno_texto %}
+    <section class="section">
+        <div class="container">
+            <div class="pd-head">
+                <div>
+                    <span class="eyebrow">Entorno y conectividad</span>
+                    <h2>{{ p.entorno_titulo or ('¿Qué hay cerca de ' ~ p.titulo ~ '?') }}</h2>
+                </div>
+                {% if p.ubicacion %}<p><ion-icon name="location-outline" aria-hidden="true"></ion-icon> {{ p.ubicacion }}</p>{% endif %}
+            </div>
+            {% if p.entorno_texto %}<div class="pd-zona">{{ parrafos(p.entorno_texto) }}</div>{% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    <p class="container pd-volver"><a href="{{ url_for('proyectos') }}"><ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Ver todos los proyectos</a></p>
+</main>
+
+{% if archivos %}
+<!-- ============ VISOR DE FOTOS Y VIDEOS ============ -->
+<div class="pd-visor" id="pd-visor" role="dialog" aria-modal="true" aria-label="Galería de {{ p.titulo }}" hidden
+     data-media='{{ archivos | tojson }}' data-uploads="{{ url_for('static', filename='uploads/') }}">
+    <button type="button" class="pd-visor-x" data-cerrar aria-label="Cerrar"><ion-icon name="close-outline"></ion-icon></button>
+    <button type="button" class="pd-visor-nav prev" data-mover="-1" aria-label="Anterior"><ion-icon name="chevron-back-outline"></ion-icon></button>
+    <div class="pd-visor-media" id="pd-visor-media"></div>
+    <button type="button" class="pd-visor-nav next" data-mover="1" aria-label="Siguiente"><ion-icon name="chevron-forward-outline"></ion-icon></button>
+    <p class="pd-visor-n" id="pd-visor-n" aria-live="polite"></p>
+</div>
+{% endif %}
+
+{% include '_footer.html' %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/proyecto.js') }}?v={{ asset_v }}" defer></script>
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

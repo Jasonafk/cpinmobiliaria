@@ -82,7 +82,16 @@
             {% for p in proyectos %}
             <li>
                 {{ mini(p.imagenes[0].imagen if p.imagenes else None) }}
-                <div class="ad-li-t"><strong>{{ p.titulo }}</strong><small>{{ p.imagenes|length }} archivo{{ '' if p.imagenes|length == 1 else 's' }} · {{ p.fecha_publicacion.strftime('%d/%m/%Y') }}</small></div>
+                <div class="ad-li-t"><strong>{{ p.titulo }}</strong><small>{{ p.imagenes|length }} archivo{{ '' if p.imagenes|length == 1 else 's' }} · {{ p.fecha_publicacion.strftime('%d/%m/%Y') }}</small>
+                    <form method="POST" action="{{ url_for('admin_proyecto_avance', proyecto_id=p.id) }}" class="ad-li-av">
+                        <input type="hidden" name="volver" value="{{ url_for('admin_dashboard') }}#proyectos">
+                        <span class="ad-li-bar" aria-hidden="true"><span style="width:{{ p.avance or 0 }}%"></span></span>
+                        <label class="sr-only" for="av-{{ p.id }}">Avance de {{ p.titulo }} (vacío para ocultarlo)</label>
+                        <input type="number" id="av-{{ p.id }}" name="avance" min="0" max="100" step="1" value="{{ p.avance if p.avance is not none else '' }}" placeholder="—">
+                        <span class="pc">%</span>
+                        <button type="submit">Guardar</button>
+                    </form>
+                </div>
                 <a class="ad-ico" href="{{ url_for('admin_proyecto_editar', proyecto_id=p.id) }}" title="Editar" aria-label="Editar {{ p.titulo }}"><ion-icon name="pencil-outline"></ion-icon></a>
                 {{ borrar(url_for('admin_proyecto_eliminar', proyecto_id=p.id), p.titulo, 'proyectos') }}
             </li>

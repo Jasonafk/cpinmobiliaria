@@ -26,6 +26,30 @@ class Proyecto(db.Model):
     descripcion = db.Column(db.Text, nullable=True)
     fecha_publicacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
+    # ----- Ficha del proyecto (todo opcional; lo vacío no se muestra) -----
+    avance = db.Column(db.Integer, nullable=True)                # 0–100 %; vacío = no mostrar
+    estado = db.Column(db.String(40), nullable=True)             # "En desarrollo", "Próximamente"...
+    ubicacion = db.Column(db.String(150), nullable=True)         # "Nejapa · San Salvador"
+    eslogan = db.Column(db.String(150), nullable=True)           # título grande del encabezado
+    logo = db.Column(db.String(255), nullable=True)              # logo del proyecto (static/uploads)
+    color = db.Column(db.String(20), nullable=True)              # color del encabezado (ver COLORES_PROYECTO)
+    detalle = db.Column(db.Text, nullable=True)                  # texto largo de «El proyecto»
+    amenidades = db.Column(db.Text, nullable=True)               # una por línea
+    precio_desde = db.Column(db.String(60), nullable=True)
+    prima = db.Column(db.String(60), nullable=True)
+    cuota = db.Column(db.String(60), nullable=True)
+    financiamiento = db.Column(db.String(60), nullable=True)
+    entorno_titulo = db.Column(db.String(150), nullable=True)
+    entorno_texto = db.Column(db.Text, nullable=True)
+
+    @property
+    def lista_amenidades(self):
+        return [a.strip(" •-\t") for a in (self.amenidades or "").splitlines() if a.strip(" •-\t")]
+
+    @property
+    def tiene_datos_de_compra(self):
+        return any([self.precio_desde, self.prima, self.cuota, self.financiamiento])
+
     imagenes = db.relationship(
         "ProyectoImagen",
         backref="proyecto",

@@ -54,15 +54,100 @@
                 <p class="ad-help">Para videos grandes: súbelos a YouTube (como «no listado» si quieres) y pega aquí el enlace. Se reproducen dentro de la página sin ocupar espacio del sitio.</p>
             </div>
             <ul class="ad-tips">
-                <li>La <strong>portada</strong> es el primer archivo del carrusel.</li>
+                <li>La <strong>portada</strong> es la foto principal de la tarjeta y de la galería del proyecto.</li>
                 <li>Videos admitidos: MP4, WEBM, MOV y OGG. Máximo <strong>90 MB</strong> en total por envío.</li>
                 <li>Si tu video pesa más, expórtalo en MP4 (H.264) a 720p o 1080p.</li>
             </ul>
+        </section>
+
+        <section class="ad-panel">
+            <h2><span class="ad-n">3</span> Encabezado de la página</h2>
+            <p class="ad-help ad-intro">Así se ve la parte de arriba cuando alguien abre el proyecto. Lo que dejes vacío no aparece.</p>
+            <div class="ad-two">
+                {% call campo('estado', 'Estado', opcional=True, ayuda='Elige uno o escribe otro.') %}
+                    <input type="text" id="estado" name="estado" maxlength="40" list="estados-proyecto" placeholder="Ej. En desarrollo" value="{{ proyecto.estado or '' if proyecto else '' }}">
+                    <datalist id="estados-proyecto">{% for e in ESTADOS_PROYECTO %}<option value="{{ e }}">{% endfor %}</datalist>
+                {% endcall %}
+                {% call campo('ubicacion', 'Ubicación', opcional=True, ayuda='Municipio y departamento.') %}
+                    <input type="text" id="ubicacion" name="ubicacion" maxlength="150" placeholder="Ej. Nejapa · San Salvador" value="{{ proyecto.ubicacion or '' if proyecto else '' }}">
+                {% endcall %}
+            </div>
+            {% call campo('eslogan', 'Frase principal', opcional=True, ayuda='Es el título grande del encabezado. Si la dejas vacía, se usa el nombre del proyecto.') %}
+                <input type="text" id="eslogan" name="eslogan" maxlength="150" placeholder="Ej. Un lugar para llamar hogar." value="{{ proyecto.eslogan or '' if proyecto else '' }}" data-contar="150">
+            {% endcall %}
+
+            <fieldset class="ad-colores">
+                <legend>Color del encabezado</legend>
+                {% set color_actual = (proyecto.color if proyecto and proyecto.color else 'azul') %}
+                {% for clave, (nombre, hex) in COLORES_PROYECTO.items() %}
+                <label class="ad-color"><input type="radio" name="color" value="{{ clave }}" {{ 'checked' if clave == color_actual }}><span class="ad-color-m" style="background:{{ hex }}"></span>{{ nombre }}</label>
+                {% endfor %}
+            </fieldset>
+
+            <div class="ad-field">
+                <label for="logo">Logo del proyecto <em>(opcional)</em></label>
+                {% if proyecto and proyecto.logo %}
+                <div class="ad-logo-actual">
+                    <img src="{{ url_for('static', filename='uploads/' ~ proyecto.logo) }}" alt="Logo actual">
+                    <label class="ad-quitar"><input type="checkbox" name="quitar_logo" value="1"> Quitar logo</label>
+                </div>
+                {% endif %}
+                {{ drop('logo', 'logo', tipos='image/*', titulo=('Cambiar logo' if proyecto and proyecto.logo else 'Arrastra el logo aquí'), ayuda='PNG con fondo transparente, en blanco o claro') }}
+            </div>
+        </section>
+
+        <section class="ad-panel">
+            <h2><span class="ad-n">4</span> El proyecto</h2>
+            {% call campo('detalle', 'Descripción detallada', opcional=True, ayuda='Texto largo de la sección «El proyecto». Si está vacía, se usa la descripción del paso 1.') %}
+                <textarea id="detalle" name="detalle" rows="6" placeholder="Concepto, tipos de vivienda, lo que lo hace especial…">{{ proyecto.detalle or '' if proyecto else '' }}</textarea>
+            {% endcall %}
+            {% call campo('amenidades', 'Amenidades y características', opcional=True, ayuda='Una por línea. El ícono se elige solo según la palabra (áreas verdes, calles, seguridad, piscina…).') %}
+                <textarea id="amenidades" name="amenidades" rows="6" placeholder="Calles urbanizadas&#10;Áreas verdes&#10;Seguridad 24/7&#10;Conectividad">{{ proyecto.amenidades or '' if proyecto else '' }}</textarea>
+            {% endcall %}
+        </section>
+
+        <section class="ad-panel">
+            <h2><span class="ad-n">5</span> Precios y financiamiento</h2>
+            <p class="ad-help ad-intro">Aparecen en el recuadro «Invierte en tu próximo hogar». Escríbelos tal como quieres que se lean.</p>
+            <div class="ad-two">
+                {% call campo('precio_desde', 'Precio desde', opcional=True) %}
+                    <input type="text" id="precio_desde" name="precio_desde" maxlength="60" placeholder="Ej. $169,900" value="{{ proyecto.precio_desde or '' if proyecto else '' }}">
+                {% endcall %}
+                {% call campo('prima', 'Prima', opcional=True) %}
+                    <input type="text" id="prima" name="prima" maxlength="60" placeholder="Ej. 15% · $25,485" value="{{ proyecto.prima or '' if proyecto else '' }}">
+                {% endcall %}
+                {% call campo('cuota', 'Cuota mensual', opcional=True) %}
+                    <input type="text" id="cuota" name="cuota" maxlength="60" placeholder="Ej. $1,050" value="{{ proyecto.cuota or '' if proyecto else '' }}">
+                {% endcall %}
+                {% call campo('financiamiento', 'Financiamiento', opcional=True) %}
+                    <input type="text" id="financiamiento" name="financiamiento" maxlength="60" placeholder="Ej. Hasta 25 años" value="{{ proyecto.financiamiento or '' if proyecto else '' }}">
+                {% endcall %}
+            </div>
+        </section>
+
+        <section class="ad-panel">
+            <h2><span class="ad-n">6</span> Entorno y conectividad</h2>
+            {% call campo('entorno_titulo', 'Título', opcional=True) %}
+                <input type="text" id="entorno_titulo" name="entorno_titulo" maxlength="150" placeholder="Ej. Nejapa: una zona con oportunidades." value="{{ proyecto.entorno_titulo or '' if proyecto else '' }}">
+            {% endcall %}
+            {% call campo('entorno_texto', 'Texto', opcional=True, ayuda='Comercio, servicios y vías cercanas. Deja una línea en blanco entre párrafos.') %}
+                <textarea id="entorno_texto" name="entorno_texto" rows="5" placeholder="¿Qué hay cerca? ¿Cómo se llega?">{{ proyecto.entorno_texto or '' if proyecto else '' }}</textarea>
+            {% endcall %}
         </section>
     </div>
 
     <aside class="ad-form-side">
         <div class="ad-panel ad-sticky">
+            {% set av = proyecto.avance if proyecto and proyecto.avance is not none else None %}
+            <div class="ad-avance" data-avance>
+                <div class="ad-avance-h">
+                    <h2><ion-icon name="construct-outline"></ion-icon> Avance de obra</h2>
+                    <output class="ad-avance-n" for="avance"><span data-avance-n>{{ av if av is not none else 0 }}</span>%</output>
+                </div>
+                <input type="range" id="avance" name="avance" min="0" max="100" step="1" value="{{ av if av is not none else 0 }}" aria-label="Porcentaje de avance" {{ 'disabled' if av is none }}>
+                <div class="ad-avance-barra" aria-hidden="true"><span style="width:{{ av if av is not none else 0 }}%"></span></div>
+                <label class="ad-check"><input type="checkbox" name="mostrar_avance" value="1" data-avance-on {{ 'checked' if av is not none }}> Mostrar el avance en el sitio</label>
+            </div>
             <h2>{{ 'Guardar' if proyecto else 'Publicar' }}</h2>
             <p class="ad-help">Revisa el título y los archivos antes de {{ 'guardar' if proyecto else 'publicar' }}.</p>
             <button type="submit" class="ad-btn primary block" id="btn-publicar"><ion-icon name="{{ 'checkmark-outline' if proyecto else 'cloud-upload-outline' }}"></ion-icon> <span>{{ 'Guardar cambios' if proyecto else 'Publicar proyecto' }}</span></button>

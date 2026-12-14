@@ -37,8 +37,43 @@ app.config["MAX_CONTENT_LENGTH"] = 95 * 1024 * 1024
 
 db.init_app(app)
 
+# Columnas que se agregaron después de crear las tablas. create_all() no agrega columnas a tablas
+# que ya existen, así que se agregan aquí una sola vez (si ya están, no se hace nada).
+COLUMNAS_NUEVAS = {
+    "proyectos": {
+        "avance": "INTEGER NULL",
+        "estado": "VARCHAR(40) NULL",
+        "ubicacion": "VARCHAR(150) NULL",
+        "eslogan": "VARCHAR(150) NULL",
+        "logo": "VARCHAR(255) NULL",
+        "color": "VARCHAR(20) NULL",
+        "detalle": "TEXT NULL",
+        "amenidades": "TEXT NULL",
+        "precio_desde": "VARCHAR(60) NULL",
+        "prima": "VARCHAR(60) NULL",
+        "cuota": "VARCHAR(60) NULL",
+        "financiamiento": "VARCHAR(60) NULL",
+        "entorno_titulo": "VARCHAR(150) NULL",
+        "entorno_texto": "TEXT NULL",
+    },
+}
+
+
+def agregar_columnas_faltantes():
+    from sqlalchemy import inspect, text
+    inspector = inspect(db.engine)
+    for tabla, columnas in COLUMNAS_NUEVAS.items():
+        existentes = {c["name"] for c in inspector.get_columns(tabla)}
+        for nombre, tipo in columnas.items():
+            if nombre not in existentes:
+                with db.engine.begin() as conexion:
+                    conexion.execute(text(f"ALTER TABLE {tabla} ADD COLUMN {nombre} {tipo}"))
+                app.logger.warning("Columna agregada: %s.%s", tabla, nombre)
+
+
 with app.app_context():
     db.create_all()  # crea las tablas nuevas que falten (no toca las existentes)
+    agregar_columnas_faltantes()
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -53,7 +88,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "27"
+ASSET_VERSION = "28"
 
 
 @app.context_processor
@@ -192,6 +227,104 @@ def borrar_archivo_subido(nombre):
         os.remove(ruta)
 
 
+# ----- Ficha de los proyectos -----
+# Color del encabezado de la página de cada proyecto (clave guardada → nombre, color).
+COLORES_PROYECTO = {
+    "azul": ("Azul noche", "#0b0d52"),
+    "verde": ("Verde bosque", "#0c260c"),
+    "marca": ("Azul CP MÁS", "#02315b"),
+}
+ESTADOS_PROYECTO = ["En desarrollo", "Preventa", "Próximamente", "Entregado"]
+
+# Ícono de cada amenidad según sus palabras (la primera coincidencia gana).
+_ICONOS_AMENIDAD = [
+    (("calle", "pavimen", "urbaniz"), "trail-sign-outline"),
+    (("verde", "jardin", "jardín", "parque", "arbol", "árbol"), "leaf-outline"),
+    (("piscina", "agua"), "water-outline"),
+    (("seguridad", "vigilan", "garita", "acceso controlado", "muro"), "shield-checkmark-outline"),
+    (("recrea", "juego", "cancha", "deport", "niño"), "football-outline"),
+    (("conect", "acceso", "vía", "via ", "carretera", "ubicaci"), "navigate-outline"),
+    (("parqueo", "estacionamiento", "cochera", "garaje"), "car-outline"),
+    (("luz", "energ", "eléctr", "electr", "solar"), "flash-outline"),
+    (("diseño", "diseno", "moderno", "arquitect"), "sparkles-outline"),
+    (("vivienda", "casa", "hogar", "lote", "terreno"), "home-outline"),
+    (("comercio", "tienda", "local"), "storefront-outline"),
+    (("escuela", "colegio"), "school-outline"),
+]
+
+
+def icono_amenidad(texto):
+    t = (texto or "").lower()
+    for palabras, icono in _ICONOS_AMENIDAD:
+        if any(p in t for p in palabras):
+            return icono
+    return "checkmark-circle-outline"
+
+
+def color_proyecto(clave):
+    return COLORES_PROYECTO.get(clave or "azul", COLORES_PROYECTO["azul"])[1]
+
+
+def leer_ficha_del_formulario(proyecto):
+    """Copia los campos de la ficha del formulario al proyecto. Devuelve un mensaje de error o None.
+    El logo se procesa aparte (ver leer_logo_del_formulario)."""
+    f = request.form
+    avance_txt = f.get("avance", "").strip().replace("%", "")
+    if avance_txt and f.get("mostrar_avance"):
+        try:
+            avance = round(float(avance_txt))
+        except ValueError:
+            return "El avance debe ser un número entre 0 y 100."
+        if not 0 <= avance <= 100:
+            return "El avance debe estar entre 0 % y 100 %."
+        proyecto.avance = avance
+    else:
+        proyecto.avance = None
+
+    def texto(nombre, largo):
+        valor = f.get(nombre, "").strip()
+        return valor[:largo] or None
+
+    proyecto.estado = texto("estado", 40)
+    proyecto.ubicacion = texto("ubicacion", 150)
+    proyecto.eslogan = texto("eslogan", 150)
+    proyecto.detalle = texto("detalle", 20000)
+    proyecto.amenidades = texto("amenidades", 5000)
+    proyecto.precio_desde = texto("precio_desde", 60)
+    proyecto.prima = texto("prima", 60)
+    proyecto.cuota = texto("cuota", 60)
+    proyecto.financiamiento = texto("financiamiento", 60)
+    proyecto.entorno_titulo = texto("entorno_titulo", 150)
+    proyecto.entorno_texto = texto("entorno_texto", 20000)
+    color = f.get("color", "azul")
+    proyecto.color = color if color in COLORES_PROYECTO else "azul"
+    return None
+
+
+def validar_logo_del_formulario():
+    """Revisa el logo subido (opcional). Devuelve (archivo o None, error o None)."""
+    archivo = request.files.get("logo")
+    if not archivo or archivo.filename == "":
+        return None, None
+    if not allowed_file(archivo.filename, ALLOWED_IMAGE_EXTENSIONS):
+        return None, f"El logo debe ser una imagen (PNG, JPG, WEBP o GIF): {archivo.filename}"
+    return archivo, None
+
+
+def aplicar_logo(proyecto, archivo_logo):
+    """Reemplaza o quita el logo según el formulario (se llama después de validar todo)."""
+    if archivo_logo:
+        borrar_archivo_subido(proyecto.logo)
+        proyecto.logo = guardar_imagen(archivo_logo)
+    elif request.form.get("quitar_logo") and proyecto.logo:
+        borrar_archivo_subido(proyecto.logo)
+        proyecto.logo = None
+
+
+app.jinja_env.globals["icono_amenidad"] = icono_amenidad
+app.jinja_env.globals["color_proyecto"] = color_proyecto
+app.jinja_env.globals["COLORES_PROYECTO"] = COLORES_PROYECTO
+app.jinja_env.globals["ESTADOS_PROYECTO"] = ESTADOS_PROYECTO
 app.jinja_env.globals["es_video"] = es_video
 app.jinja_env.globals["es_youtube"] = es_youtube
 app.jinja_env.globals["youtube_id"] = youtube_id
@@ -427,7 +560,17 @@ def admin_proyecto_nuevo():
                 flash(f"Formato no permitido: {archivo.filename}", "error")
                 return redirect(url_for("admin_proyecto_nuevo"))
 
+        archivo_logo, error_logo = validar_logo_del_formulario()
+        if error_logo:
+            flash(error_logo, "error")
+            return redirect(url_for("admin_proyecto_nuevo"))
+
         nuevo_proyecto = Proyecto(titulo=titulo, descripcion=descripcion)
+        error_ficha = leer_ficha_del_formulario(nuevo_proyecto)
+        if error_ficha:
+            flash(error_ficha, "error")
+            return redirect(url_for("admin_proyecto_nuevo"))
+        aplicar_logo(nuevo_proyecto, archivo_logo)
         db.session.add(nuevo_proyecto)
         db.session.flush()  # asigna el id antes del commit, para poder usarlo abajo
 
@@ -440,7 +583,7 @@ def admin_proyecto_nuevo():
         db.session.commit()
 
         flash("Proyecto publicado correctamente.", "success")
-        return redirect(url_for("proyectos"))
+        return redirect(url_for("proyecto_detalle", proyecto_id=nuevo_proyecto.id))
 
     return render_template("admin/proyecto_form.html", proyecto=None)
 
@@ -479,6 +622,14 @@ def admin_proyecto_editar(proyecto_id):
             flash("El proyecto debe tener al menos una foto, video o enlace de YouTube.", "error")
             return redirect(url_for("admin_proyecto_editar", proyecto_id=proyecto.id))
 
+        archivo_logo, error_logo = validar_logo_del_formulario()
+        error_ficha = error_logo or leer_ficha_del_formulario(proyecto)
+        if error_ficha:
+            db.session.rollback()
+            flash(error_ficha, "error")
+            return redirect(url_for("admin_proyecto_editar", proyecto_id=proyecto.id))
+
+        aplicar_logo(proyecto, archivo_logo)
         proyecto.titulo = titulo
         proyecto.descripcion = descripcion
 
@@ -502,9 +653,35 @@ def admin_proyecto_editar(proyecto_id):
 
         db.session.commit()
         flash("Proyecto actualizado.", "success")
-        return redirect(url_for("proyectos"))
+        return redirect(url_for("proyecto_detalle", proyecto_id=proyecto.id))
 
     return render_template("admin/proyecto_form.html", proyecto=proyecto)
+
+
+@app.route("/admin/proyectos/<int:proyecto_id>/avance", methods=["POST"])
+@login_required
+def admin_proyecto_avance(proyecto_id):
+    """Cambio rápido del porcentaje de avance desde el panel o la página del proyecto."""
+    proyecto = db.session.get(Proyecto, proyecto_id)
+    if proyecto is None:
+        abort(404)
+    texto = request.form.get("avance", "").strip().replace("%", "")
+    if texto == "":
+        proyecto.avance = None
+        mensaje = f"Se ocultó el avance de «{proyecto.titulo}»."
+    else:
+        try:
+            valor = round(float(texto))
+        except ValueError:
+            valor = -1
+        if not 0 <= valor <= 100:
+            flash("El avance debe ser un número entre 0 y 100.", "error")
+            return volver_a(url_for("proyecto_detalle", proyecto_id=proyecto.id))
+        proyecto.avance = valor
+        mensaje = f"Avance de «{proyecto.titulo}» actualizado a {valor} %."
+    db.session.commit()
+    flash(mensaje, "success")
+    return volver_a(url_for("proyecto_detalle", proyecto_id=proyecto.id))
 
 
 @app.route("/admin/proyectos/eliminar/<int:proyecto_id>", methods=["POST"])
@@ -516,6 +693,7 @@ def admin_proyecto_eliminar(proyecto_id):
 
     for img in proyecto.imagenes:
         borrar_archivo_subido(img.imagen)  # ignora los enlaces de YouTube
+    borrar_archivo_subido(proyecto.logo)
 
     db.session.delete(proyecto)  # borra también sus ProyectoImagen (cascade)
     db.session.commit()
@@ -1148,7 +1326,19 @@ def conocimiento_del_sitio():
     try:
         proyectos_db = Proyecto.query.order_by(Proyecto.fecha_publicacion.desc()).limit(12).all()
         if proyectos_db:
-            partes.append("PROYECTOS PUBLICADOS:\n" + "\n".join(f"- {p.titulo}: {_recortar(p.descripcion, 220)}" for p in proyectos_db))
+            def ficha(p):
+                datos = [d for d in [
+                    p.estado, p.ubicacion,
+                    f"avance de obra {p.avance}%" if p.avance is not None else None,
+                    f"precio desde {p.precio_desde}" if p.precio_desde else None,
+                    f"prima {p.prima}" if p.prima else None,
+                    f"cuota {p.cuota}" if p.cuota else None,
+                    f"financiamiento {p.financiamiento}" if p.financiamiento else None,
+                    ("amenidades: " + ", ".join(p.lista_amenidades[:8])) if p.lista_amenidades else None,
+                ] if d]
+                extra = f" ({'; '.join(datos)})" if datos else ""
+                return f"- {p.titulo}{extra} [página: /proyectos/{p.id}]: {_recortar(p.descripcion, 220)}"
+            partes.append("PROYECTOS PUBLICADOS:\n" + "\n".join(ficha(p) for p in proyectos_db))
         props = PropiedadCatalogo.query.order_by(PropiedadCatalogo.fecha_publicacion.desc()).limit(15).all()
         if props:
             partes.append("CATÁLOGO DE PROPIEDADES:\n" + "\n".join(
@@ -1173,7 +1363,7 @@ LIBERTAD PARA RESPONDER:
 - Manda al asesor SOLO cuando realmente aporte: precios o disponibilidad exactos, citas y visitas, negociación, trámites legales o financieros concretos. No lo repitas en cada respuesta (a lo sumo 1 de cada 3). Cuando no sepas algo, dilo con honestidad y ofrece lo que sí puedes hacer, en lugar de redirigir de inmediato.
 
 QUÉ HACE CP MÁS: vende y alquila casas, terrenos, apartamentos y locales; ayuda a comprar con asesoría de principio a fin; limpia y prepara terrenos (corte de grama, retiro de escombros, delimitación, preparación para construir); desarrolla proyectos inmobiliarios.
-CONTACTO: WhatsApp y teléfono {TEL_VISIBLE}, correo {CORREO_CONTACTO}, Instagram @cpmas_inmobiliaria.
+CONTACTO: WhatsApp y teléfono {TEL_VISIBLE}, correo {CORREO_CONTACTO}, Instagram @cpmas_inmobiliaria, canal de YouTube https://www.youtube.com/@CPMAS_Inmobiliaria (videos de los proyectos y sus avances).
 PÁGINAS DEL SITIO: Proyectos, Catálogo, Ubicaciones (mapa), Contacto, Blog, Equipo, Calculadora, y Servicios (vender/alquilar, comprar, limpieza de terrenos).
 
 LÍMITES (importantes):

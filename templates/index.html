@@ -9,7 +9,7 @@
 {% set correo = 'cpmasinmobiliaria@gmail.com' %}
 {% set instagram_url = 'https://www.instagram.com/cpmas_inmobiliaria/' %}
 {% set facebook_url = 'https://www.facebook.com/profile.php?id=61574751096781&locale=es_LA' %}
-{% set youtube_url = '' %}
+{% set youtube_url = 'https://www.youtube.com/@CPMAS_Inmobiliaria' %}
 
 <!DOCTYPE html>
 <html lang="es">
@@ -303,6 +303,7 @@
                     <a href="{{ tel_href }}">{{ tel_visible }}</a>
                     <a href="mailto:{{ correo }}">{{ correo }}</a>
                     {% if instagram_url %}<a href="{{ instagram_url }}" target="_blank" rel="noopener">@cpmas_inmobiliaria</a>{% endif %}
+                    {% if youtube_url %}<a href="{{ youtube_url }}" target="_blank" rel="noopener">YouTube: @CPMAS_Inmobiliaria</a>{% endif %}
                 </div>
             </div>
         </div>
