@@ -61,20 +61,38 @@
     {% endwith %}
 
     <!-- ============ ENCABEZADO ============ -->
-    <section class="pd-hero" style="--pd-color: {{ color }}">
+    {% set foto = url_for('static', filename='uploads/' ~ intro.portada) if intro.portada else ('https://i.ytimg.com/vi/' ~ intro.portada_yt ~ '/hqdefault.jpg' if intro.portada_yt else None) %}
+    {% set hay_visual = foto or p.logo %}
+    <section class="pd-hero{{ ' con-visual' if hay_visual else ' solo-texto' }}" style="--pd-color: {{ color }}">
         <div class="container">
             <nav class="pd-crumb" aria-label="Ruta de navegación">
                 <a href="{{ url_for('index') }}">Inicio</a> / <a href="{{ url_for('proyectos') }}">Proyectos</a> / <span aria-current="page">{{ p.titulo }}</span>
             </nav>
-            {% if p.logo %}
-                <img class="pd-logo" src="{{ url_for('static', filename='uploads/' ~ p.logo) }}" alt="{{ p.titulo }}">
-            {% elif p.eslogan %}
-                <p class="pd-nombre">{{ p.titulo }}</p>
-            {% endif %}
-            {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
-            <h1>{{ p.eslogan or p.titulo }}</h1>
-            {% if p.descripcion %}<div class="pd-hero-txt">{{ parrafos(p.descripcion) }}</div>{% endif %}
-            <a class="btn white" href="{{ url_for('contacto') }}">Solicitar información <span aria-hidden="true">↗</span></a>
+            <div class="pd-hero-in">
+                <div class="pd-hero-col">
+                    {% if p.eslogan and not p.logo %}<p class="pd-nombre">{{ p.titulo }}</p>{% endif %}
+                    {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
+                    <h1>{{ p.eslogan or p.titulo }}</h1>
+                    {% if intro.subtitulo %}<p class="pd-sub">{{ intro.subtitulo }}</p>{% endif %}
+                    {% if intro.resumen %}<p class="pd-hero-p">{{ intro.resumen }}</p>{% endif %}
+                    <div class="pd-hero-btns">
+                        <a class="btn white" href="{{ url_for('contacto') }}">Solicitar información <span aria-hidden="true">↗</span></a>
+                        {% if intro.cuerpo or p.lista_amenidades %}<a class="pd-mas-link" href="#el-proyecto">Conoce el proyecto <span aria-hidden="true">↓</span></a>{% endif %}
+                    </div>
+                </div>
+                {% if hay_visual %}
+                <div class="pd-hero-vis{{ ' solo-logo' if not foto }}">
+                    {% if foto %}<img class="pd-hero-foto" src="{{ foto }}" alt="">{% endif %}
+                    {% if p.logo %}<img class="pd-hero-logo" src="{{ url_for('static', filename='uploads/' ~ p.logo) }}" alt="Logo de {{ p.titulo }}">{% endif %}
+                    {% if p.avance is not none and foto %}
+                    <div class="pd-hero-av">
+                        <span><strong>{{ p.avance }}%</strong> de avance</span>
+                        <div class="pd-barra" aria-hidden="true"><span style="width:{{ p.avance }}%"></span></div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
         </div>
     </section>
 
@@ -112,13 +130,13 @@
     {% endif %}
 
     <!-- ============ EL PROYECTO + INVERSIÓN ============ -->
-    <section class="section soft">
+    <section class="section soft" id="el-proyecto">
         <div class="container pd-cols">
             <div>
                 <span class="eyebrow">El proyecto</span>
                 <h2 class="pd-h2">{{ p.titulo }}</h2>
-                {% if p.detalle %}
-                    <div class="pd-txt">{{ parrafos(p.detalle) }}</div>
+                {% if intro.cuerpo %}
+                    <div class="pd-txt">{{ parrafos(intro.cuerpo) }}</div>
                 {% elif not p.lista_amenidades %}
                     <div class="pd-txt"><p>Escríbenos y un asesor te cuenta todos los detalles: tipos de vivienda, disponibilidad y formas de pago.</p></div>
                 {% endif %}

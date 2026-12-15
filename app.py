@@ -88,7 +88,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "28"
+ASSET_VERSION = "29"
 
 
 @app.context_processor
@@ -350,7 +350,47 @@ def proyecto_detalle(proyecto_id):
     proyecto = db.session.get(Proyecto, proyecto_id)
     if proyecto is None:
         abort(404)
-    return render_template("proyecto_detalle.html", proyecto=proyecto)
+    return render_template("proyecto_detalle.html", proyecto=proyecto, intro=intro_del_proyecto(proyecto))
+
+
+def intro_del_proyecto(proyecto, limite=280):
+    """Prepara el texto del encabezado para que no se llene con una descripción larga.
+    - quita líneas que solo repiten el nombre del proyecto;
+    - si el primer párrafo es corto (una frase), se usa como subtítulo;
+    - el resto se resume en ~280 caracteres y el texto completo pasa a «El proyecto»."""
+    texto = (proyecto.descripcion or "").replace("\r", "")
+    titulo = (proyecto.titulo or "").strip().lower()
+    lineas = [l for l in texto.split("\n") if l.strip().lower() != titulo]
+    bloques = [b.strip() for b in "\n".join(lineas).split("\n\n") if b.strip()]
+    # Si el primer bloque empieza con una frase corta en su propia línea, se separa (posible subtítulo).
+    if bloques:
+        primeras = [l.strip() for l in bloques[0].split("\n") if l.strip()]
+        if len(primeras) > 1 and len(primeras[0]) <= 90:
+            bloques = [primeras[0], "\n".join(primeras[1:])] + bloques[1:]
+    parrafos = [" ".join(b.split()) for b in bloques]
+
+    subtitulo = None
+    if len(parrafos) > 1 and len(parrafos[0]) <= 90 and not proyecto.eslogan:
+        subtitulo = parrafos.pop(0)
+        bloques.pop(0)
+
+    resto = " ".join(parrafos)
+    recortado = len(resto) > limite
+    if recortado:
+        corte = resto[:limite].rsplit(" ", 1)[0].rstrip(",;:.")
+        resumen = corte + "…"
+    else:
+        resumen = resto
+
+    # Si no hay «descripción detallada», el texto completo se muestra en «El proyecto».
+    cuerpo = proyecto.detalle or ("\n\n".join(bloques) if recortado else None)
+
+    portada = next((i.imagen for i in proyecto.imagenes if not es_video(i.imagen)), None)
+    portada_yt = None
+    if not portada:
+        portada_yt = next((youtube_id(i.imagen) for i in proyecto.imagenes if es_youtube(i.imagen)), None)
+    return {"subtitulo": subtitulo, "resumen": resumen, "recortado": recortado,
+            "cuerpo": cuerpo, "portada": portada, "portada_yt": portada_yt}
 
 
 @app.route("/blog")
