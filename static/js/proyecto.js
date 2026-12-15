@@ -93,3 +93,23 @@
         x0 = null;
     });
 })();
+
+/* Mapa pequeño de «Entorno» (solo si el proyecto tiene un pin en Ubicaciones). */
+window.addEventListener("load", function () {
+    var caja = document.getElementById("pd-mapa");
+    if (!caja) { return; }
+    if (typeof L === "undefined") {
+        caja.style.height = "auto";
+        caja.innerHTML = '<p class="pd-mapa-error">No se pudo cargar el mapa. Usa «Cómo llegar».</p>';
+        return;
+    }
+    var lat = parseFloat(caja.getAttribute("data-lat"));
+    var lng = parseFloat(caja.getAttribute("data-lng"));
+    var mapa = L.map(caja, { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView([lat, lng], 14);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(mapa);
+    var icono = L.divIcon({ className: "pd-pin", html: "<span></span>", iconSize: [34, 44], iconAnchor: [17, 42] });
+    L.marker([lat, lng], { icon: icono, title: caja.getAttribute("data-nombre"), alt: caja.getAttribute("data-nombre") }).addTo(mapa);
+});

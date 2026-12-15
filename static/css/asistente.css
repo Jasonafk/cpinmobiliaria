@@ -10,7 +10,7 @@
 
 /* ---------- Lanzador (la mascota) ---------- */
 .cepi-lanzador { position: relative; display: block; width: 84px; height: 98px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cepi-lanzador .cepi-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 12px rgba(2,49,91,.28)); transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.cepi-lanzador .cepi-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 12px rgba(2,49,91,.28)); transition: transform .3s cubic-bezier(.22,1,.36,1); }
 .cepi-lanzador:hover .cepi-svg { transform: translateY(-4px) scale(1.06); }
 .cepi-lanzador:focus-visible { outline: 3px solid var(--c-menta); outline-offset: 4px; border-radius: 24px; }
 .cepi-punto { position: absolute; top: 46px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: #2fbf71; border: 3px solid #fff; }
@@ -35,7 +35,7 @@
 /* ---------- Globo de saludo ---------- */
 .cepi-globo { position: absolute; left: 70px; bottom: 62px; width: 230px; padding: 14px 32px 14px 16px; background: #fff; color: var(--c-texto);
               border: 1px solid var(--c-linea); border-radius: 18px 18px 18px 4px; box-shadow: 0 14px 34px rgba(2,49,91,.2); font-size: .84rem; line-height: 1.45;
-              animation: cepi-globo-in .45s cubic-bezier(.3,1.4,.5,1) both; }
+              animation: cepi-globo-in .45s cubic-bezier(.22,1,.36,1) both; }
 .cepi-globo strong { display: block; color: var(--c-azul); font-size: .92rem; margin-bottom: 3px; }
 .cepi-globo-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; background: none; color: #70828c; border-radius: 50%; cursor: pointer; display: grid; place-items: center; font-size: 1.1rem; }
 .cepi-globo-x:hover { background: var(--c-fondo); }
@@ -92,7 +92,7 @@
 .cepi-form button:hover { background: var(--c-azul); }
 .cepi-form button:disabled { opacity: .5; cursor: default; }
 .cepi-form button:focus-visible { outline: 3px solid var(--c-menta); outline-offset: 2px; }
-.cepi-nota { margin: 0; padding: 0 14px 10px; background: #fff; font-size: .68rem; color: #6a7c86; text-align: center; line-height: 1.4; }
+.cepi-nota { margin: 0; padding: 0 14px 10px; background: #fff; font-size: .74rem; color: #4f5f69; text-align: center; line-height: 1.4; }
 .cepi-nota a { color: var(--c-verde); font-weight: 700; }
 
 /* ---------- Tema oscuro ---------- */
@@ -104,13 +104,30 @@ html[data-theme="dark"] .cepi-chip { border-color: #5fc9b3; }
 html[data-theme="dark"] .cepi-chip:hover { background: #5fc9b3; color: #02315b; }
 html[data-theme="dark"] .cepi-cab { background: #0a2540; }
 
-/* ---------- Móvil ---------- */
+/* ---------- Móvil: Cepi y «Agenda tu cita» comparten una barra inferior ----------
+   Así ya no flotan sobre textos, filtros ni botones del contenido. */
 @media (max-width: 600px) {
-    .cepi { left: 12px; bottom: 14px; }
-    .cepi-lanzador { width: 68px; height: 80px; }
-    .cepi-globo { left: 58px; bottom: 50px; width: min(214px, calc(100vw - 92px)); }
+    body { padding-bottom: 74px; }
+    body::after {
+        content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 68px; z-index: 9990;
+        background: var(--surface, #fff); border-top: 1px solid var(--line, #e1e8e6);
+        box-shadow: 0 -6px 20px rgba(2, 49, 91, .08);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    html[data-theme="dark"] body::after { background: #0d1e2e; border-top-color: #27415a; }
+    .cepi { left: 10px; bottom: 4px; }
+    .cepi-lanzador { width: 56px; height: 64px; }
+    .cepi-punto { top: 30px; width: 12px; height: 12px; }
+    .btn-whatsapp, .marca .btn-whatsapp, .inicio .btn-whatsapp {
+        left: 80px !important; right: 12px !important; bottom: 10px !important;
+        justify-content: center; padding: 14px 18px !important; min-height: 48px; box-shadow: none !important;
+        transform: none !important;
+    }
+    .cepi-globo { left: 56px; bottom: 70px; width: min(240px, calc(100vw - 80px)); padding-right: 46px; }
+    .cepi-globo-x { width: 44px; height: 44px; top: -2px; right: -2px; }
     .cepi-panel { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: none; height: min(86vh, 640px); border-radius: 22px 22px 0 0; border-width: 1px 0 0; }
     body.cepi-abierto .btn-whatsapp { display: none; } /* el chat ya ofrece el botón de WhatsApp */
+    body.cepi-abierto::after { display: none; }
     .cepi-form input { font-size: 16px; } /* evita el zoom automático en iPhone */
 }
 

@@ -42,12 +42,11 @@
                 <span aria-current="page">{{ s.corto }}</span>
             </nav>
             <div class="svc-badge"><ion-icon name="{{ s.icono }}"></ion-icon></div>
-            <span class="eyebrow">Servicios</span>
             <h1>{{ s.titulo }}</h1>
             <p class="svc-sub">{{ s.subtitulo }}</p>
             <div class="svc-actions">
-                <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
-                <a class="btn ghost" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escríbenos por WhatsApp</a>
+                <a class="btn white" href="{{ url_for('contacto') }}">Enviar un mensaje <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                <a class="btn ghost" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escribir por WhatsApp</a>
             </div>
         </div>
     </section>
@@ -56,7 +55,6 @@
     <section class="section">
         <div class="container svc-intro">
             <div>
-                <span class="eyebrow">Cómo te ayudamos</span>
                 <h2>{{ s.intro_titulo }}</h2>
                 <p>{{ s.intro }}</p>
             </div>
@@ -73,7 +71,6 @@
     <section class="section soft">
         <div class="container">
             <div class="section-head">
-                <span class="eyebrow">Incluye</span>
                 <h2>¿Qué incluye este servicio?</h2>
             </div>
             <div class="svc-grid n{{ s.lista|length }}">
@@ -88,25 +85,16 @@
         </div>
     </section>
 
-    <!-- ============ VALORES DE MARCA ============ -->
-    <section class="svc-values" aria-label="Nuestros valores">
-        <div class="container svc-values-grid">
-            <div><span class="svc-v-ico"><ion-icon name="leaf-outline"></ion-icon></span><strong>Sostenibilidad</strong><span>Proyectos pensados a largo plazo.</span></div>
-            <div><span class="svc-v-ico"><ion-icon name="shield-checkmark-outline"></ion-icon></span><strong>Confianza</strong><span>Acompañamiento cercano y transparente.</span></div>
-            <div><span class="svc-v-ico"><ion-icon name="ribbon-outline"></ion-icon></span><strong>Profesionalismo</strong><span>Experiencia técnica y comercial.</span></div>
-        </div>
-    </section>
-
     <!-- ============ LLAMADA A LA ACCIÓN ============ -->
     <section class="section">
         <div class="container">
             <div class="svc-cta">
                 <div>
                     <h2>{{ s.cta_titulo }}</h2>
-                    <p>Cuéntanos qué necesitas y te respondemos lo antes posible.</p>
+                    <p>{{ s.cta_texto or 'Cuéntanos qué necesitas y te respondemos lo antes posible.' }}</p>
                 </div>
                 <div class="svc-actions">
-                    <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                    <a class="btn white" href="{{ url_for('contacto') }}">Enviar un mensaje <ion-icon name="arrow-forward-outline"></ion-icon></a>
                     <a class="btn ghost" href="{{ tel_href }}"><ion-icon name="call-outline"></ion-icon> {{ tel_visible }}</a>
                 </div>
             </div>
@@ -117,7 +105,6 @@
     <section class="section soft">
         <div class="container">
             <div class="section-head">
-                <span class="eyebrow">Más servicios</span>
                 <h2>Conoce lo demás que hacemos</h2>
             </div>
             <div class="svc-others">

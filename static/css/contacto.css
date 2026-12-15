@@ -24,7 +24,7 @@
 }
 .contacto .ct-canal:hover { background: rgba(255, 255, 255, .17); border-color: rgba(255, 255, 255, .4); transform: translateY(-2px); }
 .contacto .ct-ico { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; font-size: 1.3rem; }
-.contacto .ct-canal small { display: block; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: #bcd6d0; font-weight: 600; margin-bottom: 3px; }
+.contacto .ct-canal small { display: block; font-size: .76rem; color: #e1f0ec; font-weight: 600; margin-bottom: 3px; }
 .contacto .ct-canal strong { font-size: .88rem; overflow-wrap: anywhere; }
 .contacto .ct-redes { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .18); }
 .contacto .ct-redes span { font-size: .76rem; font-weight: 700; margin-right: auto; color: #cfe3de; }
@@ -53,14 +53,14 @@ html[data-theme="dark"] .contacto .req { color: #ff8f80; }
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='none' stroke='%23778' stroke-width='2' d='M1 1l5 5 5-5'/></svg>");
     background-repeat: no-repeat; background-position: right 18px center; }
 .contacto .ct-area textarea { padding: 15px 16px; resize: vertical; min-height: 130px; line-height: 1.6; }
-.contacto .ct-input input::placeholder, .contacto .ct-input textarea::placeholder { color: #8a99a3; }
+.contacto .ct-input input::placeholder, .contacto .ct-input textarea::placeholder { color: #5f6e78; }
 .contacto .ct-input input:hover, .contacto .ct-input select:hover, .contacto .ct-input textarea:hover { border-color: var(--green); }
 .contacto .ct-input input:focus, .contacto .ct-input select:focus, .contacto .ct-input textarea:focus {
     border-color: var(--green); background: var(--surface); box-shadow: 0 0 0 4px rgba(4, 91, 82, .16);
 }
 html[data-theme="dark"] .contacto .ct-input input:focus, html[data-theme="dark"] .contacto .ct-input select:focus, html[data-theme="dark"] .contacto .ct-input textarea:focus { box-shadow: 0 0 0 4px rgba(95, 201, 179, .22); }
 
-.contacto .ct-ayuda { margin: 6px 2px 0; font-size: .7rem; color: var(--muted); }
+.contacto .ct-ayuda { margin: 6px 2px 0; font-size: .78rem; color: var(--muted); }
 .contacto .ct-error { margin: 6px 2px 0; font-size: .74rem; font-weight: 600; color: #c0392b; min-height: 0; }
 .contacto .ct-error:empty { display: none; }
 html[data-theme="dark"] .contacto .ct-error { color: #ff8f80; }

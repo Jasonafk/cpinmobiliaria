@@ -22,7 +22,7 @@
 .blog .bl-feat-img img, .blog .bl-feat-img .bl-ph { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
 .blog .bl-feat:hover .bl-feat-img img { transform: scale(1.04); }
 .blog .bl-feat-body { padding: 44px; display: grid; align-content: center; gap: 16px; }
-.blog .bl-chip { justify-self: start; background: var(--green-soft); color: var(--green-text); font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 7px 13px; border-radius: 999px; }
+.blog .bl-chip { justify-self: start; background: var(--green-soft); color: var(--green-text); font-size: .78rem; font-weight: 700; padding: 7px 13px; border-radius: 999px; }
 .blog .bl-feat h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2.2rem); line-height: 1.15; letter-spacing: -.035em; color: var(--heading); }
 .blog .bl-feat h2 a:hover { color: var(--green-text); }
 .blog .bl-feat p { margin: 0; color: var(--muted); line-height: 1.85; font-size: .92rem; }
@@ -97,3 +97,5 @@
     .blog .bl-bar { margin-top: 40px; }
     .blog .bl-share { margin-left: 0; }
 }
+/* Artículo sin foto: logo de la marca sobre el degradado, en vez de un bloque vacío */
+.blog .bl-ph img { width: 26%; max-width: 120px; height: auto !important; object-fit: contain !important; opacity: .9; }

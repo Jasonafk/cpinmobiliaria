@@ -1,5 +1,5 @@
 {% extends "_listado_base.html" %}
-{% set s = {'corto':'Proyectos','eyebrow':'Proyectos','titulo':'Nuestros proyectos','subtitulo':'Conoce los espacios que estamos creando.','foto':'css/background2.jpg','buscar':'Nombre o descripción','plural':'proyectos'} %}
+{% set s = {'corto':'Proyectos','eyebrow':'Proyectos','titulo':'Nuestros proyectos','subtitulo':'Conoce los espacios que estamos creando.','foto':'css/background2.jpg','buscar':'Nombre o descripción','cta_titulo':'¿Quieres visitar uno de nuestros proyectos?','cta_texto':'Coordinamos una visita al terreno y te explicamos precios, avance y formas de pago.','plural':'proyectos'} %}
 
 {% block aside_extra %}
     {% if current_user.is_authenticated %}
@@ -11,14 +11,13 @@
 <div id="lista-proyectos" class="li-lista">
     {% for proyecto in proyectos %}
         {% set archivos = proyecto.imagenes | map(attribute='imagen') | list %}
-        {% set ns = namespace(v=false) %}{% for a in archivos %}{% if es_video(a) %}{% set ns.v = true %}{% endif %}{% endfor %}{% set hay_video = ns.v %}
         <article class="li-card proyecto-card"
                  data-id="{{ proyecto.id }}"
                  data-titulo="{{ proyecto.titulo }}"
                  data-descripcion="{{ proyecto.descripcion or '' }}"
                  data-fecha="{{ proyecto.fecha_publicacion.strftime('%d/%m/%Y') }}"
                  data-ts="{{ proyecto.fecha_publicacion.timestamp()|int }}"
-                 data-video="{{ 1 if hay_video else 0 }}"
+                 data-f-estado="{{ (proyecto.estado or '')|lower }}"
                  data-texto="{{ (proyecto.titulo ~ ' ' ~ (proyecto.descripcion or '') ~ ' ' ~ (proyecto.ubicacion or ''))|lower }}">
             {% set url_ver = url_for('proyecto_detalle', proyecto_id=proyecto.id) %}
 
@@ -43,8 +42,7 @@
 
                 <div class="li-actions">
                     <a class="li-act primary" href="{{ url_ver }}"><ion-icon name="eye-outline"></ion-icon> Ver proyecto</a>
-                    <a class="li-act" href="{{ url_for('contacto') }}"><ion-icon name="chatbubbles-outline"></ion-icon> Contactar</a>
-                    <a class="li-act" href="{{ whatsapp_url }}?text={{ ('Hola, me interesa el proyecto: ' ~ proyecto.titulo)|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>
+                    <a class="li-act" href="{{ whatsapp_url }}?text={{ ('Hola, me interesa el proyecto: ' ~ proyecto.titulo)|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Preguntar por WhatsApp</a>
                 </div>
 
                 {% if current_user.is_authenticated %}

@@ -49,24 +49,33 @@
 
 <main id="contenido">
 
-    <h1 class="sr-only">CP MÁS Inmobiliaria — Vivir e invertir mejor</h1>
-
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero" aria-roledescription="carrusel" aria-label="Destacados">
         <article class="hero-slide active" data-slide="0">
+            {% if destacado %}
+            <img src="{{ url_for('static', filename='uploads/' ~ destacado.portada) }}" alt="{{ destacado.titulo }}" fetchpriority="high">
+            <div class="hero-content">
+                {% set intro_d = intro_proyecto(destacado) %}
+                <h1 class="hero-title">{{ destacado.eslogan or destacado.titulo }}</h1>
+                {% set meta = [destacado.titulo if destacado.eslogan else None, destacado.ubicacion] | select | join(' · ') %}
+                {% if meta %}<p class="hero-meta">{{ meta }}</p>{% endif %}
+                {% if intro_d.subtitulo or intro_d.resumen %}<p>{{ intro_d.subtitulo or intro_d.resumen }}</p>{% endif %}
+                <a class="btn white" href="{{ url_for('proyecto_detalle', proyecto_id=destacado.id) }}">Conoce {{ destacado.titulo }} <span aria-hidden="true">↗</span></a>
+            </div>
+            {% else %}
             <img src="{{ url_for('static', filename='img/hero-valparaiso.webp') }}" width="1536" height="1024" alt="Render de las viviendas del Residencial Valparaíso" fetchpriority="high">
             <div class="hero-content">
-                <span class="eyebrow">Residencial Valparaíso · Nejapa</span>
-                <h2 class="hero-title">Tu nuevo hogar<br>comienza aquí.</h2>
+                <h1 class="hero-title">Tu nuevo hogar<br>comienza aquí.</h1>
+                <p class="hero-meta">Residencial Valparaíso · Nejapa</p>
                 <p>Un espacio para vivir con tranquilidad, conectar con tu entorno y construir nuevas historias en Nejapa.</p>
                 <a class="btn white" href="{{ url_for('proyectos') }}">Conoce Valparaíso <span aria-hidden="true">↗</span></a>
             </div>
+            {% endif %}
         </article>
 
         <article class="hero-slide" data-slide="1" aria-hidden="true">
             <img src="{{ url_for('static', filename='css/fondo-inicio.webp') }}" width="1920" height="1078" alt="Vista aérea de San Salvador con el volcán al fondo" loading="lazy">
             <div class="hero-content">
-                <span class="eyebrow">CP MÁS Inmobiliaria</span>
                 <h2 class="hero-title">Espacios que<br>crean futuro.</h2>
                 <p>Te acompañamos a encontrar, desarrollar y hacer realidad nuevas oportunidades inmobiliarias.</p>
                 <a class="btn white" href="{{ url_for('historia') }}">Conócenos <span aria-hidden="true">↗</span></a>
@@ -76,7 +85,6 @@
         <article class="hero-slide" data-slide="2" aria-hidden="true">
             <img src="{{ url_for('static', filename='img/hero-firma.webp') }}" width="1125" height="750" alt="Persona firmando un documento de compraventa" loading="lazy">
             <div class="hero-content">
-                <span class="eyebrow">Nuestra forma de trabajar</span>
                 <h2 class="hero-title">Confianza.<br>Profesionalismo.<br>Cercanía.</h2>
                 <p>Relaciones transparentes y acompañamiento experto en cada paso de tu decisión inmobiliaria.</p>
                 <a class="btn white" href="#servicios">Descubre nuestros servicios <span aria-hidden="true">↘</span></a>
@@ -121,10 +129,7 @@
     <section class="section" id="servicios">
         <div class="container">
             <div class="section-head">
-                <div>
-                    <span class="eyebrow">Lo que hacemos</span>
-                    <h2>Soluciones para cada etapa de tu camino inmobiliario.</h2>
-                </div>
+                <h2>Soluciones para cada etapa de tu camino inmobiliario.</h2>
                 <p>Un equipo que conecta conocimiento, gestión y atención personalizada para ayudarte a tomar mejores decisiones.</p>
             </div>
             <div class="service-grid">
@@ -156,44 +161,66 @@
         </div>
     </section>
 
-    <!-- ============ PROYECTOS ============ -->
+    <!-- ============ PROYECTOS (salen de la base de datos) ============ -->
+    {% macro tarjeta_proyecto(p, grande=False) %}
+    <article class="project-card{{ '' if grande else ' small' }}">
+        <img src="{{ url_for('static', filename='uploads/' ~ p.portada) }}" alt="" loading="lazy">
+        {% if p.logo and grande %}<img class="project-mark" src="{{ url_for('static', filename='uploads/' ~ p.logo) }}" alt="" loading="lazy">{% endif %}
+        <div class="project-info">
+            <h3>{{ p.titulo }}</h3>
+            {% set meta = [p.estado, p.ubicacion] | select | join(' · ') %}
+            {% if meta %}<p class="project-meta">{{ meta }}</p>{% endif %}
+            {% if grande and p.descripcion %}{% set intro_p = intro_proyecto(p) %}<p>{{ intro_p.subtitulo or intro_p.resumen }}</p>{% endif %}
+            {% if p.avance is not none %}
+            <div class="project-av"><span class="project-av-barra" aria-hidden="true"><span style="width:{{ p.avance }}%"></span></span><small><strong>{{ p.avance }}%</strong> de avance</small></div>
+            {% endif %}
+            <a class="btn white" href="{{ url_for('proyecto_detalle', proyecto_id=p.id) }}">Ver proyecto <span class="sr-only">{{ p.titulo }}</span><span aria-hidden="true">↗</span></a>
+        </div>
+    </article>
+    {% endmacro %}
     <section class="section soft" id="proyectos">
         <div class="container">
             <div class="section-head">
-                <div>
-                    <span class="eyebrow">Proyectos</span>
-                    <h2>Conoce los espacios que estamos creando.</h2>
-                </div>
+                <h2>Conoce los espacios que estamos creando.</h2>
                 <a class="btn outline" href="{{ url_for('proyectos') }}">Ver todos los proyectos <span aria-hidden="true">↗</span></a>
             </div>
             <div class="project-grid">
+                {% if destacado %}
+                    {{ tarjeta_proyecto(destacado, grande=True) }}
+                {% else %}
                 <article class="project-card">
-                    <img src="{{ url_for('static', filename='img/hero-valparaiso.webp') }}" width="1536" height="1024" alt="Residencial Valparaíso" loading="lazy">
+                    <img src="{{ url_for('static', filename='img/hero-valparaiso.webp') }}" width="1536" height="1024" alt="" loading="lazy">
                     <img class="project-mark" src="{{ url_for('static', filename='img/logo-valparaiso-blanco.webp') }}" width="271" height="240" alt="" loading="lazy">
                     <div class="project-info">
-                        <span class="tag">En desarrollo · Nejapa</span>
                         <h3>Residencial Valparaíso</h3>
+                        <p class="project-meta">En desarrollo · Nejapa</p>
                         <p>Un nuevo concepto residencial que combina diseño, comodidad y conexión con una zona en crecimiento.</p>
-                        <a class="btn white" href="{{ url_for('proyectos') }}">Explorar proyecto <span aria-hidden="true">↗</span></a>
+                        <a class="btn white" href="{{ url_for('proyectos') }}">Ver proyecto <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
+                {% endif %}
                 <div class="project-stack">
+                    {% for o in otros %}{{ tarjeta_proyecto(o) }}{% endfor %}
+                    {% if otros|length < 2 %}
                     <article class="project-card small">
-                        <img src="{{ url_for('static', filename='css/background_nueva2.jpeg') }}" width="1500" height="1000" alt="Vista de San Salvador con el volcán" loading="lazy">
+                        <img src="{{ url_for('static', filename='css/background_nueva2.jpeg') }}" width="1500" height="1000" alt="" loading="lazy">
                         <div class="project-info">
-                            <span class="tag">Catálogo</span>
                             <h3>Propiedades disponibles</h3>
+                            <p class="project-meta">Casas, lotes y apartamentos en venta</p>
                             <a class="btn white" href="{{ url_for('catalogo') }}">Ver catálogo <span aria-hidden="true">↗</span></a>
                         </div>
                     </article>
+                    {% endif %}
+                    {% if otros|length < 1 %}
                     <article class="project-card small">
-                        <img src="{{ url_for('static', filename='css/background_nueva1.jpeg') }}" width="1600" height="1066" alt="Zona residencial de San Salvador" loading="lazy">
+                        <img src="{{ url_for('static', filename='css/background_nueva1.jpeg') }}" width="1600" height="1066" alt="" loading="lazy">
                         <div class="project-info">
-                            <span class="tag">Atención personalizada</span>
                             <h3>Cuéntanos qué buscas</h3>
-                            <a class="btn white" href="{{ url_for('contacto') }}">Consultar <span aria-hidden="true">↗</span></a>
+                            <p class="project-meta">Te ayudamos a encontrarlo</p>
+                            <a class="btn white" href="{{ url_for('contacto') }}">Escribirnos <span aria-hidden="true">↗</span></a>
                         </div>
                     </article>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -205,14 +232,26 @@
         <div class="container">
             <div class="youtube-band">
                 <div>
-                    <span class="eyebrow">Conócenos también en video</span>
-                    <h2>Ideas, proyectos y espacios que inspiran.</h2>
-                    <p>Visita nuestro canal de YouTube y descubre más sobre nuestros desarrollos, avances y el trabajo detrás de cada proyecto.</p>
-                    <a class="btn white" href="{{ youtube_url }}" target="_blank" rel="noopener">Visitar canal de YouTube <span aria-hidden="true">↗</span></a>
+                    <h2>Mira los avances en nuestro canal de YouTube.</h2>
+                    <p>Recorridos, avances de obra y el trabajo detrás de cada proyecto.</p>
+                    <a class="btn white" href="{{ youtube_url }}" target="_blank" rel="noopener">Ir al canal <span aria-hidden="true">↗</span></a>
                 </div>
-                <a class="video-placeholder" href="{{ youtube_url }}" target="_blank" rel="noopener" aria-label="Abrir canal de YouTube">
+                {% if video_id %}
+                <a class="video-placeholder con-foto" href="https://www.youtube.com/watch?v={{ video_id }}" target="_blank" rel="noopener" aria-label="Ver el video de {{ video_proyecto.titulo }} en YouTube">
+                    <img src="https://i.ytimg.com/vi/{{ video_id }}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">
                     <span class="play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></span>
                 </a>
+                {% elif destacado %}
+                <a class="video-placeholder con-foto" href="{{ youtube_url }}" target="_blank" rel="noopener" aria-label="Abrir el canal de YouTube">
+                    <img src="{{ url_for('static', filename='uploads/' ~ destacado.portada) }}" alt="" loading="lazy">
+                    <span class="play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></span>
+                </a>
+                {% else %}
+                <a class="video-placeholder con-foto" href="{{ youtube_url }}" target="_blank" rel="noopener" aria-label="Abrir el canal de YouTube">
+                    <img src="{{ url_for('static', filename='img/hero-valparaiso.webp') }}" alt="" loading="lazy">
+                    <span class="play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></span>
+                </a>
+                {% endif %}
             </div>
         </div>
     </section>
@@ -222,7 +261,6 @@
     <section class="section {{ 'soft' if not youtube_url else '' }}" id="calculadora">
         <div class="container calculator-band">
             <div class="calc-copy">
-                <span class="eyebrow">Herramienta útil</span>
                 <h2>¿Cuánto mide tu terreno?</h2>
                 <p>Calcula el área aproximada de un terreno rectangular en metros cuadrados y conviértela a varas cuadradas. Una forma sencilla de empezar a dimensionar tu espacio.</p>
                 <a class="btn primary" href="{{ url_for('calculadora') }}">Abrir la calculadora completa <span aria-hidden="true">↗</span></a>
@@ -254,13 +292,12 @@
         <div class="container">
             <div class="contact-panel">
                 <div>
-                    <span class="eyebrow">Conectemos</span>
                     <h2>Tu próxima decisión puede comenzar con una conversación.</h2>
                     <p>Estamos para escucharte y orientarte. Encuéntranos en nuestros canales digitales o escríbenos directamente.</p>
                     <div class="socials">
-                        {% if facebook_url %}<a href="{{ facebook_url }}" target="_blank" rel="noopener">Facebook <span aria-hidden="true">↗</span></a>{% endif %}
-                        {% if instagram_url %}<a href="{{ instagram_url }}" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>{% endif %}
-                        {% if youtube_url %}<a href="{{ youtube_url }}" target="_blank" rel="noopener">YouTube <span aria-hidden="true">↗</span></a>{% endif %}
+                        {% if facebook_url %}<a class="btn outline" href="{{ facebook_url }}" target="_blank" rel="noopener">Facebook <span aria-hidden="true">↗</span></a>{% endif %}
+                        {% if instagram_url %}<a class="btn outline" href="{{ instagram_url }}" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>{% endif %}
+                        {% if youtube_url %}<a class="btn outline" href="{{ youtube_url }}" target="_blank" rel="noopener">YouTube <span aria-hidden="true">↗</span></a>{% endif %}
                     </div>
                 </div>
                 <div class="contact-links">
@@ -315,7 +352,7 @@
 </footer>
 
 <a href="{{ whatsapp_url }}" class="btn-whatsapp" target="_blank" rel="noopener" aria-label="Agenda tu cita por WhatsApp">
-    <span>AGENDA TU CITA</span>
+    <span>Agenda tu cita</span>
     <ion-icon name="logo-whatsapp"></ion-icon>
 </a>
 

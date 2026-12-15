@@ -38,7 +38,6 @@
                 <a href="{{ url_for('blog') }}">Blog</a><span aria-hidden="true">/</span>
                 <span aria-current="page">Artículo</span>
             </nav>
-            <span class="eyebrow">Blog</span>
             <h1>{{ post.titulo }}</h1>
             <div class="bl-meta bl-meta-hero">
                 <span><ion-icon name="calendar-outline"></ion-icon> {{ fecha(post.fecha_publicacion) }}</span>
@@ -74,7 +73,7 @@
 
             <aside class="bl-side">
                 <div class="svc-contact">
-                    <h3>¿Quieres asesoría?</h3>
+                    <h2>¿Quieres asesoría?</h2>
                     <a href="{{ url_for('contacto') }}"><ion-icon name="mail-outline"></ion-icon><span><small>Escríbenos</small>Formulario de contacto</span></a>
                     <a href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon><span><small>WhatsApp</small>+503 7273 1833</span></a>
                 </div>
@@ -86,7 +85,6 @@
     <section class="section soft">
         <div class="container">
             <div class="section-head">
-                <span class="eyebrow">Sigue leyendo</span>
                 <h2>Otros artículos</h2>
             </div>
             <div class="bl-grid">

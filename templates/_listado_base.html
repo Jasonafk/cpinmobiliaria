@@ -36,7 +36,6 @@
                 <a href="{{ url_for('index') }}">Inicio</a><span aria-hidden="true">/</span>
                 <span aria-current="page">{{ s.corto }}</span>
             </nav>
-            <span class="eyebrow">{{ s.eyebrow }}</span>
             <h1>{{ s.titulo }}</h1>
             <p class="svc-sub">{{ s.subtitulo }}</p>
         </div>
@@ -50,7 +49,7 @@
                 <div class="li-promo">
                     <strong>¿No encuentras lo que buscas?</strong>
                     <p>Cuéntanos qué necesitas y te ayudamos a encontrarlo.</p>
-                    <a class="btn white" href="{{ whatsapp_url }}?text={{ 'Hola, me gustaría recibir información.'|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escríbenos</a>
+                    <a class="btn white" href="{{ whatsapp_url }}?text={{ 'Hola, me gustaría recibir información.'|urlencode }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escribir por WhatsApp</a>
                 </div>
 
                 <div class="li-filtros">
@@ -60,12 +59,18 @@
                         <input id="li-buscar" type="search" placeholder="{{ s.buscar }}" autocomplete="off">
                     </div>
 
-                    <fieldset class="li-fieldset">
-                        <legend class="li-label">Contenido</legend>
-                        <label class="li-radio"><input type="radio" name="tipo" value="todos" checked> Todos</label>
-                        <label class="li-radio"><input type="radio" name="tipo" value="video"> Con video</label>
-                        <label class="li-radio"><input type="radio" name="tipo" value="fotos"> Solo fotos</label>
+                    {# Un grupo de opciones por cada filtro con 2 o más valores (tipo, zona, estado...) #}
+                    {% for clave, nombre, valores in (filtros or []) if valores|length > 1 %}
+                    <fieldset class="li-fieldset" data-filtro="{{ clave }}">
+                        <legend class="li-label">{{ nombre }}</legend>
+                        <div class="li-chips">
+                            <label class="li-chip"><input type="radio" name="f-{{ clave }}" value="" checked><span>Todos</span></label>
+                            {% for v in valores %}
+                            <label class="li-chip"><input type="radio" name="f-{{ clave }}" value="{{ v|lower }}"><span>{{ v }}</span></label>
+                            {% endfor %}
+                        </div>
                     </fieldset>
+                    {% endfor %}
 
                     <button type="button" class="li-limpiar" id="li-limpiar">Limpiar filtros</button>
                 </div>
@@ -96,11 +101,11 @@
         <div class="container">
             <div class="svc-cta">
                 <div>
-                    <h2>¿Quieres más información?</h2>
-                    <p>Agenda una cita y te acompañamos en cada paso.</p>
+                    <h2>{{ s.cta_titulo or '¿Quieres más información?' }}</h2>
+                    <p>{{ s.cta_texto or 'Agenda una cita y te acompañamos en cada paso.' }}</p>
                 </div>
                 <div class="svc-actions">
-                    <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                    <a class="btn white" href="{{ url_for('contacto') }}">Enviar un mensaje <ion-icon name="arrow-forward-outline"></ion-icon></a>
                     <a class="btn ghost" href="{{ tel_href }}"><ion-icon name="call-outline"></ion-icon> {{ tel_visible }}</a>
                 </div>
             </div>

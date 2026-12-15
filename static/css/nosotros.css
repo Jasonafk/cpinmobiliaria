@@ -40,3 +40,6 @@
     .nosotros .nos-statement { padding: 40px 26px 40px 32px; border-radius: 24px; }
     .nosotros .nos-texto p.lead { font-size: 1.15rem; }
 }
+
+/* Texto de Historia: líneas de lectura cómoda (menos de 80 caracteres) */
+.nosotros .nos-historia p { max-width: 68ch; }

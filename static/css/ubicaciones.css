@@ -22,7 +22,7 @@
 }
 .ubicaciones .ub-item:hover, .ubicaciones .ub-item.active { border-color: var(--green); background: var(--green-soft); transform: translateY(-1px); }
 .ubicaciones .ub-item strong { display: block; font-size: .82rem; color: var(--heading); line-height: 1.2; }
-.ubicaciones .ub-item small { display: block; font-size: .68rem; color: var(--muted); margin-top: 1px; }
+.ubicaciones .ub-item small { display: block; font-size: .76rem; color: var(--muted); margin-top: 1px; }
 .ubicaciones .ub-pin {
     flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: var(--green-soft); color: var(--green-text);
     display: grid; place-items: center; font-size: 1.05rem;
@@ -38,7 +38,7 @@
 .ubicaciones .ub-sin-mapa { padding: 40px 20px; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 20px; color: var(--muted); }
 .ubicaciones .ub-sin-mapa[hidden] { display: none; }
 .ubicaciones .ub-sin-mapa a { color: var(--green-text); font-weight: 700; text-decoration: underline; }
-.ubicaciones .ub-nota { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; font-size: .74rem; color: var(--muted); }
+.ubicaciones .ub-nota { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; font-size: .8rem; color: var(--muted); }
 
 /* Marcador en forma de pin (azul de marca con punto verde) */
 .ub-marker { background: none; border: 0; }

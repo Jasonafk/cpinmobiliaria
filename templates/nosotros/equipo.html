@@ -1,5 +1,5 @@
 {% extends "nosotros/_base.html" %}
-{% set s = {'clave':'equipo','corto':'Equipo','titulo':'Nuestro equipo','subtitulo':'Las personas que hacen posible cada proyecto.','icono':'people-outline','foto':'css/background_nueva2.jpeg'} %}
+{% set s = {'clave':'equipo','corto':'Equipo','titulo':'Nuestro equipo','subtitulo':'Las personas que hacen posible cada proyecto.','icono':'people-outline','cta_titulo':'¿Quieres hablar con alguien del equipo?','cta_texto':'Escríbenos y te ponemos en contacto con el asesor indicado para lo que necesitas.','foto':'css/background_nueva2.jpeg'} %}
 {% block extra_head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/equipo.css') }}?v={{ asset_v }}">
 {% endblock %}
@@ -7,7 +7,6 @@
 <section class="section">
     <div class="container">
         <div class="section-head">
-            <span class="eyebrow">Conoce a quienes te acompañan</span>
             <h2>Un equipo con nombre y apellido</h2>
         </div>
 

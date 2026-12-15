@@ -45,7 +45,6 @@
                 <span aria-current="page">{{ s.corto }}</span>
             </nav>
             <div class="svc-badge"><ion-icon name="{{ s.icono }}"></ion-icon></div>
-            <span class="eyebrow">Conócenos</span>
             <h1>{{ s.titulo }}</h1>
             <p class="svc-sub">{{ s.subtitulo }}</p>
         </div>
@@ -56,7 +55,6 @@
     <section class="section soft">
         <div class="container">
             <div class="section-head">
-                <span class="eyebrow">Sigue conociéndonos</span>
                 <h2>Más sobre CP MÁS</h2>
             </div>
             <div class="svc-others nos-others">
@@ -80,12 +78,12 @@
         <div class="container">
             <div class="svc-cta">
                 <div>
-                    <h2>Hablemos de tu próximo proyecto</h2>
-                    <p>Cuéntanos qué necesitas y te respondemos lo antes posible.</p>
+                    <h2>{{ s.cta_titulo or '¿Quieres conocernos en persona?' }}</h2>
+                    <p>{{ s.cta_texto or 'Visítanos o escríbenos: te contamos cómo trabajamos y en qué podemos ayudarte.' }}</p>
                 </div>
                 <div class="svc-actions">
-                    <a class="btn white" href="{{ url_for('contacto') }}">Contáctanos <ion-icon name="arrow-forward-outline"></ion-icon></a>
-                    <a class="btn ghost" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> WhatsApp</a>
+                    <a class="btn white" href="{{ url_for('contacto') }}">Enviar un mensaje <ion-icon name="arrow-forward-outline"></ion-icon></a>
+                    <a class="btn ghost" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon> Escribir por WhatsApp</a>
                 </div>
             </div>
         </div>

@@ -59,7 +59,7 @@ html[data-theme="dark"] .calc .cal-error { color: #ff9d8f; }
 .calc .cal-tile strong { font-size: 1.15rem; color: var(--heading); overflow-wrap: anywhere; }
 .calc .cal-tile span { font-size: .76rem; color: var(--muted); }
 .calc .cal-tile.activo { border-color: var(--green); background: var(--green-soft); }
-.calc .cal-nota { margin: 24px 0 0; font-size: .74rem; line-height: 1.6; color: var(--muted); }
+.calc .cal-nota { margin: 24px 0 0; font-size: .8rem; line-height: 1.6; color: var(--muted); }
 
 /* ---------- Columna lateral ---------- */
 .calc .cal-aside { position: sticky; top: 100px; display: grid; gap: 18px; }

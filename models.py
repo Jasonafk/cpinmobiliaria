@@ -47,6 +47,24 @@ class Proyecto(db.Model):
         return [a.strip(" •-\t") for a in (self.amenidades or "").splitlines() if a.strip(" •-\t")]
 
     @property
+    def portada(self):
+        """Primera foto (no video ni YouTube) del proyecto, o None."""
+        for i in self.imagenes:
+            nombre = i.imagen or ""
+            ext = nombre.rsplit(".", 1)[-1].lower() if "." in nombre else ""
+            if not nombre.startswith("yt:") and ext not in {"mp4", "webm", "mov", "ogg"}:
+                return nombre
+        return None
+
+    @property
+    def primer_youtube(self):
+        """ID del primer video de YouTube del proyecto, o None."""
+        for i in self.imagenes:
+            if (i.imagen or "").startswith("yt:"):
+                return i.imagen[3:]
+        return None
+
+    @property
     def tiene_datos_de_compra(self):
         return any([self.precio_desde, self.prima, self.cuota, self.financiamiento])
 
@@ -105,6 +123,8 @@ class PropiedadCatalogo(db.Model):
     descripcion = db.Column(db.Text, nullable=True)
     precio = db.Column(db.String(50), nullable=True)  # texto libre, ej. "$185,000" o "Consultar"
     imagen = db.Column(db.String(255), nullable=False)
+    tipo = db.Column(db.String(40), nullable=True)    # Casa, Lote, Apartamento... (vacío = se deduce del título)
+    zona = db.Column(db.String(120), nullable=True)   # municipio o colonia, ej. "Santa Tecla"
     fecha_publicacion = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
     medios = db.relationship(

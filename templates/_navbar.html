@@ -45,7 +45,7 @@
 
 
                     <li class="dropdown">
-                        <a href="#  " id="menusobreservicios">Servicios</a>
+                        <a href="{{ url_for('index') }}#servicios" id="menusobreservicios" aria-haspopup="true">Servicios</a>
                         <div class="dropdown-content" id="servimenu">
 
                             <p class="titulo-menu" >Nuestros Servicios</p>
@@ -65,7 +65,7 @@
                     </li>
 
                     <li class="dropdown">
-                        <a href="#  " id="menusobreservicios">Conócenos</a>
+                        <a href="{{ url_for('historia') }}" id="menusobreservicios" aria-haspopup="true">Conócenos</a>
                         <div class="dropdown-content" id="servimenu">
 
                             <p class="titulo-menu" >Sobre Nosotros</p>
@@ -125,16 +125,18 @@
 
             <div class="redes">
 
-                <a> <ion-icon name="logo-tiktok"></ion-icon> </a>
-                <a href="https://www.instagram.com/cpmas_inmobiliaria/" > <ion-icon name="logo-instagram"></ion-icon> </a>
-                <a href="https://www.facebook.com/profile.php?id=61574751096781&locale=es_LA"> <ion-icon name="logo-facebook"></ion-icon> </a>
-                <a href="https://www.youtube.com/@CPMAS_Inmobiliaria" target="_blank" rel="noopener" aria-label="Canal de YouTube" title="YouTube"> <ion-icon name="logo-youtube"></ion-icon> </a>
-                <a href="{{ url_for('calculadora') }}"> <ion-icon name="calculator-outline"></ion-icon></a>
+                {# TikTok: escribe el enlace del perfil aquí y el ícono aparece solo #}
+                {% set tiktok_url = '' %}
+                {% if tiktok_url %}<a href="{{ tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"> <ion-icon name="logo-tiktok" aria-hidden="true"></ion-icon> </a>{% endif %}
+                <a href="https://www.instagram.com/cpmas_inmobiliaria/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"> <ion-icon name="logo-instagram" aria-hidden="true"></ion-icon> </a>
+                <a href="https://www.facebook.com/profile.php?id=61574751096781&locale=es_LA" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"> <ion-icon name="logo-facebook" aria-hidden="true"></ion-icon> </a>
+                <a href="https://www.youtube.com/@CPMAS_Inmobiliaria" target="_blank" rel="noopener" aria-label="Canal de YouTube" title="YouTube"> <ion-icon name="logo-youtube" aria-hidden="true"></ion-icon> </a>
+                <a href="{{ url_for('calculadora') }}" aria-label="Calculadora de medidas" title="Calculadora de medidas"> <ion-icon name="calculator-outline" aria-hidden="true"></ion-icon></a>
                 <button type="button" id="btn-tema" aria-pressed="false" aria-label="Cambiar a tema oscuro" title="Tema oscuro">
                     <ion-icon class="i-moon" name="moon-outline"></ion-icon>
                     <ion-icon class="i-sun" name="sunny-outline"></ion-icon>
                 </button>
-                <button id="btn-contacto" onclick="window.location.href='{{ url_for('contacto') }}'">CONTACTO</button>
+                <button id="btn-contacto" onclick="window.location.href='{{ url_for('contacto') }}'">Contacto</button>
 
                 {% if current_user.is_authenticated %}
                     <a href="{{ url_for('admin_dashboard') }}" id="btn-editar" title="Panel de administración">

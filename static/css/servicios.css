@@ -45,7 +45,7 @@
     background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px;
     box-shadow: var(--shadow); display: grid; gap: 12px;
 }
-.servicio .svc-contact h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--heading); }
+.servicio .svc-contact h3, .servicio .svc-contact h2 { margin: 0 0 6px; font-size: 1.05rem; color: var(--heading); }
 .servicio .svc-contact a {
     display: flex; align-items: center; gap: 14px; padding: 14px 16px;
     border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
@@ -54,7 +54,7 @@
 }
 .servicio .svc-contact a:hover { border-color: var(--green); background: var(--surface); transform: translateY(-2px); }
 .servicio .svc-contact a > ion-icon { flex: 0 0 auto; font-size: 1.4rem; color: var(--green-text); }
-.servicio .svc-contact small { display: block; font-size: .66rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+.servicio .svc-contact small { display: block; font-size: .76rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
 
 /* ---------- Qué incluye ---------- */
 .servicio .svc-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }

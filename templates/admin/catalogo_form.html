@@ -27,7 +27,16 @@
             {% call campo('titulo', 'Título') %}
                 <input type="text" id="titulo" name="titulo" maxlength="150" required value="{{ propiedad.titulo if propiedad else '' }}" data-contar="150">
             {% endcall %}
-            {% call campo('precio', 'Precio', opcional=True, ayuda='Texto libre: «$185,000», «Consultar»…') %}
+            <div class="ad-two">
+                {% call campo('tipo', 'Tipo', opcional=True, ayuda='Sirve para el filtro del catálogo.') %}
+                    <input type="text" id="tipo" name="tipo" maxlength="40" list="tipos-propiedad" placeholder="Ej. Casa" value="{{ propiedad.tipo or '' if propiedad else '' }}">
+                    <datalist id="tipos-propiedad">{% for t in TIPOS_PROPIEDAD %}<option value="{{ t }}">{% endfor %}</datalist>
+                {% endcall %}
+                {% call campo('zona', 'Zona', opcional=True, ayuda='Municipio o colonia. También es un filtro.') %}
+                    <input type="text" id="zona" name="zona" maxlength="120" placeholder="Ej. Santa Tecla" value="{{ propiedad.zona or '' if propiedad else '' }}">
+                {% endcall %}
+            </div>
+            {% call campo('precio', 'Precio', opcional=True, ayuda='Ej. «$185,000». Si lo dejas vacío o escribes «Consultar», se muestra «Precio a consultar».') %}
                 <input type="text" id="precio" name="precio" value="{{ propiedad.precio if propiedad else '' }}" placeholder="Ej. $185,000">
             {% endcall %}
             {% call campo('descripcion', 'Descripción', opcional=True) %}

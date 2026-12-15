@@ -1,4 +1,4 @@
-// Listados (Proyectos y Catálogo): carrusel en cada tarjeta, búsqueda, filtro por contenido y orden.
+// Listados (Proyectos y Catálogo): carrusel en cada tarjeta, búsqueda, filtros (tipo, zona, estado) y orden.
 document.addEventListener("DOMContentLoaded", function () {
 
     /* ---------- Videos de YouTube: se cargan solo al tocar (más rápido y más privado) ---------- */
@@ -56,7 +56,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!lista) { return; }
     var tarjetas = Array.prototype.slice.call(lista.querySelectorAll(".li-card"));
     var buscar = document.getElementById("li-buscar");
-    var radios = document.querySelectorAll('input[name="tipo"]');
+    var grupos = document.querySelectorAll("[data-filtro]");   // Tipo, Zona, Estado...
+    var radios = document.querySelectorAll("[data-filtro] input[type=radio]");
     var botonesOrden = document.querySelectorAll(".li-orden button");
     var total = document.getElementById("li-total");
     var totalTxt = document.getElementById("li-total-txt");
@@ -70,8 +71,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function aplicar() {
         var q = normalizar(buscar ? buscar.value.trim() : "");
-        var tipo = "todos";
-        radios.forEach(function (r) { if (r.checked) { tipo = r.value; } });
+        var elegidos = {};
+        grupos.forEach(function (g) {
+            var r = g.querySelector("input:checked");
+            if (r && r.value) { elegidos[g.getAttribute("data-filtro")] = r.value; }
+        });
 
         var ordenadas = tarjetas.slice().sort(function (a, b) {
             if (orden === "nombre") {
@@ -85,8 +89,9 @@ document.addEventListener("DOMContentLoaded", function () {
         ordenadas.forEach(function (t) {
             lista.appendChild(t);
             var ok = normalizar(t.dataset.texto).indexOf(q) !== -1;
-            if (tipo === "video" && t.dataset.video !== "1") { ok = false; }
-            if (tipo === "fotos" && t.dataset.video === "1") { ok = false; }
+            Object.keys(elegidos).forEach(function (clave) {
+                if ((t.getAttribute("data-f-" + clave) || "") !== elegidos[clave]) { ok = false; }
+            });
             t.hidden = !ok;
             if (ok) { visibles++; }
         });
@@ -98,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function limpiar() {
         if (buscar) { buscar.value = ""; }
-        radios.forEach(function (r) { r.checked = r.value === "todos"; });
+        radios.forEach(function (r) { r.checked = r.value === ""; });
         aplicar();
     }
 

@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/movil.css') }}?v={{ asset_v }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/proyecto_detalle.css') }}?v={{ asset_v }}">
+    {% if pin %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
 </head>
 <body class="marca pd">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -71,12 +72,12 @@
             <div class="pd-hero-in">
                 <div class="pd-hero-col">
                     {% if p.eslogan and not p.logo %}<p class="pd-nombre">{{ p.titulo }}</p>{% endif %}
-                    {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
                     <h1>{{ p.eslogan or p.titulo }}</h1>
+                    {% if eyebrow %}<p class="pd-meta"><ion-icon name="location-outline" aria-hidden="true"></ion-icon> {{ eyebrow }}</p>{% endif %}
                     {% if intro.subtitulo %}<p class="pd-sub">{{ intro.subtitulo }}</p>{% endif %}
                     {% if intro.resumen %}<p class="pd-hero-p">{{ intro.resumen }}</p>{% endif %}
                     <div class="pd-hero-btns">
-                        <a class="btn white" href="{{ url_for('contacto') }}">Solicitar información <span aria-hidden="true">↗</span></a>
+                        <a class="btn white" href="{{ ws }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon> Escribir por WhatsApp</a>
                         {% if intro.cuerpo or p.lista_amenidades %}<a class="pd-mas-link" href="#el-proyecto">Conoce el proyecto <span aria-hidden="true">↓</span></a>{% endif %}
                     </div>
                 </div>
@@ -103,7 +104,6 @@
         <div class="container">
             <div class="pd-head">
                 <div>
-                    <span class="eyebrow">Galería del proyecto</span>
                     <h2>Espacios pensados para disfrutar cada día.</h2>
                 </div>
                 <p>Explora los espacios y la propuesta arquitectónica de {{ p.titulo }}.</p>
@@ -133,7 +133,6 @@
     <section class="section soft" id="el-proyecto">
         <div class="container pd-cols">
             <div>
-                <span class="eyebrow">El proyecto</span>
                 <h2 class="pd-h2">{{ p.titulo }}</h2>
                 {% if intro.cuerpo %}
                     <div class="pd-txt">{{ parrafos(intro.cuerpo) }}</div>
@@ -152,13 +151,14 @@
 
             <aside class="pd-inv" aria-label="Información de compra">
                 {% set metricas = [('Precio desde', p.precio_desde), ('Prima estimada', p.prima), ('Cuota mensual estimada', p.cuota), ('Financiamiento', p.financiamiento)] | selectattr(1) | list %}
-                {% if metricas or p.avance is not none %}
+                {% set avance_en_caja = p.avance is not none and not foto %}
+                {% if metricas or avance_en_caja %}
                     <h3>Invierte en tu próximo hogar</h3>
                     <div class="pd-metricas">
                         {% for etiqueta, valor in metricas %}
                         <div class="pd-metrica"><span>{{ etiqueta }}</span><strong>{{ valor }}</strong></div>
                         {% endfor %}
-                        {% if p.avance is not none %}
+                        {% if avance_en_caja %}
                         <div class="pd-metrica pd-metrica-av">
                             <span>Avance de obra</span>
                             <strong>{{ p.avance }}%</strong>
@@ -171,28 +171,34 @@
                     <h3>¿Te interesa este proyecto?</h3>
                     <p class="pd-inv-txt">Te contamos precios, disponibilidad y formas de pago sin compromiso.</p>
                 {% endif %}
-                <a class="btn pd-inv-btn" href="{{ ws }}" target="_blank" rel="noopener">Quiero más información <span aria-hidden="true">↗</span></a>
+                <a class="btn pd-inv-btn" href="{{ ws }}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon> Escribir por WhatsApp</a>
+                <a class="pd-inv-alt" href="{{ url_for('contacto') }}">o envíanos un mensaje por el formulario</a>
             </aside>
         </div>
     </section>
 
-    <!-- ============ ENTORNO ============ -->
-    {% if p.entorno_titulo or p.entorno_texto %}
+    <!-- ============ ENTORNO (con mapa si hay un pin con el mismo nombre en Ubicaciones) ============ -->
+    {% if p.entorno_titulo or p.entorno_texto or pin %}
     <section class="section">
         <div class="container">
             <div class="pd-head">
-                <div>
-                    <span class="eyebrow">Entorno y conectividad</span>
-                    <h2>{{ p.entorno_titulo or ('¿Qué hay cerca de ' ~ p.titulo ~ '?') }}</h2>
-                </div>
+                <h2>{{ p.entorno_titulo or ('¿Qué hay cerca de ' ~ p.titulo ~ '?') }}</h2>
                 {% if p.ubicacion %}<p><ion-icon name="location-outline" aria-hidden="true"></ion-icon> {{ p.ubicacion }}</p>{% endif %}
             </div>
-            {% if p.entorno_texto %}<div class="pd-zona">{{ parrafos(p.entorno_texto) }}</div>{% endif %}
+            <div class="pd-entorno{{ ' con-mapa' if pin }}">
+                {% if p.entorno_texto %}<div class="pd-zona">{{ parrafos(p.entorno_texto) }}</div>{% endif %}
+                {% if pin %}
+                <div class="pd-mapa-caja">
+                    <div class="pd-mapa" id="pd-mapa" data-lat="{{ pin.lat }}" data-lng="{{ pin.lng }}" data-nombre="{{ p.titulo }}" role="region" aria-label="Mapa de la ubicación de {{ p.titulo }}"></div>
+                    <a class="pd-mapa-link" href="https://www.google.com/maps/search/?api=1&query={{ pin.lat }},{{ pin.lng }}" target="_blank" rel="noopener"><ion-icon name="navigate-outline" aria-hidden="true"></ion-icon> Cómo llegar</a>
+                </div>
+                {% endif %}
+            </div>
         </div>
     </section>
     {% endif %}
 
-    <p class="container pd-volver"><a href="{{ url_for('proyectos') }}"><ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Ver todos los proyectos</a></p>
+    <nav class="container pd-volver" aria-label="Más proyectos"><a href="{{ url_for('proyectos') }}"><ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Ver todos los proyectos</a></nav>
 </main>
 
 {% if archivos %}
@@ -210,6 +216,7 @@
 {% include '_footer.html' %}
 
 <script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_v }}"></script>
+{% if pin %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>{% endif %}
 <script src="{{ url_for('static', filename='js/proyecto.js') }}?v={{ asset_v }}" defer></script>
 <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
 <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>

@@ -1,7 +1,7 @@
 import os
 import re
 
-from flask import Flask, render_template, request, redirect, url_for, flash, abort, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, abort, jsonify, g
 from flask_login import (
     LoginManager, login_user, logout_user, login_required, current_user
 )
@@ -9,6 +9,7 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import RequestEntityTooLarge
 from dotenv import load_dotenv
+from markupsafe import escape
 
 from models import db, User, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio, Ubicacion, Mensaje
 
@@ -56,6 +57,10 @@ COLUMNAS_NUEVAS = {
         "entorno_titulo": "VARCHAR(150) NULL",
         "entorno_texto": "TEXT NULL",
     },
+    "catalogo_propiedades": {
+        "tipo": "VARCHAR(40) NULL",
+        "zona": "VARCHAR(120) NULL",
+    },
 }
 
 
@@ -88,7 +93,7 @@ def load_user(user_id):
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
 # para que los celulares descarguen la versión nueva y no una guardada en caché.
-ASSET_VERSION = "29"
+ASSET_VERSION = "30"
 
 
 @app.context_processor
@@ -105,6 +110,55 @@ def inyectar_mensajes_sin_leer():
         except Exception:
             db.session.rollback()
     return {"mensajes_sin_leer": 0}
+
+
+_RE_TITULO = re.compile(r"<title>(.*?)</title>", re.S)
+_RE_DESCRIPCION = re.compile(r'<meta name="description" content="([^"]*)"')
+
+
+def _url_publica(ruta):
+    """URL completa para compartir (https en el servidor real)."""
+    base = request.url_root.rstrip("/")
+    if not base.startswith(("http://127.", "http://localhost")):
+        base = base.replace("http://", "https://", 1)
+    return base + ruta
+
+
+@app.after_request
+def etiquetas_para_compartir(resp):
+    """Agrega las etiquetas Open Graph (vista previa al compartir en WhatsApp/Facebook) a todas las
+    páginas públicas que no las tengan. La imagen es la portada del proyecto si la ruta la define
+    en g.og_imagen; si no, la foto de Valparaíso."""
+    try:
+        if (resp.status_code != 200 or resp.mimetype != "text/html" or resp.direct_passthrough
+                or request.path.startswith(("/admin", "/login", "/asistente"))):
+            return resp
+        html = resp.get_data(as_text=True)
+        if "</head>" not in html or 'property="og:image"' in html:
+            return resp
+        titulo = _RE_TITULO.search(html)
+        descripcion = _RE_DESCRIPCION.search(html)
+        imagen = getattr(g, "og_imagen", None) or url_for("static", filename="img/hero-valparaiso.webp")
+        if imagen.startswith("/"):
+            imagen = _url_publica(imagen)
+        elif imagen.startswith("http://") and not imagen.startswith(("http://127.", "http://localhost")):
+            imagen = imagen.replace("http://", "https://", 1)
+        etiquetas = ['<meta property="og:site_name" content="CP MÁS Inmobiliaria">',
+                     '<meta property="og:locale" content="es_SV">',
+                     f'<meta property="og:url" content="{escape(_url_publica(request.path))}">',
+                     f'<meta property="og:image" content="{escape(imagen)}">',
+                     '<meta name="twitter:card" content="summary_large_image">']
+        if 'property="og:type"' not in html:
+            etiquetas.append('<meta property="og:type" content="website">')
+        if titulo and 'property="og:title"' not in html:
+            etiquetas.append(f'<meta property="og:title" content="{titulo.group(1).strip()}">')
+        if descripcion and 'property="og:description"' not in html:
+            etiquetas.append(f'<meta property="og:description" content="{descripcion.group(1)}">')
+        html = html.replace("</head>", "    " + "\n    ".join(etiquetas) + "\n</head>", 1)
+        resp.set_data(html)
+    except Exception as e:  # nunca romper una página por esto
+        app.logger.warning("No se pudieron agregar las etiquetas para compartir: %s", e)
+    return resp
 
 
 @app.errorhandler(500)
@@ -201,20 +255,56 @@ def leer_youtube_del_formulario():
             nombres.append("yt:" + vid)
     return nombres, None
 
-def guardar_imagen(archivo):
-    """Guarda un archivo de imagen en static/uploads evitando sobrescribir nombres. Devuelve el nombre final."""
-    filename = secure_filename(archivo.filename)
-    base, ext = os.path.splitext(filename)
+FOTO_LADO_MAX = 1920       # px del lado más largo al guardar fotos subidas
+FOTO_CALIDAD = 82          # calidad WebP (buena a la vista, 5-10 veces más liviana que una foto de celular)
+
+
+def _nombre_libre(base, ext):
+    filename = f"{base}{ext}"
     contador = 1
-    ruta_destino = os.path.join(app.config["UPLOAD_FOLDER"], filename)
-
-    while os.path.exists(ruta_destino):
+    while os.path.exists(os.path.join(app.config["UPLOAD_FOLDER"], filename)):
         filename = f"{base}_{contador}{ext}"
-        ruta_destino = os.path.join(app.config["UPLOAD_FOLDER"], filename)
         contador += 1
+    return filename
 
+
+def _optimizar_foto(archivo, base):
+    """Reduce la foto a FOTO_LADO_MAX y la guarda en WebP. Devuelve el nombre, o None si no se pudo."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        app.logger.warning("Pillow no está instalado: las fotos se guardan sin comprimir.")
+        return None
+    try:
+        archivo.stream.seek(0)
+        img = Image.open(archivo.stream)
+        img = ImageOps.exif_transpose(img)          # respeta la orientación de la foto del celular
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGBA" if "A" in img.getbands() or img.mode == "P" else "RGB")
+        img.thumbnail((FOTO_LADO_MAX, FOTO_LADO_MAX), Image.LANCZOS)
+        filename = _nombre_libre(base, ".webp")
+        img.save(os.path.join(app.config["UPLOAD_FOLDER"], filename), "WEBP", quality=FOTO_CALIDAD, method=4)
+        return filename
+    except Exception as e:  # archivo dañado o formato raro: se guarda el original
+        app.logger.warning("No se pudo optimizar %s: %s", archivo.filename, e)
+        archivo.stream.seek(0)
+        return None
+
+
+def guardar_imagen(archivo):
+    """Guarda un archivo subido en static/uploads sin sobrescribir nombres. Devuelve el nombre final.
+    Las fotos (JPG, PNG, WEBP) se reducen y se guardan en WebP; videos y GIF se guardan tal cual."""
+    filename = secure_filename(archivo.filename) or "archivo"
+    base, ext = os.path.splitext(filename)
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-    archivo.save(ruta_destino)
+
+    if ext.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+        optimizada = _optimizar_foto(archivo, base)
+        if optimizada:
+            return optimizada
+
+    filename = _nombre_libre(base, ext)
+    archivo.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
     return filename
 
 
@@ -235,6 +325,23 @@ COLORES_PROYECTO = {
     "marca": ("Azul CP MÁS", "#02315b"),
 }
 ESTADOS_PROYECTO = ["En desarrollo", "Preventa", "Próximamente", "Entregado"]
+TIPOS_PROPIEDAD = ["Casa", "Lote", "Apartamento", "Local comercial", "Terreno"]
+
+
+def tipo_de_propiedad(propiedad):
+    """Tipo guardado, o deducido del título si el administrador no lo eligió."""
+    if propiedad.tipo:
+        return propiedad.tipo
+    t = (propiedad.titulo or "").lower()
+    for palabra, tipo in (("apartamento", "Apartamento"), ("apto", "Apartamento"), ("casa", "Casa"),
+                          ("lote", "Lote"), ("terreno", "Terreno"), ("local", "Local comercial")):
+        if palabra in t:
+            return tipo
+    return "Propiedad"
+
+
+def precio_a_consultar(precio):
+    return not precio or precio.strip().lower() in ("consultar", "a consultar", "precio a consultar", "-")
 
 # Ícono de cada amenidad según sus palabras (la primera coincidencia gana).
 _ICONOS_AMENIDAD = [
@@ -325,6 +432,10 @@ app.jinja_env.globals["icono_amenidad"] = icono_amenidad
 app.jinja_env.globals["color_proyecto"] = color_proyecto
 app.jinja_env.globals["COLORES_PROYECTO"] = COLORES_PROYECTO
 app.jinja_env.globals["ESTADOS_PROYECTO"] = ESTADOS_PROYECTO
+app.jinja_env.globals["TIPOS_PROPIEDAD"] = TIPOS_PROPIEDAD
+app.jinja_env.globals["intro_proyecto"] = lambda p: intro_del_proyecto(p, limite=150)
+app.jinja_env.globals["tipo_de_propiedad"] = tipo_de_propiedad
+app.jinja_env.globals["precio_a_consultar"] = precio_a_consultar
 app.jinja_env.globals["es_video"] = es_video
 app.jinja_env.globals["es_youtube"] = es_youtube
 app.jinja_env.globals["youtube_id"] = youtube_id
@@ -336,13 +447,23 @@ app.jinja_env.globals["youtube_id"] = youtube_id
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    proyectos_db = Proyecto.query.order_by(Proyecto.fecha_publicacion.desc()).all()
+    con_foto = [p for p in proyectos_db if p.portada]
+    destacado = con_foto[0] if con_foto else None
+    otros = [p for p in con_foto if p is not destacado][:2]
+    # Video para la franja de YouTube: el primero que tenga algún proyecto.
+    video = next(((p, p.primer_youtube) for p in proyectos_db if p.primer_youtube), (None, None))
+    if destacado:
+        g.og_imagen = url_for("static", filename="uploads/" + destacado.portada)
+    return render_template("index.html", destacado=destacado, otros=otros,
+                           video_proyecto=video[0], video_id=video[1])
 
 
 @app.route("/proyectos")
 def proyectos():
     lista_proyectos = Proyecto.query.order_by(Proyecto.fecha_publicacion.desc()).all()
-    return render_template("proyectos.html", proyectos=lista_proyectos)
+    filtros = [("estado", "Estado", sorted({x.estado for x in lista_proyectos if x.estado}))]
+    return render_template("proyectos.html", proyectos=lista_proyectos, filtros=filtros)
 
 
 @app.route("/proyectos/<int:proyecto_id>")
@@ -350,7 +471,11 @@ def proyecto_detalle(proyecto_id):
     proyecto = db.session.get(Proyecto, proyecto_id)
     if proyecto is None:
         abort(404)
-    return render_template("proyecto_detalle.html", proyecto=proyecto, intro=intro_del_proyecto(proyecto))
+    # Pin del mapa: un lugar de Ubicaciones con el mismo nombre que el proyecto.
+    pin = Ubicacion.query.filter(db.func.lower(Ubicacion.nombre) == proyecto.titulo.strip().lower()).first()
+    if proyecto.portada:
+        g.og_imagen = url_for("static", filename="uploads/" + proyecto.portada)
+    return render_template("proyecto_detalle.html", proyecto=proyecto, intro=intro_del_proyecto(proyecto), pin=pin)
 
 
 def intro_del_proyecto(proyecto, limite=280):
@@ -428,6 +553,8 @@ def blog_post(post_id):
         .limit(3)
         .all()
     )
+    if post.imagen:
+        g.og_imagen = url_for("static", filename="uploads/" + post.imagen)
     return render_template("blog_post.html", post=post, relacionados=relacionados)
 
 
@@ -513,7 +640,11 @@ def servicio_limpieza():
 @app.route("/catalogo")
 def catalogo():
     propiedades = PropiedadCatalogo.query.order_by(PropiedadCatalogo.fecha_publicacion.desc()).all()
-    return render_template("catalogo.html", propiedades=propiedades)
+    filtros = [
+        ("tipo", "Tipo", sorted({tipo_de_propiedad(x) for x in propiedades})),
+        ("zona", "Zona", sorted({x.zona.strip() for x in propiedades if x.zona and x.zona.strip()})),
+    ]
+    return render_template("catalogo.html", propiedades=propiedades, filtros=filtros)
 
 
 # ---------------------------------------------------------------------------
@@ -940,6 +1071,8 @@ def admin_catalogo_nuevo():
             titulo=titulo,
             descripcion=descripcion,
             precio=precio or None,
+            tipo=request.form.get("tipo", "").strip()[:40] or None,
+            zona=request.form.get("zona", "").strip()[:120] or None,
             imagen=nombres[0],  # el primero que elijas es la portada
         )
         db.session.add(nueva_propiedad)
@@ -982,6 +1115,8 @@ def admin_catalogo_editar(propiedad_id):
         propiedad.titulo = request.form.get("titulo", "").strip()
         propiedad.descripcion = request.form.get("descripcion", "").strip()
         propiedad.precio = request.form.get("precio", "").strip() or None
+        propiedad.tipo = request.form.get("tipo", "").strip()[:40] or None
+        propiedad.zona = request.form.get("zona", "").strip()[:120] or None
 
         if portada_valida:
             anterior = propiedad.imagen
