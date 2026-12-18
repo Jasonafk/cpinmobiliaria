@@ -2,6 +2,15 @@
 {% set seccion = 'panel' %}
 {% block title %}Panel de administración{% endblock %}
 {% block content %}
+{% if not verificacion_activa() %}
+<div class="ad-aviso-seg" role="status"><ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+    <div><strong>La verificación por correo está apagada.</strong> Hoy se entra solo con la contraseña. Para activarla, agrega los datos del correo (MAIL_SERVER, MAIL_USERNAME, MAIL_PASSWORD) al archivo .env y un correo a cada administrador.</div>
+</div>
+{% elif not current_user.email %}
+<div class="ad-aviso-seg" role="status"><ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+    <div><strong>Tu usuario no tiene correo.</strong> No podrás volver a entrar hasta que se le agregue uno.</div>
+</div>
+{% endif %}
 
 <section class="ad-hero">
     <div>

@@ -15,6 +15,27 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     is_admin = db.Column(db.Boolean, default=True, nullable=False)
 
+    # ----- Seguridad del inicio de sesión -----
+    email = db.Column(db.String(150), nullable=True)                 # adonde llega el código de verificación
+    intentos_fallidos = db.Column(db.Integer, default=0, nullable=False)
+    bloqueado_hasta = db.Column(db.DateTime, nullable=True)          # bloqueo temporal tras muchos fallos
+    codigo_hash = db.Column(db.String(255), nullable=True)           # el código se guarda con hash, nunca en claro
+    codigo_expira = db.Column(db.DateTime, nullable=True)
+    codigo_intentos = db.Column(db.Integer, default=0, nullable=False)
+
+
+class IntentoLogin(db.Model):
+    """Registro de cada intento de entrar (contraseña o código). Sirve para bloquear por IP
+    a quien prueba muchos usuarios o contraseñas, y para revisar ataques."""
+    __tablename__ = "intentos_login"
+
+    id = db.Column(db.Integer, primary_key=True)
+    ip = db.Column(db.String(64), nullable=False, index=True)
+    usuario = db.Column(db.String(80), nullable=True)
+    etapa = db.Column(db.String(12), nullable=False, default="clave")   # "clave" o "codigo"
+    exito = db.Column(db.Boolean, default=False, nullable=False)
+    fecha = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+
 
 class Proyecto(db.Model):
     """Cada proyecto publicado en la sección Proyectos. Puede tener varias

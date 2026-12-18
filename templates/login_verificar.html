@@ -1,0 +1,45 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Código de verificación{% endblock %}
+{% block bodyclass %}ad-login{% endblock %}
+{% block content %}
+<div class="ad-login-box">
+    <div class="ad-login-ico"><ion-icon name="mail-unread-outline"></ion-icon></div>
+    <h1>Revisa tu correo</h1>
+    <p>Enviamos un código de 6 dígitos a <strong>{{ correo }}</strong>. Vence en {{ minutos }} minutos y solo sirve una vez.</p>
+    <form method="POST" class="ad-form-simple" autocomplete="off">
+        <div class="ad-field">
+            <label for="codigo">Código de verificación</label>
+            <div class="ad-inp"><ion-icon name="keypad-outline"></ion-icon>
+                <input type="text" id="codigo" name="codigo" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"
+                       autocomplete="one-time-code" required autofocus placeholder="123456" class="ad-codigo">
+            </div>
+        </div>
+        <button type="submit" class="ad-btn primary block">Verificar y entrar</button>
+    </form>
+    <div class="ad-login-alt">
+        {% if puede_reenviar %}
+        <form method="POST" action="{{ url_for('login_reenviar_codigo') }}">
+            <button type="submit" class="ad-link" {{ 'disabled' if espera }} data-espera="{{ espera }}">
+                ¿No te llegó? Enviar otro código{% if espera %} <span data-cuenta>(en {{ espera }} s)</span>{% endif %}
+            </button>
+        </form>
+        {% endif %}
+        <a class="ad-link" href="{{ url_for('login') }}">Volver a empezar</a>
+    </div>
+</div>
+<script>
+// Habilita «Enviar otro código» cuando termina la espera (la regla real la aplica el servidor).
+(function () {
+    var b = document.querySelector("[data-espera]");
+    if (!b) { return; }
+    var s = parseInt(b.getAttribute("data-espera"), 10) || 0;
+    var c = b.querySelector("[data-cuenta]");
+    if (!s) { return; }
+    var t = setInterval(function () {
+        s -= 1;
+        if (c) { c.textContent = "(en " + s + " s)"; }
+        if (s <= 0) { clearInterval(t); b.disabled = false; if (c) { c.remove(); } }
+    }, 1000);
+})();
+</script>
+{% endblock %}

@@ -1,9 +1,17 @@
 import os
 import re
+import secrets
+import smtplib
+import ssl
+import time
+from datetime import datetime, timedelta
+from email.message import EmailMessage
+from functools import wraps
+from urllib.parse import urlparse
 
-from flask import Flask, render_template, request, redirect, url_for, flash, abort, jsonify, g
+from flask import Flask, render_template, request, redirect, url_for, flash, abort, jsonify, g, session
 from flask_login import (
-    LoginManager, login_user, logout_user, login_required, current_user
+    LoginManager, login_user, logout_user, current_user
 )
 from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -11,7 +19,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from dotenv import load_dotenv
 from markupsafe import escape
 
-from models import db, User, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio, Ubicacion, Mensaje
+from models import db, User, IntentoLogin, Proyecto, ProyectoImagen, BlogPost, Miembro, PropiedadCatalogo, PropiedadMedio, Ubicacion, Mensaje
 
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
@@ -26,6 +34,13 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
 
+# ----- Cookie de sesión (la sesión del administrador vive SOLO aquí, nunca en localStorage) -----
+app.config["SESSION_COOKIE_NAME"] = "cpmas_sesion"
+app.config["SESSION_COOKIE_HTTPONLY"] = True        # JavaScript no puede leerla (protege contra robo por XSS)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"       # otros sitios no pueden enviar formularios con tu sesión
+# Solo viaja por HTTPS. En tu computadora (http://127.0.0.1) pon COOKIE_SEGURA=0 en el .env para poder probar.
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SEGURA", "1") != "0"
+app.config["REMEMBER_COOKIE_DURATION"] = timedelta(seconds=0)   # no se usa «recordarme»
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 # PythonAnywhere cierra las conexiones a MySQL que llevan ~5 minutos sin usarse. Sin esto, la primera
 # visita después de un rato inactivo falla con «Internal Server Error» ("MySQL server has gone away").
@@ -61,6 +76,14 @@ COLUMNAS_NUEVAS = {
         "tipo": "VARCHAR(40) NULL",
         "zona": "VARCHAR(120) NULL",
     },
+    "usuarios": {
+        "email": "VARCHAR(150) NULL",
+        "intentos_fallidos": "INTEGER NOT NULL DEFAULT 0",
+        "bloqueado_hasta": "DATETIME NULL",
+        "codigo_hash": "VARCHAR(255) NULL",
+        "codigo_expira": "DATETIME NULL",
+        "codigo_intentos": "INTEGER NOT NULL DEFAULT 0",
+    },
 }
 
 
@@ -84,11 +107,32 @@ login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = "login"
 login_manager.login_message = "Debes iniciar sesión para acceder a esta página."
+login_manager.login_message_category = "error"
+# Si la cookie se usa desde otro navegador o red (robo de sesión), Flask-Login la invalida.
+login_manager.session_protection = "strong"
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    # El servidor vuelve a comprobar en CADA petición que el usuario exista y siga siendo administrador.
+    try:
+        user = db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None
+    return user if user is not None and user.is_admin else None
+
+
+def admin_requerido(vista):
+    """Protege una ruta del panel: exige sesión iniciada (con código verificado) y que el usuario sea
+    administrador según la base de datos. No depende de nada que diga el navegador."""
+    @wraps(vista)
+    def envoltura(*args, **kwargs):
+        if not current_user.is_authenticated:
+            return login_manager.unauthorized()
+        if not getattr(current_user, "is_admin", False):
+            abort(403)
+        return vista(*args, **kwargs)
+    return envoltura
 
 
 # Versión de los archivos CSS/JS. Súbela (ej. "3") cada vez que cambies un CSS o JS,
@@ -110,6 +154,51 @@ def inyectar_mensajes_sin_leer():
         except Exception:
             db.session.rollback()
     return {"mensajes_sin_leer": 0}
+
+
+# ---------------------------------------------------------------------------
+# SEGURIDAD EN CADA PETICIÓN
+# ---------------------------------------------------------------------------
+
+def _mismo_sitio(url):
+    return bool(url) and urlparse(url).netloc == request.host
+
+
+@app.before_request
+def proteger_peticiones():
+    # 1) Formularios enviados desde otro sitio (ataque CSRF): se rechazan.
+    #    El navegador indica en Origin/Referer de dónde viene el envío; debe ser este mismo sitio.
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        origen = request.headers.get("Origin") or request.headers.get("Referer")
+        sensible = request.path.startswith(("/admin", "/login", "/logout"))
+        if (origen and not _mismo_sitio(origen)) or (sensible and not origen):
+            app.logger.warning("Envío rechazado por origen distinto: %s → %s (IP %s)",
+                               origen, request.path, request.headers.get("X-Real-IP") or request.remote_addr)
+            abort(403)
+
+    # 2) Sesión del panel sin usar por mucho tiempo: se cierra sola.
+    if current_user.is_authenticated:
+        ultima = session.get("ultima_actividad", 0)
+        if time.time() - ultima > MINUTOS_INACTIVIDAD * 60:
+            logout_user()
+            session.clear()
+            if request.path.startswith("/admin"):
+                flash("Tu sesión se cerró por inactividad. Vuelve a entrar.", "error")
+                return redirect(url_for("login", next=request.path))
+        else:
+            session["ultima_actividad"] = int(time.time())
+
+
+@app.after_request
+def cabeceras_de_seguridad(resp):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")        # no adivinar tipos de archivo
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")             # nadie puede meter el sitio en un iframe
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if app.config["SESSION_COOKIE_SECURE"]:
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    if request.path.startswith(("/admin", "/login", "/logout")):
+        resp.headers["Cache-Control"] = "no-store"                        # el panel no se guarda en caché
+    return resp
 
 
 _RE_TITULO = re.compile(r"<title>(.*?)</title>", re.S)
@@ -433,6 +522,7 @@ app.jinja_env.globals["color_proyecto"] = color_proyecto
 app.jinja_env.globals["COLORES_PROYECTO"] = COLORES_PROYECTO
 app.jinja_env.globals["ESTADOS_PROYECTO"] = ESTADOS_PROYECTO
 app.jinja_env.globals["TIPOS_PROPIEDAD"] = TIPOS_PROPIEDAD
+app.jinja_env.globals["verificacion_activa"] = lambda: correo_configurado()
 app.jinja_env.globals["intro_proyecto"] = lambda p: intro_del_proyecto(p, limite=150)
 app.jinja_env.globals["tipo_de_propiedad"] = tipo_de_propiedad
 app.jinja_env.globals["precio_a_consultar"] = precio_a_consultar
@@ -651,32 +741,293 @@ def catalogo():
 # LOGIN / LOGOUT
 # ---------------------------------------------------------------------------
 
+# --- Reglas de seguridad (cámbialas aquí si hace falta) ---
+MAX_INTENTOS_USUARIO = 5        # contraseñas equivocadas seguidas antes de bloquear la cuenta
+MAX_INTENTOS_IP = 10            # fallos desde una misma conexión antes de bloquearla
+MINUTOS_BLOQUEO = 15            # duración de ambos bloqueos
+MINUTOS_CODIGO = 10             # vida del código de verificación
+MAX_INTENTOS_CODIGO = 5         # códigos equivocados antes de anular el código y bloquear
+SEGUNDOS_ENTRE_REENVIOS = 60
+MAX_REENVIOS = 3
+MINUTOS_INACTIVIDAD = 60        # la sesión se cierra sola tras este tiempo sin usar el panel
+
+# Hash falso para que comprobar un usuario inexistente tarde lo mismo que uno real
+# (así nadie puede adivinar qué usuarios existen midiendo el tiempo de respuesta).
+_HASH_DE_RELLENO = generate_password_hash(secrets.token_urlsafe(16))
+
+
+def ip_del_cliente():
+    # PythonAnywhere pone la IP real del visitante en X-Real-IP; en local se usa remote_addr.
+    return (request.headers.get("X-Real-IP") or request.remote_addr or "?")[:64]
+
+
+def ahora():
+    return datetime.utcnow()
+
+
+def ip_bloqueada(ip):
+    desde = ahora() - timedelta(minutes=MINUTOS_BLOQUEO)
+    fallos = IntentoLogin.query.filter(IntentoLogin.ip == ip, IntentoLogin.exito.is_(False),
+                                       IntentoLogin.fecha >= desde).count()
+    return fallos >= MAX_INTENTOS_IP
+
+
+def registrar_intento(usuario, etapa, exito):
+    db.session.add(IntentoLogin(ip=ip_del_cliente(), usuario=(usuario or "")[:80] or None,
+                                etapa=etapa, exito=exito))
+    # Limpieza: se guardan solo los últimos 30 días.
+    if secrets.randbelow(50) == 0:
+        IntentoLogin.query.filter(IntentoLogin.fecha < ahora() - timedelta(days=30)).delete()
+
+
+def minutos_restantes(hasta):
+    return max(1, int((hasta - ahora()).total_seconds() // 60) + 1)
+
+
+def url_interna_segura(destino):
+    """Solo permite volver a páginas de este mismo sitio (evita redirigir a sitios falsos)."""
+    if not destino:
+        return None
+    partes = urlparse(destino)
+    if partes.scheme or partes.netloc or not destino.startswith("/") or destino.startswith("//") or "\\" in destino:
+        return None
+    return destino
+
+
+def correo_configurado():
+    return all(os.environ.get(v) for v in ("MAIL_SERVER", "MAIL_USERNAME", "MAIL_PASSWORD"))
+
+
+def ocultar_correo(email):
+    usuario, _, dominio = (email or "").partition("@")
+    return (usuario[:1] + "•••@" + dominio) if dominio else "tu correo"
+
+
+def enviar_codigo_por_correo(user, codigo):
+    """Envía el código por SMTP (datos en el .env). Devuelve True si salió bien."""
+    msg = EmailMessage()
+    msg["Subject"] = f"Tu código de acceso a CP MÁS: {codigo}"
+    msg["From"] = os.environ.get("MAIL_FROM") or os.environ["MAIL_USERNAME"]
+    msg["To"] = user.email
+    msg.set_content(
+        f"Hola {user.username},\n\n"
+        f"Tu código para entrar al panel de CP MÁS Inmobiliaria es:\n\n    {codigo}\n\n"
+        f"Vence en {MINUTOS_CODIGO} minutos y solo se puede usar una vez.\n\n"
+        f"Si no fuiste tú, alguien conoce tu contraseña: cámbiala cuanto antes.\n"
+        f"Intento desde la IP {ip_del_cliente()}.\n"
+    )
+    servidor = os.environ["MAIL_SERVER"]
+    puerto = int(os.environ.get("MAIL_PORT", "465"))
+    try:
+        if puerto == 465:
+            with smtplib.SMTP_SSL(servidor, puerto, context=ssl.create_default_context(), timeout=20) as smtp:
+                smtp.login(os.environ["MAIL_USERNAME"], os.environ["MAIL_PASSWORD"])
+                smtp.send_message(msg)
+        else:
+            with smtplib.SMTP(servidor, puerto, timeout=20) as smtp:
+                smtp.starttls(context=ssl.create_default_context())
+                smtp.login(os.environ["MAIL_USERNAME"], os.environ["MAIL_PASSWORD"])
+                smtp.send_message(msg)
+        return True
+    except Exception as e:
+        app.logger.error("No se pudo enviar el código de acceso a %s: %s", user.email, e)
+        return False
+
+
+def nuevo_codigo(user):
+    """Crea un código de 6 dígitos, guarda solo su hash y lo envía. Devuelve True si se envió."""
+    codigo = f"{secrets.randbelow(1_000_000):06d}"
+    user.codigo_hash = generate_password_hash(codigo)
+    user.codigo_expira = ahora() + timedelta(minutes=MINUTOS_CODIGO)
+    user.codigo_intentos = 0
+    db.session.commit()
+    return enviar_codigo_por_correo(user, codigo)
+
+
+def anular_codigo(user):
+    user.codigo_hash = None
+    user.codigo_expira = None
+    user.codigo_intentos = 0
+
+
+def bloquear_usuario(user):
+    user.bloqueado_hasta = ahora() + timedelta(minutes=MINUTOS_BLOQUEO)
+    user.intentos_fallidos = 0
+    anular_codigo(user)
+
+
+def iniciar_sesion_definitiva(user, destino):
+    """Último paso: se descarta la sesión anterior (evita fijación de sesión) y se crea una nueva."""
+    anular_codigo(user)
+    user.intentos_fallidos = 0
+    user.bloqueado_hasta = None
+    # Si la contraseña tiene un hash antiguo, no se puede rehacer aquí (no tenemos la clave en claro);
+    # eso se hace al comprobarla en el paso 1.
+    registrar_intento(user.username, "codigo" if session.get("2fa_uid") else "clave", True)
+    db.session.commit()
+    session.clear()
+    login_user(user, remember=False, fresh=True)
+    session.permanent = False                 # la cookie se borra al cerrar el navegador
+    session["ultima_actividad"] = int(time.time())
+    return redirect(url_interna_segura(destino) or url_for("admin_dashboard"))
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("admin_dashboard"))
 
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
+        ip = ip_del_cliente()
+        if ip_bloqueada(ip):
+            flash(f"Demasiados intentos fallidos desde tu conexión. Espera {MINUTOS_BLOQUEO} minutos e inténtalo de nuevo.", "error")
+            return render_template("login.html"), 429
 
-        user = User.query.filter_by(username=username).first()
+        username = request.form.get("username", "").strip()[:80]
+        password = request.form.get("password", "")[:200]
+        user = User.query.filter_by(username=username).first() if username else None
 
-        if user and user.is_admin and check_password_hash(user.password_hash, password):
-            login_user(user)
-            next_page = request.args.get("next")
-            return redirect(next_page or url_for("admin_dashboard"))
+        if user and user.bloqueado_hasta and user.bloqueado_hasta > ahora():
+            registrar_intento(username, "clave", False)
+            db.session.commit()
+            flash(f"Esta cuenta está bloqueada por intentos fallidos. Inténtalo en {minutos_restantes(user.bloqueado_hasta)} minutos.", "error")
+            return render_template("login.html"), 429
 
-        flash("Usuario o contraseña incorrectos.", "error")
+        clave_ok = check_password_hash(user.password_hash if user else _HASH_DE_RELLENO, password)
+        if not (user and user.is_admin and clave_ok):
+            registrar_intento(username, "clave", False)
+            if user:
+                user.intentos_fallidos = (user.intentos_fallidos or 0) + 1
+                if user.intentos_fallidos >= MAX_INTENTOS_USUARIO:
+                    bloquear_usuario(user)
+                    db.session.commit()
+                    flash(f"Demasiados intentos fallidos. La cuenta quedó bloqueada {MINUTOS_BLOQUEO} minutos.", "error")
+                    return render_template("login.html"), 429
+            db.session.commit()
+            flash("Usuario o contraseña incorrectos.", "error")
+            return render_template("login.html"), 401
+
+        # Contraseña correcta. Si el hash es de un método viejo, se rehace con el actual (scrypt).
+        if not user.password_hash.startswith("scrypt:"):
+            user.password_hash = generate_password_hash(password)
+        user.intentos_fallidos = 0
+        destino = url_interna_segura(request.args.get("next"))
+
+        if not correo_configurado():
+            # Sin correo configurado en el .env no hay cómo mandar el código: se entra solo con la
+            # contraseña y el panel muestra un aviso para activarlo.
+            app.logger.warning("Verificación por correo DESACTIVADA: falta MAIL_SERVER/MAIL_USERNAME/MAIL_PASSWORD en el .env")
+            return iniciar_sesion_definitiva(user, destino)
+
+        if not user.email:
+            registrar_intento(username, "clave", False)
+            db.session.commit()
+            flash("Tu usuario no tiene un correo registrado para recibir el código. Pide al encargado del sitio que lo agregue.", "error")
+            return render_template("login.html"), 403
+
+        session.clear()
+        session["2fa_uid"] = user.id
+        session["2fa_inicio"] = int(time.time())
+        session["2fa_reenvios"] = 0
+        session["2fa_ultimo_envio"] = int(time.time())
+        if destino:
+            session["2fa_destino"] = destino
+        if not nuevo_codigo(user):
+            session.clear()
+            flash("No pudimos enviar el código a tu correo. Inténtalo de nuevo en unos minutos.", "error")
+            return render_template("login.html"), 503
+        return redirect(url_for("login_verificar"))
 
     return render_template("login.html")
 
 
-@app.route("/logout")
-@login_required
+def _usuario_en_verificacion():
+    """Usuario que ya pasó la contraseña y está en el paso del código, o None si el paso venció."""
+    uid = session.get("2fa_uid")
+    inicio = session.get("2fa_inicio", 0)
+    if not uid or time.time() - inicio > MINUTOS_CODIGO * 60:
+        return None
+    user = db.session.get(User, uid)
+    return user if user and user.is_admin else None
+
+
+@app.route("/login/verificar", methods=["GET", "POST"])
+def login_verificar():
+    if current_user.is_authenticated:
+        return redirect(url_for("admin_dashboard"))
+    user = _usuario_en_verificacion()
+    if user is None or not user.codigo_hash:
+        session.clear()
+        flash("El código venció o ya se usó. Vuelve a iniciar sesión.", "error")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        if ip_bloqueada(ip_del_cliente()):
+            session.clear()
+            flash(f"Demasiados intentos fallidos desde tu conexión. Espera {MINUTOS_BLOQUEO} minutos.", "error")
+            return redirect(url_for("login"))
+
+        codigo = re.sub(r"\D", "", request.form.get("codigo", ""))[:6]
+        vencido = not user.codigo_expira or user.codigo_expira < ahora()
+        if vencido:
+            anular_codigo(user)
+            db.session.commit()
+            session.clear()
+            flash(f"El código venció (dura {MINUTOS_CODIGO} minutos). Vuelve a iniciar sesión.", "error")
+            return redirect(url_for("login"))
+
+        if len(codigo) == 6 and check_password_hash(user.codigo_hash, codigo):
+            return iniciar_sesion_definitiva(user, session.get("2fa_destino"))
+
+        user.codigo_intentos = (user.codigo_intentos or 0) + 1
+        registrar_intento(user.username, "codigo", False)
+        if user.codigo_intentos >= MAX_INTENTOS_CODIGO:
+            bloquear_usuario(user)
+            db.session.commit()
+            session.clear()
+            flash(f"Demasiados códigos incorrectos. La cuenta quedó bloqueada {MINUTOS_BLOQUEO} minutos.", "error")
+            return redirect(url_for("login"))
+        db.session.commit()
+        quedan = MAX_INTENTOS_CODIGO - user.codigo_intentos
+        flash(f"Código incorrecto. Te quedan {quedan} intento{'s' if quedan != 1 else ''}.", "error")
+
+    espera = max(0, SEGUNDOS_ENTRE_REENVIOS - int(time.time() - session.get("2fa_ultimo_envio", 0)))
+    return render_template("login_verificar.html", correo=ocultar_correo(user.email),
+                           minutos=MINUTOS_CODIGO, espera=espera,
+                           puede_reenviar=session.get("2fa_reenvios", 0) < MAX_REENVIOS)
+
+
+@app.route("/login/verificar/reenviar", methods=["POST"])
+def login_reenviar_codigo():
+    user = _usuario_en_verificacion()
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+    if session.get("2fa_reenvios", 0) >= MAX_REENVIOS:
+        flash("Ya no se pueden pedir más códigos. Vuelve a iniciar sesión.", "error")
+    elif time.time() - session.get("2fa_ultimo_envio", 0) < SEGUNDOS_ENTRE_REENVIOS:
+        flash("Espera un minuto antes de pedir otro código.", "error")
+    elif nuevo_codigo(user):        # el código anterior deja de servir
+        session["2fa_reenvios"] = session.get("2fa_reenvios", 0) + 1
+        session["2fa_ultimo_envio"] = int(time.time())
+        session["2fa_inicio"] = int(time.time())
+        flash("Te enviamos un código nuevo. El anterior ya no sirve.", "success")
+    else:
+        flash("No pudimos enviar el código. Inténtalo de nuevo en unos minutos.", "error")
+    return redirect(url_for("login_verificar"))
+
+
+@app.route("/logout", methods=["GET", "POST"])
+@admin_requerido
 def logout():
     logout_user()
-    return redirect(url_for("index"))
+    session.clear()
+    resp = redirect(url_for("index"))
+    # Borra la cookie de sesión y la de «recordarme» (por si existiera de una versión anterior).
+    resp.delete_cookie(app.config["SESSION_COOKIE_NAME"], path="/",
+                       secure=app.config["SESSION_COOKIE_SECURE"], httponly=True, samesite="Lax")
+    resp.delete_cookie("remember_token", path="/")
+    return resp
 
 
 # ---------------------------------------------------------------------------
@@ -684,7 +1035,7 @@ def logout():
 # ---------------------------------------------------------------------------
 
 @app.route("/admin")
-@login_required
+@admin_requerido
 def admin_dashboard():
     return render_template(
         "admin/dashboard.html",
@@ -709,7 +1060,7 @@ def admin_dashboard():
 # ---------------------------------------------------------------------------
 
 @app.route("/admin/proyectos/nuevo", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_proyecto_nuevo():
     if request.method == "POST":
         titulo = request.form.get("titulo", "").strip()
@@ -760,7 +1111,7 @@ def admin_proyecto_nuevo():
 
 
 @app.route("/admin/proyectos/editar/<int:proyecto_id>", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_proyecto_editar(proyecto_id):
     proyecto = db.session.get(Proyecto, proyecto_id)
     if proyecto is None:
@@ -830,7 +1181,7 @@ def admin_proyecto_editar(proyecto_id):
 
 
 @app.route("/admin/proyectos/<int:proyecto_id>/avance", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_proyecto_avance(proyecto_id):
     """Cambio rápido del porcentaje de avance desde el panel o la página del proyecto."""
     proyecto = db.session.get(Proyecto, proyecto_id)
@@ -856,7 +1207,7 @@ def admin_proyecto_avance(proyecto_id):
 
 
 @app.route("/admin/proyectos/eliminar/<int:proyecto_id>", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_proyecto_eliminar(proyecto_id):
     proyecto = db.session.get(Proyecto, proyecto_id)
     if proyecto is None:
@@ -879,7 +1230,7 @@ def admin_proyecto_eliminar(proyecto_id):
 # ---------------------------------------------------------------------------
 
 @app.route("/admin/blog/nuevo", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_blog_nuevo():
     if request.method == "POST":
         titulo = request.form.get("titulo", "").strip()
@@ -913,7 +1264,7 @@ def admin_blog_nuevo():
 
 
 @app.route("/admin/blog/editar/<int:post_id>", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_blog_editar(post_id):
     post = db.session.get(BlogPost, post_id)
     if post is None:
@@ -938,7 +1289,7 @@ def admin_blog_editar(post_id):
 
 
 @app.route("/admin/blog/eliminar/<int:post_id>", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_blog_eliminar(post_id):
     post = db.session.get(BlogPost, post_id)
     if post is None:
@@ -957,7 +1308,7 @@ def admin_blog_eliminar(post_id):
 # ---------------------------------------------------------------------------
 
 @app.route("/admin/equipo/nuevo", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_equipo_nuevo():
     if request.method == "POST":
         nombre = request.form.get("nombre", "").strip()
@@ -993,7 +1344,7 @@ def admin_equipo_nuevo():
 
 
 @app.route("/admin/equipo/editar/<int:miembro_id>", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_equipo_editar(miembro_id):
     miembro = db.session.get(Miembro, miembro_id)
     if miembro is None:
@@ -1020,7 +1371,7 @@ def admin_equipo_editar(miembro_id):
 
 
 @app.route("/admin/equipo/eliminar/<int:miembro_id>", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_equipo_eliminar(miembro_id):
     miembro = db.session.get(Miembro, miembro_id)
     if miembro is None:
@@ -1043,7 +1394,7 @@ def admin_equipo_eliminar(miembro_id):
 # ---------------------------------------------------------------------------
 
 @app.route("/admin/catalogo/nuevo", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_catalogo_nuevo():
     if request.method == "POST":
         titulo = request.form.get("titulo", "").strip()
@@ -1090,7 +1441,7 @@ def admin_catalogo_nuevo():
 
 
 @app.route("/admin/catalogo/editar/<int:propiedad_id>", methods=["GET", "POST"])
-@login_required
+@admin_requerido
 def admin_catalogo_editar(propiedad_id):
     propiedad = db.session.get(PropiedadCatalogo, propiedad_id)
     if propiedad is None:
@@ -1144,7 +1495,7 @@ def admin_catalogo_editar(propiedad_id):
 
 
 @app.route("/admin/catalogo/eliminar/<int:propiedad_id>", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_catalogo_eliminar(propiedad_id):
     propiedad = db.session.get(PropiedadCatalogo, propiedad_id)
     if propiedad is None:
@@ -1203,7 +1554,7 @@ def _leer_ubicacion_del_formulario():
 
 
 @app.route("/admin/ubicaciones/nueva", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_ubicacion_nueva():
     datos, error = _leer_ubicacion_del_formulario()
     if error:
@@ -1216,7 +1567,7 @@ def admin_ubicacion_nueva():
 
 
 @app.route("/admin/ubicaciones/editar/<int:ubicacion_id>", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_ubicacion_editar(ubicacion_id):
     u = db.session.get(Ubicacion, ubicacion_id)
     if u is None:
@@ -1236,7 +1587,7 @@ def admin_ubicacion_editar(ubicacion_id):
 
 
 @app.route("/admin/ubicaciones/eliminar/<int:ubicacion_id>", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_ubicacion_eliminar(ubicacion_id):
     u = db.session.get(Ubicacion, ubicacion_id)
     if u is None:
@@ -1252,7 +1603,7 @@ def admin_ubicacion_eliminar(ubicacion_id):
 # ---------------------------------------------------------------------------
 
 @app.route("/admin/mensajes")
-@login_required
+@admin_requerido
 def admin_mensajes():
     filtro = request.args.get("f", "todos")
     consulta = Mensaje.query
@@ -1267,7 +1618,7 @@ def admin_mensajes():
 
 
 @app.route("/admin/mensajes/<int:mensaje_id>/leido", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_mensaje_leido(mensaje_id):
     msg = db.session.get(Mensaje, mensaje_id)
     if msg is None:
@@ -1280,7 +1631,7 @@ def admin_mensaje_leido(mensaje_id):
 
 
 @app.route("/admin/mensajes/<int:mensaje_id>/eliminar", methods=["POST"])
-@login_required
+@admin_requerido
 def admin_mensaje_eliminar(mensaje_id):
     msg = db.session.get(Mensaje, mensaje_id)
     if msg is None:
@@ -1677,6 +2028,96 @@ def asistente_chat():
             botones.append(BOTONES_ASISTENTE[clave])
             vistos.add(clave)
     return jsonify(respuesta=respuesta_ia, botones=botones, sugerencias=[])
+
+
+# ---------------------------------------------------------------------------
+# COMANDOS DE CONSOLA PARA ADMINISTRADORES  (se usan en la consola Bash de PythonAnywhere)
+#   python3 -m flask --app app admins                      → lista usuarios y estado de seguridad
+#   python3 -m flask --app app admin-correo USUARIO CORREO → correo donde llega el código
+#   python3 -m flask --app app admin-clave USUARIO         → cambia la contraseña (se pide escondida)
+#   python3 -m flask --app app admin-desbloquear USUARIO   → quita un bloqueo por intentos
+#   python3 -m flask --app app admin-nuevo USUARIO CORREO  → crea un administrador
+# ---------------------------------------------------------------------------
+import click
+
+
+def _pedir_clave():
+    clave = click.prompt("Nueva contraseña (mínimo 10 caracteres)", hide_input=True, confirmation_prompt="Repítela")
+    if len(clave) < 10:
+        raise click.ClickException("La contraseña debe tener al menos 10 caracteres.")
+    return clave
+
+
+def _buscar(usuario):
+    user = User.query.filter_by(username=usuario).first()
+    if not user:
+        raise click.ClickException(f"No existe el usuario «{usuario}».")
+    return user
+
+
+@app.cli.command("admins")
+def cli_admins():
+    """Lista los administradores y cómo está guardada su contraseña."""
+    for u in User.query.order_by(User.id).all():
+        metodo = (u.password_hash or "").split(":", 1)[0].split("$", 1)[0] or "VACÍO"
+        seguro = "hash seguro" if metodo in ("scrypt", "pbkdf2") else "⚠ REVISAR"
+        bloqueo = f"bloqueado hasta {u.bloqueado_hasta:%H:%M} UTC" if u.bloqueado_hasta and u.bloqueado_hasta > ahora() else "sin bloqueo"
+        click.echo(f"{u.username:15} admin={'sí' if u.is_admin else 'no':3} correo={u.email or '—':30} "
+                   f"clave={metodo} ({seguro})  {bloqueo}")
+    click.echo(f"Verificación por correo: {'ACTIVA' if correo_configurado() else 'APAGADA (faltan datos MAIL_* en el .env)'}")
+
+
+@app.cli.command("admin-correo")
+@click.argument("usuario")
+@click.argument("correo")
+def cli_admin_correo(usuario, correo):
+    """Guarda el correo donde el usuario recibe el código."""
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", correo):
+        raise click.ClickException("Ese correo no parece válido.")
+    user = _buscar(usuario)
+    user.email = correo.strip()[:150]
+    db.session.commit()
+    click.echo(f"Listo: {usuario} recibirá el código en {user.email}")
+
+
+@app.cli.command("admin-clave")
+@click.argument("usuario")
+def cli_admin_clave(usuario):
+    """Cambia la contraseña (se guarda con hash scrypt)."""
+    user = _buscar(usuario)
+    user.password_hash = generate_password_hash(_pedir_clave())
+    user.intentos_fallidos = 0
+    user.bloqueado_hasta = None
+    anular_codigo(user)
+    db.session.commit()
+    click.echo(f"Contraseña de {usuario} actualizada.")
+
+
+@app.cli.command("admin-desbloquear")
+@click.argument("usuario")
+def cli_admin_desbloquear(usuario):
+    """Quita el bloqueo por intentos fallidos (y borra los fallos recientes de todas las IP)."""
+    user = _buscar(usuario)
+    user.intentos_fallidos = 0
+    user.bloqueado_hasta = None
+    anular_codigo(user)
+    IntentoLogin.query.filter(IntentoLogin.exito.is_(False),
+                              IntentoLogin.fecha >= ahora() - timedelta(minutes=MINUTOS_BLOQUEO)).delete()
+    db.session.commit()
+    click.echo(f"{usuario} desbloqueado.")
+
+
+@app.cli.command("admin-nuevo")
+@click.argument("usuario")
+@click.argument("correo")
+def cli_admin_nuevo(usuario, correo):
+    """Crea un administrador nuevo."""
+    if User.query.filter_by(username=usuario).first():
+        raise click.ClickException(f"El usuario «{usuario}» ya existe.")
+    db.session.add(User(username=usuario[:80], email=correo.strip()[:150],
+                        password_hash=generate_password_hash(_pedir_clave()), is_admin=True))
+    db.session.commit()
+    click.echo(f"Administrador {usuario} creado.")
 
 
 if __name__ == "__main__":
